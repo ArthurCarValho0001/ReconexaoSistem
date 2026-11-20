@@ -32,13 +32,14 @@ somente nas partes independentes. A proposta técnica não equivale a aprovaçã
 - Preço de renovação configurável pelo admin, informado antes de pagar; regras de
   contagem antecipada/tardia e estorno da renovação ainda são pendências, não decisões automáticas.
 - II liberado aos 200 pontos, sem compra própria e sem antigas atividades obrigatórias
-  de progressão. O questionário inicial continua obrigatório na entrada: escopo do bloqueio pendente.
+  de progressão. O 3FM é obrigatório no primeiro acesso (D28); pontuação de Inicial/Acompanhamento pendente (P24).
 - Vídeo concluído e 10 pontos aos 40% de trechos válidos únicos; saltos não contam.
 - Todos os questionários, inclusive 3FM e Day, usam Google Forms. Respostas são importadas.
 - Identidade Google verificada e vinculada; e-mail digitado e retorno visual não provam envio.
 - 3FM configurável apenas em vínculos/parâmetros da fórmula oficial, ainda não recebida;
   não invente cálculos, faixas ou devolutivas. Sem linguagem de fórmulas livres.
-- Day: cinco perguntas variáveis por data; apenas no dia de Brasília; sem bloqueio por ausência.
+- Day (D27): 12 perguntas; prazo móvel de 30 dias; bloqueio de navegação ao vencer sem conclusão válida;
+  10 pontos por conclusão válida, sem duplicar. Detalhes de âncora/fuso/concessão em P23.
 - Relatos: até 1.000 caracteres, só admins consultam autor e texto; aluno não consulta
   histórico; não pontua. Todos os admins podem consultar respostas e relatos por decisão atual.
 - Turmas: admin distribui alunos, com limite de vagas e controle de concorrência.

@@ -30,6 +30,9 @@ propõe e Arthur decide. Não marcar pendência resolvida só porque existe um m
 | P21 | Estorno de renovação, direitos sobrepostos e concessão manual coexistente | Reversões de renovação | Não revogar acesso independente por suposição |
 | P22 | Rotas permitidas ao vencido e tratamento de avisos falhos/atrasados | Gate final e operação dos avisos | Manter caminho de renovação; definir processamento, reconciliação e alerta |
 
+| P23 | Day (D27): âncora do primeiro prazo (protótipo: liberação do acesso), renovação pela última conclusão válida, fuso/corte do dia 30→31, rotas liberadas durante o bloqueio, concessão de pontos (uma por conclusão ou por dia de referência) e se o envio continua restrito ao dia de Brasília | Implementação do bloqueio e pontuação do Day | Confirmar com Arthur após inventário da T04 local |
+| P24 | Instrumentos Inicial/Acompanhamento da T04: continuam existindo e pontuando após D27/D28? | Pontos desses eventos | Inspecionar T04 local; não conceder nem remover eventos até decidir |
+
 ## Registro de resolução
 
 ### Triagem T00 — 31/10/2026

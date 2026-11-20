@@ -51,6 +51,10 @@ Não aceitar texto de e-mail/ID de aluno como autenticação. Voltar à tela nã
 Inicial libera acompanhamento após 30 dias da submissão, não do 3FM. Se dia/horas exatas
 afetarem implementação, fechar P04 antes de automatizar essa fronteira.
 
+> **Substituído em 20/11/2026 por D27/D28** (Day com 12 perguntas, prazo móvel de 30 dias e bloqueio;
+> 3FM obrigatório no primeiro acesso). O parágrafo abaixo e as linhas Inicial/Acompanhamento/Day da
+> tabela de pontos ficam como histórico até a reconciliação P23/P24.
+
 Day aceita apenas a data correspondente em Brasília. Usar instante de envio confiável,
 não instante de processamento da fila: envio às 23h59 processado depois não perde direito.
 Cinco perguntas por dia; não respondido não bloqueia outras atividades. Edição/reenvio

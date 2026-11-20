@@ -34,6 +34,11 @@ APROVADO abaixo significa decisão informada por Arthur; não presume ata separa
 | D25 | Vencimento bloqueia conteúdos; renovação confirmada concede mais dois anos | Preservar pontos, respostas, resultados e histórico; acesso ao caminho de renovação permanece |
 | D26 | Preço de renovação configurável pelo admin e informado antes do pagamento | Registrar valor do pedido; política de mudança de preço em checkout aberto é P20 |
 
+| D27 | Reconexão Day: 12 perguntas; prazo móvel de 30 dias; vencido o prazo sem conclusão válida, a navegação é bloqueada; conclusão válida concede 10 pontos, sem duplicar por repetição ou edição | Instrução de Arthur em 20/11/2026, adotando a versão do protótipo V2/V3 (REV2-06 a REV2-09). **Substitui D12** e a parte de D13 sobre o acompanhamento. Detalhes ainda abertos em P23 |
+| D28 | 3FM obrigatório no primeiro acesso | Instrução de Arthur em 20/11/2026 (protótipo REV2-04). **Substitui** o gate de entrada pelo instrumento "Inicial" de D13. Instrumentos Inicial/Acompanhamento da T04 local não são descartados; sua pontuação fica pendente de reconciliação (P24) |
+| D29 | Referência visual = CSS/HTML efetivamente aprovados no protótipo (azul-marinho `#082e56`, fundo `#061e32`, verde-petróleo `#246e6b`, verde-folha `#578b67`, DM Sans/Georgia, logotipo) | Descrição textual "azul-escuro e preto" diverge do CSS; prevalece o protótipo até nova decisão (instrução de Arthur, 20/11/2026) |
+| D30 | T05 exibe saldo e barra até 200; a liberação definitiva do II não é aplicada só pelos 200 pontos até conferir todos os critérios vigentes; não haverá pagamento adicional pelo II | Instrução de Arthur em 20/11/2026; não altera D05, apenas posterga sua aplicação no servidor |
+
 Arquitetura ASP.NET Core/.NET 10, React/TypeScript/Vite, PostgreSQL e identidade
 propostos no ADR-0001 foram aprovados explicitamente por Arthur em 31/10/2026 nesta
 sessão, com ajuste obrigatório: banco local por Docker Compose no Docker Desktop,

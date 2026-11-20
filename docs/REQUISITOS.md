@@ -22,8 +22,8 @@ APROVADO não significa implementado. PENDENTE bloqueia só o trecho afetado.
 | R15 | APROVADO | Conta Google verificada e vinculada; importar todas as respostas para consulta autorizada |
 | R16 | APROVADO | Conferir submissão no servidor, tipo, versão, elegibilidade e completude antes de pontuar |
 | R17 | APROVADO | Formulário com respostas tem nova versão para mudanças, sem pontuar de novo a mesma atividade |
-| R18 | APROVADO | Inicial obrigatório na entrada; acompanhamento 30 dias após sua submissão, sem expiração automática |
-| R19 | APROVADO | Day: cinco perguntas variáveis por data, envio só no dia de Brasília, 10 pontos; ausência não bloqueia |
+| R18 | SUBSTITUÍDO por D28 (20/11/2026) | Inicial obrigatório na entrada; acompanhamento 30 dias após sua submissão, sem expiração automática |
+| R19 | SUBSTITUÍDO por D27 (20/11/2026) | Day: cinco perguntas variáveis por data, envio só no dia de Brasília, 10 pontos; ausência não bloqueia |
 | R20 | APROVADO | 3FM respondido no Google, calculado/exibido no Reconexão; rascunho/retomada deve ser validado no fluxo Google |
 | R21 | APROVADO | 3FM edita vínculos/parâmetros previstos na fórmula oficial; versão imutável dos resultados |
 | R22 | APROVADO | 3FM concede 10 pontos uma vez; não inventar número variável, fórmulas ou novas tentativas sem decisão |
