@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ReportsPanel } from './ReportsPanel';
-
-type Session = { id: string; email: string; role: 'aluno' | 'admin' };
+import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { AppShell, type Session } from './AppShell';
+import { Welcome } from './Welcome';
 type View = 'login' | 'forgot' | 'reset';
 
 async function request(path: string, body?: object) {
@@ -31,7 +30,7 @@ function failure(status: number, view: View) {
   return 'E-mail ou senha inválidos, ou acesso temporariamente bloqueado.';
 }
 
-export function AuthPanel() {
+export function AuthPanel({ connection }: { connection: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [view, setView] = useState<View>('login');
   const [email, setEmail] = useState('');
@@ -121,40 +120,42 @@ export function AuthPanel() {
     finally { mutating.current = false; setBusy(false); }
   }
 
-  return <div className="auth-panel" aria-labelledby="account-title" aria-busy={loading || busy}>
-    <h2 id="account-title">{session ? 'Sua conta' : view === 'login' ? 'Acesse sua conta' : view === 'forgot' ? 'Recuperar senha' : 'Redefinir senha'}</h2>
-    {message && <p role="status">{message}</p>}
-    {error && <p className="auth-error" role="alert">{error}</p>}
-    {loading ? <p role="status">Consultando sessão…</p> : session ? <>
-      <p>{session.email}</p>
-      <p>Perfil: {session.role === 'admin' ? 'Administrador' : 'Aluno'}</p>
-      <button type="button" disabled={busy} onClick={() => { void logout(); }}>Sair</button>
-      {!busy && <ReportsPanel key={`${session.id}:${session.role}`} session={session} onSessionExpired={sessionExpired} />}
-    </> : <>
-      <form onSubmit={event => { void submit(event); }}>
-        <label htmlFor="auth-email">E-mail</label>
-        <input id="auth-email" type="email" autoComplete="username" required maxLength={254}
-          value={email} onChange={event => setEmail(event.target.value)} disabled={busy} />
-        {view === 'reset' && <>
-          <label htmlFor="auth-token">Código recebido por e-mail</label>
-          <input id="auth-token" type="password" autoComplete="off" required maxLength={4096}
-            value={token} onChange={event => setToken(event.target.value)} disabled={busy} />
-        </>}
-        {view !== 'forgot' && <>
-          <label htmlFor="auth-password">{view === 'reset' ? 'Nova senha' : 'Senha'}</label>
-          <input id="auth-password" type="password" required maxLength={256} minLength={view === 'reset' ? 12 : undefined}
-            autoComplete={view === 'reset' ? 'new-password' : 'current-password'}
-            aria-describedby={view === 'reset' ? 'password-help' : undefined}
-            value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
-          {view === 'reset' && <p id="password-help">Use pelo menos 12 caracteres, com maiúscula, minúscula, número e símbolo.</p>}
-        </>}
-        <button disabled={busy} type="submit">{busy ? 'Aguarde…' : view === 'login' ? 'Entrar' : view === 'forgot' ? 'Enviar instruções' : 'Redefinir senha'}</button>
-      </form>
-      <nav aria-label="Acesso à conta">
-        {view !== 'login' && <button type="button" disabled={busy} onClick={() => changeView('login')}>Voltar para entrar</button>}
-        {view !== 'forgot' && <button type="button" disabled={busy} onClick={() => changeView('forgot')}>Esqueci minha senha</button>}
-        {view !== 'reset' && <button type="button" disabled={busy} onClick={() => changeView('reset')}>Já tenho um código</button>}
-      </nav>
-    </>}
-  </div>;
+  if (session && !loading) return <AppShell key={`${session.id}:${session.role}`} session={session} busy={busy}
+    message={message} error={error} onLogout={() => { void logout(); }} onSessionExpired={sessionExpired} />;
+
+  return <Welcome connection={connection}>
+    <div className="auth-panel" aria-labelledby="account-title" aria-busy={loading || busy}>
+      <h2 id="account-title">{view === 'login' ? 'Acesse sua conta' : view === 'forgot' ? 'Recuperar senha' : 'Redefinir senha'}</h2>
+      {message && <p className="auth-message" role="status">{message}</p>}
+      {error && <p className="auth-error" role="alert">{error}</p>}
+      {loading ? <p role="status">Consultando sessão…</p> : <>
+        <form onSubmit={event => { void submit(event); }}>
+          <div className="field">
+            <label htmlFor="auth-email">E-mail</label>
+            <input id="auth-email" type="email" autoComplete="username" required maxLength={254}
+              value={email} onChange={event => setEmail(event.target.value)} disabled={busy} />
+          </div>
+          {view === 'reset' && <div className="field">
+            <label htmlFor="auth-token">Código recebido por e-mail</label>
+            <input id="auth-token" type="password" autoComplete="off" required maxLength={4096}
+              value={token} onChange={event => setToken(event.target.value)} disabled={busy} />
+          </div>}
+          {view !== 'forgot' && <div className="field">
+            <label htmlFor="auth-password">{view === 'reset' ? 'Nova senha' : 'Senha'}</label>
+            <input id="auth-password" type="password" required maxLength={256} minLength={view === 'reset' ? 12 : undefined}
+              autoComplete={view === 'reset' ? 'new-password' : 'current-password'}
+              aria-describedby={view === 'reset' ? 'password-help' : undefined}
+              value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
+            {view === 'reset' && <p id="password-help" className="hint">Use pelo menos 12 caracteres, com maiúscula, minúscula, número e símbolo.</p>}
+          </div>}
+          <button className="btn" disabled={busy} type="submit">{busy ? 'Aguarde…' : view === 'login' ? 'Entrar' : view === 'forgot' ? 'Enviar instruções' : 'Redefinir senha'}</button>
+        </form>
+        <nav aria-label="Acesso à conta">
+          {view !== 'login' && <button type="button" className="btn-link" disabled={busy} onClick={() => changeView('login')}>Voltar para entrar</button>}
+          {view !== 'forgot' && <button type="button" className="btn-link" disabled={busy} onClick={() => changeView('forgot')}>Esqueci minha senha</button>}
+          {view !== 'reset' && <button type="button" className="btn-link" disabled={busy} onClick={() => changeView('reset')}>Já tenho um código</button>}
+        </nav>
+      </>}
+    </div>
+  </Welcome>;
 }

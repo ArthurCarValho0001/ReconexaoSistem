@@ -109,3 +109,18 @@ do aluno. Admin mostra instantes UTC convertidos para Brasília na tela.
 ## Validade e renovação
 
 Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloquear conteúdos e manter caminho de renovação. Checkout deve distinguir compra inicial/renovação e validar confirmação idempotente. Agendar avisos persistentes 60 dias antes e no vencimento por e-mail e plataforma, com retry, reconciliação e alertas. Não depender de visita do aluno para enviar. Guardar preço do pedido e períodos anteriores. P19–P22 bloqueiam os comportamentos ainda indefinidos.
+
+## Pontos e ranking (T05 — contrato planejado, backend ainda não implementado)
+
+`GET /api/pontos/meus` — somente perfil aluno; identidade sempre da sessão, sem parâmetro de aluno.
+Resposta 200: `{ "balance": int>=0, "target": 200, "recent": [{ "id", "label", "points", "grantedAt" }] }`
+(no máximo 20 itens, mais recentes primeiro). `balance` é a soma do ledger no servidor.
+A resposta não informa liberação do Reconexão II enquanto D30 vigorar. Anônimo 401; admin 403.
+
+`GET /api/admin/ranking` — somente admin. Resposta 200: `{ "items": [{ "studentId", "email", "balance" }] }`,
+até 100 alunos, saldo decrescente e e-mail crescente apenas para exibição (P15: sem desempate oficial).
+Inclui alunos com saldo 0. Aluno 403; anônimo 401.
+
+Não existe rota HTTP para conceder ou ajustar pontos. Concessões vêm somente de serviços internos
+que confirmam um evento autorizado, com chave única `(aluno, tipo de evento, chave lógica)` e transação;
+repetição devolve a concessão existente sem novo lançamento.

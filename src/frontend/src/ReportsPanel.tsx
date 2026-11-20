@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
-type Session = { id: string; role: 'aluno' | 'admin' };
 type Report = { id: string; author: { id: string; email: string | null }; createdAt: string; text: string };
 type ReportPage = { items: Report[]; nextCursor: string | null };
 
@@ -22,12 +21,7 @@ function isPage(value: unknown): value is ReportPage {
     typeof item.author.id === 'string' && (typeof item.author.email === 'string' || item.author.email === null));
 }
 
-export function ReportsPanel({ session, onSessionExpired }: { session: Session; onSessionExpired: () => void }) {
-  return session.role === 'aluno' ? <ReportForm onSessionExpired={onSessionExpired} />
-    : <AdminReports onSessionExpired={onSessionExpired} />;
-}
-
-function ReportForm({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function ReportForm({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -79,24 +73,34 @@ function ReportForm({ onSessionExpired }: { onSessionExpired: () => void }) {
     }
   }
 
-  return <div className="reports-panel" aria-labelledby="report-title">
-    <h3 id="report-title">Compartilhe um relato</h3>
-    <p id="report-help">Opcional. Apenas administradores podem consultar seu relato. Após o envio, ele não fica disponível no seu histórico e não gera pontos.</p>
-    {message && <p role="status">{message}</p>}
-    {error && <p role="alert" className="auth-error">{error}</p>}
+  return <section className="panel report-panel" aria-labelledby="report-title">
+    <h2 id="report-title">Como você está se sentindo?</h2>
+    <p id="report-help">Opcional. Se quiser, compartilhe como você está ou o que está vivendo neste momento. Apenas administradores
+      podem consultar seu relato. Após o envio, ele não fica disponível no seu histórico e não gera pontos.
+      Este espaço não é acompanhado em tempo real.</p>
+    {message && <p className="alert" role="status">{message}</p>}
+    {error && <p role="alert" className="alert alert-error">{error}</p>}
     <form onSubmit={event => { void submit(event); }} aria-busy={busy}>
-      <label htmlFor="report-text">Seu relato</label>
-      <textarea id="report-text" rows={6} value={text} disabled={busy} autoComplete="off"
-        aria-describedby="report-help report-count report-unicode" aria-invalid={text.length > 0 && !valid(text)}
-        onChange={event => { setText(event.target.value); setError(''); setMessage(''); }} />
-      <p id="report-count" aria-live="polite">{count(text)} de 1.000 caracteres</p>
-      <p id="report-unicode" className="report-hint">Emoji simples conta como um caractere; acentos combinantes e sequências de emojis contam seus componentes. Quebras de linha contam como um. Texto vazio ou só com espaços não é enviado.</p>
-      <button type="submit" disabled={busy || !valid(text)}>{busy ? 'Enviando relato…' : 'Enviar relato'}</button>
+      <div className="field">
+        <label htmlFor="report-text">Seu relato</label>
+        <textarea id="report-text" rows={6} value={text} disabled={busy} autoComplete="off"
+          placeholder="Escreva aqui o que você gostaria de compartilhar."
+          aria-describedby="report-help report-count report-unicode" aria-invalid={text.length > 0 && !valid(text)}
+          onChange={event => { setText(event.target.value); setError(''); setMessage(''); }} />
+      </div>
+      <div className="split-info">
+        <p id="report-unicode" className="small">Até 1.000 caracteres. Emoji simples conta como um caractere; acentos combinantes e
+          sequências de emojis contam seus componentes. Quebras de linha contam como um.</p>
+        <p id="report-count" aria-live="polite">{count(text)} de 1.000 caracteres</p>
+      </div>
+      <div className="inline">
+        <button type="submit" className="btn" disabled={busy || !valid(text)}>{busy ? 'Enviando relato…' : 'Enviar relato'}</button>
+      </div>
     </form>
-  </div>;
+  </section>;
 }
 
-function AdminReports({ onSessionExpired }: { onSessionExpired: () => void }) {
+export function AdminReports({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [items, setItems] = useState<Report[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [previous, setPrevious] = useState<(string | null)[]>([]);
@@ -137,21 +141,24 @@ function AdminReports({ onSessionExpired }: { onSessionExpired: () => void }) {
   }
 
   return <div className="reports-panel admin-reports" aria-labelledby="admin-reports-title" aria-busy={busy}>
-    <h3 id="admin-reports-title">Relatos recebidos</h3>
-    <p>Mais recentes primeiro. Datas e horários de Brasília.</p>
-    <button type="button" onClick={refresh} disabled={busy}>Atualizar relatos</button>
-    {busy ? <p role="status">Consultando relatos…</p> : error ? <p role="alert" className="auth-error">{error}</p>
-      : items.length === 0 ? <p>Nenhum relato nesta página.</p> : <ol className="report-list">
-        {items.map(item => <li key={item.id} className="report-entry" data-report-id={item.id}>
-          <p>Autor: {item.author.email ?? 'Conta sem e-mail'}</p>
-          <time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time>
-          <p className="report-text">{item.text}</p>
+    <div className="section-title">
+      <h2 id="admin-reports-title">Relatos recebidos</h2>
+      <button type="button" className="btn btn-light btn-sm" onClick={refresh} disabled={busy}>Atualizar relatos</button>
+    </div>
+    <p className="small">Mais recentes primeiro. Datas e horários de Brasília.</p>
+    {busy ? <div className="panel"><p role="status">Consultando relatos…</p></div>
+      : error ? <p role="alert" className="alert alert-error">{error}</p>
+      : items.length === 0 ? <div className="panel"><p>Nenhum relato nesta página.</p></div> : <ol className="report-list stack reports-list">
+        {items.map(item => <li key={item.id} className="panel report-entry" data-report-id={item.id}>
+          <h3>Autor: {item.author.email ?? 'Conta sem e-mail'}</h3>
+          <p><time dateTime={item.createdAt}>{dateFormat.format(new Date(item.createdAt))}</time> • America/Sao_Paulo</p>
+          <p className="report-text report-body">{item.text}</p>
         </li>)}
       </ol>}
-    <nav aria-label="Páginas de relatos">
-      <button type="button" disabled={busy || previous.length === 0} onClick={back}>Página anterior</button>
+    <nav className="pager" aria-label="Páginas de relatos">
+      <button type="button" className="btn btn-light btn-sm" disabled={busy || previous.length === 0} onClick={back}>Página anterior</button>
       <span>Página {previous.length + 1}</span>
-      <button type="button" disabled={busy || !nextCursor} onClick={next}>Próxima página</button>
+      <button type="button" className="btn btn-light btn-sm" disabled={busy || !nextCursor} onClick={next}>Próxima página</button>
     </nav>
   </div>;
 }
