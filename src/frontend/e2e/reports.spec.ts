@@ -96,10 +96,12 @@ test('admin consulta autor/data e paginação; HTML é texto sem execução', as
   expect(firstIds.length).toBe(20);
   await page.getByRole('button', { name: 'Próxima página', exact: true }).click();
   await expect(page.getByText('Página 2', { exact: true })).toBeVisible();
+  await expect(page.locator(`.report-entry[data-report-id="${firstIds[0]}"]`)).toHaveCount(0);
   await expect(page.getByText('Consultando relatos…', { exact: true })).toHaveCount(0);
   const secondIds = await page.locator('.report-entry').evaluateAll(items => items.map(item => item.getAttribute('data-report-id')));
   expect(secondIds.length > 0 && secondIds.every(id => !firstIds.includes(id))).toBe(true);
   await page.getByRole('button', { name: 'Página anterior', exact: true }).click();
+  await expect(page.locator(`.report-entry[data-report-id="${firstIds[0]}"]`)).toHaveCount(1);
   await expect(page.getByText('Consultando relatos…', { exact: true })).toHaveCount(0);
   expect(await page.locator('.report-entry').evaluateAll(items => items.map(item => item.getAttribute('data-report-id')))).toEqual(firstIds);
 

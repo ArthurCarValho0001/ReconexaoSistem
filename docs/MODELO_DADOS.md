@@ -46,3 +46,28 @@ não função de exclusão oferecida ao usuário. Política P11 permanece penden
 ## Renovação e avisos — proposta técnica
 
 Modelar pedidos inicial/renovação, valor e moeda registrados, períodos de acesso e origem de pagamento, configuração auditada do preço e notificações por aluno/período/tipo/canal com deduplicação e retry. Não sobrescrever o período anterior nem apagar histórico. Definir a regra de extensão em P19 antes das migrações definitivas.
+
+## Ledger de conclusões Forms
+
+`PointAwards` armazena o aluno, tipo, chave lógica, conclusão de origem, valor
+fixo de 10 e instante de aceite. Há unicidade da conclusão e do conjunto
+(aluno, tipo, chave). Para o Day, a chave é a data de Brasília do registro
+original. Para os demais instrumentos suportados, é a atividade lógica.
+A origem tem FK Restrict. A gravação do crédito ocorre dentro da transação da
+nova conclusão, inclusive quando há reavaliação técnica e ela é aceita pela
+primeira vez. A migração é aditiva e começa com a tabela vazia. Saldo e extrato
+são leituras sobre o ledger.
+
+## Catálogo e pagamentos
+
+- Módulos, aulas e materiais preservam IDs após despublicação. Aulas podem ser
+  arquivadas, e a origem de vídeo fica vinculada por FK Restrict.
+- Turmas e alocações mantêm aluno, admin e instante. Capacidade e admissão
+  obtêm lock da mesma turma. A alocação também serializa a decisão por aluno.
+- Reuniões, avisos e gravações são registros distintos. O ledger exige uma
+  origem compatível por evento (conclusão, reunião ou vídeo) e mantém o valor fixo.
+- Direitos têm vigência explícita, autoria e origem de compra opcional. Pedidos
+  e eventos financeiros têm referências únicas por provedor e estado auditável.
+  Reversão da compra inicial suspende apenas seu direito vinculado.
+- Preços têm histórico apensado por admin. Nenhuma migração preenche preços,
+  pagamentos, direitos, aulas ou créditos históricos.

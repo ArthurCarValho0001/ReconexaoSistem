@@ -1,11 +1,317 @@
 # Estado do projeto para retomada
 
-Atualização: 01/11/2026. T01 ACEITA; equipe de agentes aceita e integrada pelo PR #2.
+R29: último login conhecido e contas sem data no dashboard administrativo.
+Home com aviso de vigência e acesso à renovação. Nove cenários de UI passaram
+com API simulada; ver [resultados](evidencias/DAY_VIGENCIA_AGENDA.md).
+
+Comunidade implementada com convite administrável, gate inicial, vigência e
+10 pontos uma vez por aluno. Migrações e fluxo com PostgreSQL aguardam Test.
+
+Em 06/12, o cadastro administrativo do Day passou a enviar a data de Brasília.
+A importação de exercícios comuns verifica a vigência no instante do envio.
+O agendamento persistente de vencimentos e a consulta administrativa foram implementados.
+Validação integrada em PostgreSQL pendente. Ver [evidência](evidencias/DAY_VIGENCIA_AGENDA.md).
+
+06/12/2026. O resultado de 171/172 do PowerShell normal foi informado por Arthur.
+A investigação isolou a expiração da sessão no teste de acesso comercial. A
+fixture foi corrigida e aguarda execução com PostgreSQL Test. Builds .NET e
+frontend aprovados nesta sessão. Ensaio de restauração Test e indicador de
+pontuação recente implementados, com validações parciais. O ambiente gerenciado
+bloqueou Docker, conexões locais e escrita em `.git`. Consulte a
+[evidência da retomada](evidencias/RETOMADA_INTEGRAL_2026_12_06.md) e a
+[matriz dos 33 critérios](STATUS_DESENVOLVIMENTO.md).
+
+Em 04/12/2026 avançaram catálogo I/II, acesso e progressão, turmas,
+reuniões, avisos, ranking, vídeo local e infraestrutura financeira independente.
+As duas migrações foram geradas, com builds e provas isoladas aprovados.
+A validação no PostgreSQL e o versionamento seguem bloqueados. Consulte
+[matriz e retomada](STATUS_DESENVOLVIMENTO.md).
+
+Em 04/12/2026, foram implementados ledger de novas conclusões Google Forms,
+saldo/extrato próprio e navegação Reconexão com Day na data de Brasília.
+Builds e interface com fixtures passaram. Migração, testes no PostgreSQL e prova
+Google real seguem pendentes. Consulte [estado atual e cobertura](STATUS_DESENVOLVIMENTO.md).
+
+Atualização: 15/11/2026. T01 ACEITA; equipe de agentes aceita e integrada pelo PR #2.
 T02 IMPLEMENTADO, VALIDADO_LOCAL e ACEITO por Arthur em 01/11/2026, considerando
 a conferência manual e o diagnóstico/correções da ressalva de rede/favicon.
 T03 IMPLEMENTADO, VALIDADO_LOCAL e ACEITO por Arthur em 01/11/2026,
 após conferência manual aprovada e confirmação explícita do aceite.
-Sem produção ou T04+.
+Sem produção. T04 IMPLEMENTADO/VALIDADO_LOCAL e VALIDADO_INTEGRACAO nas
+provas positivas A (04/11), nova resposta B (05/11), deduplicação e paginação real;
+integração integral pendente, sem ACEITO.
+T05+ não iniciadas.
+
+## T04 — prova positiva real parcial; demais cenários pendentes
+
+- 15/11/2026: [proposta A2](T04_A2_PROPOSTA.md) preparada a pedido de Arthur,
+  aguardando autorização para regra prospectiva e, separadamente, históricos.
+  Somente documentação alterada nesta rodada. Fila durável/corte persistido,
+  revisão original/releitura individual, transação e concorrência descritos;
+  before_link/unlinked/envios anteriores ao Inicial excluídos. Segurança revisou
+  por leitura e apontou possível inversão de locks no caminho de falha existente,
+  ainda não reproduzida. HTTPS frontend 5173 e API 5001/health/ready retornaram 200.
+  Handoff delimita primeiro corte T05: ledger interno apenas para novas conclusões
+  comuns elegíveis, sem autoria como gatilho ou crédito histórico implícito.
+  [Evidência da preparação](evidencias/T04_A2_PREPARACAO.md).
+
+- 14/11/2026: retomada conferida na branch `task/t04-forms-prova`, HEAD `b987241`,
+  inicialmente limpa. Remoto consultado: main `56d4d92`, sem branch T04 publicada;
+  cinco commits T04 somente locais. Worktree OAuth e orquestrador intocados.
+  Builds passaram, integração isolada inicial 146/146, final 148/148 após reprodução
+  A2, e 26 E2E distintos passaram
+  (25/26 + reteste 1/1 após rate limit). Primeira suíte .NET contaminada pela
+  preparação E2E prematura falhou 32/146; cleanup documentado e execução isolada
+  corrigiram o procedimento. Seis migrações aplicadas, modelo EF sem divergência.
+  Novo `node scripts/local.mjs verify-t04-dev` VALIDADO_LOCAL verifica demonstração
+  e permissões com contas existentes, sem envio/sync; login/logout são os únicos POSTs.
+  Dev Development restaurado em HTTPS 5173/5001, hashes preservados: 3 contas,
+  2 vínculos, 3 Forms, 4 respostas/4 revisões e 1 conclusão inicial; B antiga unlinked.
+  Prova inicial real continua a de 07/11, acompanhamento real somente após
+  07/12/2026 01:27:46 Brasília; sem nova submissão/configuração Google ou aceite T04.
+  A2 definido posteriormente por Arthur e reproduzido 2/2 em common/Day: resposta
+  posterior ao envio inicial, mas importada primeiro, permanece before_initial.
+  Sem correção/reparo histórico autorizado. Grant dev reauthorization_required;
+  novas importações reais dependem de ação humana. C12/Day reais pendentes. Inspeção visual
+  dev bloqueada pelo Computer Use/Firefox; testes Chrome ocorreram no Test.
+  [Evidência desta rodada](evidencias/T04_RETOMADA_2026_11_14.md),
+  [handoff T05, sem implementação](T05_HANDOFF.md).
+
+- 07/11/2026: T04 versionada localmente em cinco commits na branch
+  `task/t04-forms-prova` (backend/migrações, frontend, testes, scripts, docs), após
+  sanitização de e-mails/links reais e auditoria de segredos. Push e Draft PR
+  BLOQUEADOS: o repositório remoto é público, e a autorização exigia remoto privado.
+  Versionar não é aceite integral.
+
+- 07/11/2026: inicial real VALIDADO_INTEGRACAO no dev: uma resposta da conta A
+  importada `associated`, uma conclusão ligada à revisão original, gate liberado,
+  sync repetido idempotente, histórico e B antiga preservados. Acompanhamento
+  liberado em 07/12/2026 01:27:46 (Brasília). Sem aceite integral.
+  [Evidência](evidencias/T04_INICIAL_REAL.md).
+
+- 07/11/2026: K1 corrigiu A1 (reavaliação associada agora registra conclusão única)
+  e o texto A3; IMPLEMENTADO/VALIDADO_LOCAL com backend 146/146 e E2E 26 casos
+  distintos. Instrumentos `t04-inicial-real/initial/v1` e
+  `t04-acompanhamento-real-01/followup/v1` cadastrados no dev, dados anteriores
+  preservados; nenhuma resposta enviada. Acompanhamento tem só 3 de 5 perguntas
+  obrigatórias; Arthur decidiu manter assim nesta prova. A2 pendente.
+  [Evidência](evidencias/T04_K1_A1_INSTRUMENTOS.md).
+
+- Arthur aprovou conferência manual e deu ACEITE **apenas ao incremento P03–P06**:
+  aluno com gate/rotas permitidas e admin preservado. T04 inteira não concluída/aceita.
+  Próximo objetivo inicial/acompanhamento real preparado, sem mudança Google/dev.
+  Reteste solicitado de calendário/abertura em Test com TimeProvider controlado:
+  10/10 passaram (inclui guardas URL da classe), sem relógio/datas dev alterados.
+  [Roteiro único](T04_INICIAL_ACOMPANHAMENTO_REAL.md),
+  [evidência](evidencias/T04_INICIAL_ACOMPANHAMENTO_PREPARACAO.md). Dois Forms
+  próprios ainda precisam ser criados/configurados por Arthur; nenhum fake cadastrado.
+
+- Decisão posterior de Arthur: D27–D30 aprovam P03–P06 nesta versão. Gate definido;
+  acompanhamento usa 30 dias de calendário Brasília/horário local, não720h; sem
+  consulta própria/edição, conclusão única/extras preservadas; sem conciliação.
+  P23/P24 isolam atraso/recorrência e horários excepcionais. Implementação/testes
+  locais concluídos nesta rodada: regressão142/142+rollbacknovo1/1; UI fixtures7/7,
+  E2E afetados16 casos distintos aprovados. QA/segurança aprovaram revisões por leitura.
+  Dev migrado aditivamente para20261105234020; hashes históricos preservados.
+  Zero conclusões/definições criadas no dev (proof não libera entrada). API aluno
+  initial_not_configured/relato403; admin consultas200. Nenhuma prova Google nova
+  inicial/acompanhamento, nenhuma conciliação/Day/T05. Demonstração disponível.
+  [Execução vigente](T04_P03_P06_EXECUCAO.md). Referências antigas a decisões
+  pendentes nos itens abaixo são histórico superado, não regras atuais.
+  [Resultados e limites](evidencias/T04_P03_P06.md).
+
+- Consolidação 05/11 20:10: Arthur conferiu positiva B, explicitamente sem aceite
+  integral. Sonda Forms real pageSize1 percorreu quatro páginas [1,1,1,0], três
+  respostas idênticas às importadas; admin limit1 percorreu três páginas [1,1,1].
+  Hashes de contas/vínculos/owner/Form/respostas/revisões preservados, B antiga
+  unlinked (uma pendência). Nenhuma configuração Google/novo envio/sync alterado.
+  [Critérios vigentes](T04_CRITERIOS_CONSOLIDADOS.md),
+  [Day não iniciado](T04_DAY_PROVA_REAL.md),
+  [evidência](evidencias/T04_CONSOLIDACAO.md). C12 real/C13/C15 e contratos afetados
+  P03–P06 pendentes; não tratar toda P06 como bloqueio de trabalho independente.
+
+- 05/11 20:05 Brasília: nova resposta B posterior ao vínculo VALIDADO_INTEGRACAO
+  positiva, exclusivamente B/v1/VERIFIED/cinco obrigatórias completas. Consulta
+  e repetição synced/unchanged1, sem duplicação: três respostas/três revisões.
+  A vínculo/resposta/revisão e B antiga intactos contra baseline pré-envio;
+  B antiga continua unlinked/autor nulo (uma pendência). P06 não aprovada/executada;
+  Day/T05 não iniciados. [Evidência atual](evidencias/T04_PROVA_B.md).
+
+- 05/11 19:59 Brasília: vínculo humano B confirmado exclusivamente para o usuário
+  local B, com candidata/used/google_linked auditados; dois vínculos distintos.
+  A vínculo/resposta/revisão iguais aos hashes históricos; B preservada com uma
+  revisão, ainda unlinked/autor nulo. Totais duas respostas/duas revisões.
+  P06 NÃO aprovada e nenhuma conciliação executada. Form/owner/contas intactos;
+  Day não iniciado. [Atualização de evidência](evidencias/T04_PROVA_B.md).
+  A ausência de vínculo nos itens históricos abaixo foi resolvida pela ação humana.
+
+- 05/11 19:49 Brasília: B real recebida/completa, importada unlinked/autor nulo.
+  Dev não tem vínculo B: auditoria apenas oauth_started 04/11 e tentativa expired,
+  sem google_linked. A intacta contra hashes históricos; duas respostas/duas
+  revisões e reprocessamento sem duplicação. Form/owner/contas/vínculos preservados.
+  Associação B NÃO validada; conciliação retroativa bloqueada por P06. Docker/API
+  retomados sem recriar dados. Day não iniciado. [Evidência](evidencias/T04_PROVA_B.md).
+
+- Continuação 04/11: 20 casos novos + duas regressões pertinentes passaram
+  (6/6 + 14/14 + 2/2) no Test descartável: recovery com baseline/novo host, três páginas,
+  B divergente, schema durante scan, v2, revisão antiga, HTTP/refresh, Day,
+  cancelamento e concorrência.
+  Não são provas Google reais. Revisão antiga divergente agora cifrada/pendente
+  sem substituir latest. Dev contas3/vínculo1/owner1/form1/resposta1/revisão1 e
+  hashes antes/depois iguais. [Evidência](evidencias/T04_RESILIENCIA_VERSOES.md),
+  [classificação, roteiro único e P03–P06](T04_CENARIOS_RESTANTES.md).
+  Sem nova resposta/configuração Google, vínculo alterado ou prova positiva repetida.
+
+- Resultado atual 04/11 13:59:44 Brasília: uma resposta Google real/uma revisão,
+  associada exclusivamente a A, t04-forms-prova v1, VERIFIED, cinco obrigatórias
+  completas. Duas consultas reais synced/unchanged=1/pending=0, sem duplicação.
+  Admin 200, anônimo 401, A/B 403. LastError null; vínculos, contas/senhas e
+  snapshot preservados. Sessões fictícias de verificação encerradas ao final.
+- Ajuste delimitado da precisão temporal Google testado 19/19, build passou e
+  revisão estática de segurança aprovada. Reavaliação auditada, sem SQL de
+  associação ou alteração de resposta. Limitação de edição não observada mantida.
+- Pendentes: B/negativos, paginação, falhas, versões, retomada/escala e Day por
+  link direto/virada; P03–P06 continuam abertas. Evidência atual e limites em
+  [T04_PROVA_POSITIVA](evidencias/T04_PROVA_POSITIVA.md). T04 não concluída.
+  Itens abaixo registram histórico anterior, superado onde houver resultado atual.
+
+- Prova positiva priorizada em 04/11: Arthur retificou a conta esperada de A para
+  o endereço com dois `o`. Vínculo atual conferido e preservado, criado por ação
+  humana às 13:40:49 Brasília. API/UI 200 HTTPS, owner autorizado, Form v1 ativo
+  e snapshot VERIFIED/cinco obrigatórias. Baseline da consulta 13:43:56 vazio,
+  sem erro, zero importações/pendentes/revisões. Aguardando UMA submissão humana;
+  nenhum teste/configuração repetido ou vínculo alterado nesta etapa. Evidência
+  [T04_PROVA_POSITIVA](evidencias/T04_PROVA_POSITIVA.md).
+
+- Correção A executada em 04/11 após aprovação: CLI testada (21/21 foco; regressão
+  anterior ao último teste extra 92/92), revisada por segurança/QA. Baseline Google
+  atual às 13:28:25 Brasília com zero respostas e backup recuperado por novo vault
+  DPAPI antes da remoção. Exatamente um vínculo errado removido, sessão A revogada,
+  nenhum pending existente para invalidar; histórico mantido e auditado uma vez.
+- Verificações pós-operação preservaram contas/senhas/perfis, B/outros vínculos,
+  proprietário autorizado, Form/versão/snapshot, relatos, auditoria e volume/config
+  dev. Zero respostas/revisões antes/depois. Backup/chave privados/ignorados.
+  API Google dev e UI reiniciadas com HTTPS 200; aguarda A autenticar Google correto
+  e conferir candidata antes de confirmar. Nenhuma nova confirmação automática.
+
+- Em 04/11, Arthur aprovou preparar/testar/executar a correção pontual A apenas
+  no dev. Utilitário e testes em preparação, revisão de segurança em andamento.
+  Serviços inicialmente desligados; Docker existente/bancos iniciados preservando
+  volume. Preflight dev: três contas, zero importações/revisões, vínculo errado A
+  presente, owner autorizado. Baseline Google atual e backup recuperável ainda
+  serão exigidos antes da remoção. Vínculo ainda intacto nesta preparação.
+
+- Retomada em 04/11 após limite: procedimento pontual de correção de A revisado
+  por segurança, com ajustes incorporados e sem bloqueador conceitual. Documento
+  [T04_CORRECAO_VINCULO_DEV](T04_CORRECAO_VINCULO_DEV.md) pronto para aprovação;
+  utilitário ainda não implementado/testado e vínculo não alterado. Dados de
+  02/11 são históricos; execução dependerá de baseline e guards atuais. Próximo
+  passo é apresentar procedimento para aprovação, conforme pedido explícito de Arthur.
+
+- Arthur confirmou que A deve usar o endereço inicialmente informado, diferente
+  do vínculo efetivo por um `o`, e pediu procedimento antes da alteração.
+  [Proposta pontual dev](T04_CORRECAO_VINCULO_DEV.md) preparada, não executada,
+  aguardando aprovação específica. Leitura às 15:55:01 Brasília: zero importações,
+  owner autorizado, Form ativo, vínculo A intacto. Não modificar só e-mail/sub.
+
+- Investigação A em 02/11: endereço persistido tem um `o` extra no fim da parte
+  local em relação ao informado (30 vs 29 caracteres). API direta e proxy retornam
+  exatamente SQL para o mesmo userId e linkedAt; módulo servido lê state.email sem
+  hardcode, no-store/TLS conferidos. OIDC aplica somente minúsculas após validação.
+  DOM da aba de Arthur não acessível pela ferramenta; não foi alegada leitura dela.
+  Vínculo intacto; aguardando confirmar endereço esperado correto ou autorizar
+  planejar correção específica. Nenhum envio. Detalhes na evidência T04.
+
+- Vínculo A real registrado em 02/11 às 15:32:45 Brasília; auditoria de candidata
+  validada e confirmação, tentativa usada/conteúdo temporário limpo. Conferência
+  encontrou divergência entre e-mail Google retornado e conta A informada; não é
+  caixa/espaço nem as outras contas previstas. Cenário A pendente de confirmação
+  humana da conta efetiva, sem redefinir vínculo/normalizar alias ou decidir P06.
+  Zero importadas/pendentes; não avançar para envio ainda. Evidência sanitizada T04.
+
+- Baseline real confirmado em 02/11/2026: catálogo `t04-forms-prova` v1 proof ativo,
+  ID correto, coleta VERIFIED e cinco perguntas obrigatórias. Varredura completa
+  Google às 15:01:37 e consulta concluída às 15:02:01 Brasília; zero respostas
+  externas nesse instante, zero importadas/pendentes/revisões, LastError null e
+  nenhum evento de falha/quarentena. Conferência DB/auditoria às 15:05:21 Brasília.
+  Prova real parcial de proprietário/estrutura/baseline, sem aceite global ou
+  associação A/B comprovada. Próximo passo: vínculos de A/B antes de qualquer envio.
+  [Evidência sanitizada](evidencias/T04_IMPLEMENTACAO.md).
+
+- Atualização mais recente em 02/11: proprietária `authorized` confirmada em leitura
+  do dev; catálogo ainda vazio e zero respostas importadas. Chave técnica definida
+  para o primeiro cadastro: `t04-forms-prova`, versão 1, tipo proof. ActivityId é
+  chave lógica no registro, sem cadastro separado prévio. Arthur continuará pela
+  UI; baseline Google e prova A/B ainda pendentes. Detalhes na documentação operacional.
+
+- Correção após erro de confirmação em 02/11/2026: todas as tentativas anteriores
+  estavam expiradas; proprietária ainda não efetivada. Frontend agora distingue
+  `attempt_unavailable`, mostra prazo Brasília e remove botão vencido. Backend/TTL
+  de dez minutos preservados. Build passou; QA 4/4 foco Google (dois novos simulados),
+  sem integração real comprovada. Dev restaurado após testes isolados; aguarda nova
+  autorização e confirmação no prazo, sem envio de respostas ainda.
+
+- Atualização após relato de autorização em 02/11/2026: conferência somente de
+  estados no dev encontrou duas tentativas owner `candidate`, sem autorização
+  proprietária efetivada e catálogo vazio. Retorno OAuth chegou; confirmação local
+  explícita ainda pendente. Solicitado clicar Confirmar conta Google e verificar
+  estado Autorizada; nenhuma leitura Forms/submissão realizada pelo agente.
+- Arthur reiterou fidelidade obrigatória a
+  https://arthurcarvalho0001.github.io/Reconexao/ . Referência de fonte e diferenças
+  documentadas em [REFERENCIA_VISUAL](REFERENCIA_VISUAL.md). Interface atual
+  provisória, sem aceite de fidelidade. Fonte pública consultada pelo GitHub;
+  navegador/leitor da página indisponíveis, sem comparação visual renderizada.
+
+- Situação atual em 02/11/2026: OAuth aluno/proprietária, callbacks/correlação,
+  confirmação de vínculo, vault DPAPI, importador/worker, snapshots/revisões/quarentena,
+  API administrativa, UI e launcher local implementados. Sem pontos, 3FM ou gate
+  presumido. Operação real em [T04_FORMS_EXECUCAO](T04_FORMS_EXECUCAO.md).
+- Arthur confirmou clientes recriados/anteriores invalidados e flags manuais do
+  Form, com nenhuma resposta enviada. Projeto/callbacks/estrutura/ignore dos JSONs
+  conferidos tecnicamente sem valores; consentimento Google e baseline API pendentes.
+- Build .NET zero avisos/erros; 20/20 Google e 72/72 total, repetidos 72/72 após
+  corrigir DI do vault. Build frontend passou. QA: 15/15 regressões + 2/2 Google
+  Chrome, estes com integração Google desabilitada. TLS navegador sem bypass passou.
+- Migrações aditivas `20261102162303_GoogleFormsIntegration` e
+  `20261102162610_GoogleOAuthCorrelation` validadas em test e aplicadas em dev:
+  3→5 migrações, mesmo container/volume/arquivo de senha, relatos preservados.
+  `auth-seed` explícito preservou A/admin e acrescentou B fictício para prova A/B;
+  sem reset de senhas ou concessão comercial. Dev tem três contas fictícias.
+- Demonstração Development/dev persistente: https://localhost:5173 com
+  `node scripts/local.mjs api-google` e Vite. Owner ainda not_authorized, aluno
+  sem vínculo. Próximo passo é autorização manual da proprietária no navegador,
+  aguardando confirmação de Arthur antes da prova e sem enviar Form agora.
+- Segurança revisou/corrigiu relay OAuth, revalidação concorrente da sessão,
+  revogação/refresh e isolamento de configurações. QA revalidou teste de logout.
+  Evidências reais, falhas ambientais/DI e limites em
+  [T04_IMPLEMENTACAO](evidencias/T04_IMPLEMENTACAO.md). Varredura inteira transacional,
+  sem cursor durável por página. C13/C15 e P03–P06 continuam pendentes.
+
+- Histórico da triagem em 02/11/2026: implementação inicialmente não iniciada por condição
+  de segurança explícita do novo pedido: falta confirmação da invalidação da
+  credencial OAuth anteriormente exposta. JSONs locais inspecionados sem exibir
+  valores; callbacks/projeto/estrutura/ignore conferidos. Os nomes informados não
+  existem; há dois arquivos de download originais. PEM válido para localhost,
+  mas `dev-certs --check` não encontrou certificado no armazenamento consultado;
+  TLS em execução não validado. Form ID/link e configuração ainda pendentes.
+  [Triagem de implementação](evidencias/T04_IMPLEMENTACAO.md). Sem uso das
+  credenciais, alteração de código ou prova real nesta retomada.
+
+- Em 01/11/2026, `main` limpa conferida exatamente em
+  `56d4d92d6cebe2e53a42734e2f24f3acd3972e50`, merge PR #4/T03 integrado.
+  Criada `task/t04-forms-prova`, sem commit, push ou merge nesta preparação.
+- [Plano e configuração](T04_FORMS_PROVA.md): comparação Apps Script/Forms API,
+  recomendação de consulta autenticada com reconciliação, vínculo OIDC separado
+  do consentimento proprietário e callbacks localhost propostos, ainda inexistentes.
+- Em 01/11/2026, preparação apenas documental, sem código, fixtures, migração, mudança nas contas
+  Google, serviços publicados ou demonstração nova. Não IMPLEMENTADO,
+  VALIDADO_LOCAL funcional, VALIDADO_INTEGRACAO ou ACEITO para T04.
+- Prova real NÃO EXECUTADA: depende de consentimento no navegador e validação API.
+  P03–P06 continuam abertas; C13 exige
+  prova de restrição pelo link Google, incluindo fechamento nativo por data/hora.
+- Especialistas pesquisador/backend e segurança/QA acionados em dois pares de
+  leitura; resultados e limitações em [evidência](evidencias/T04_PREPARACAO.md).
+  Nenhum especialista editou arquivos. T05/pontos/3FM fora do escopo.
 
 ## T03 — relatos privados
 

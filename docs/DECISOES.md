@@ -1,6 +1,11 @@
 # Decisões consolidadas e substituições
 
 Fonte: ZIP de 18/10/2026 e respostas explícitas de Arthur nesta conversa, até 31/10/2026.
+
+Atualização de autoridade em 05/11/2026: Arthur aprovou P03–P06 nos termos D27–D30
+abaixo. Essas decisões substituem expressamente propostas conflitantes anteriores,
+inclusive 720h, gate indefinido e conciliação administrativa retroativa nesta entrega.
+Decisão de negócio aprovada não significa implementação, validação ou aceite T04.
 Não houve inspeção do repositório atual nem demonstração de implementação.
 APROVADO abaixo significa decisão informada por Arthur; não presume ata separada do cliente.
 
@@ -18,7 +23,7 @@ APROVADO abaixo significa decisão informada por Arthur; não presume ata separa
 | D10 | Formulário respondido muda por nova versão; mesma atividade não pontua de novo | Preservar questões/alternativas e versão original de cada submissão |
 | D11 | Novos formulários comuns: 10 pontos por conclusão, uma vez por aluno/atividade | Não deixar valor dos pontos editável pelo admin sem nova aprovação |
 | D12 | Day: cinco perguntas variáveis por dia; somente no dia em Brasília; sem bloqueio por ausência | Proposta anterior de Day atrasado bloquear não vigora |
-| D13 | Inicial obrigatório na entrada; acompanhamento 30 dias após inicial | Escopo exato das rotas bloqueadas ainda pendente |
+| D13 | Inicial obrigatório na entrada; acompanhamento 30 dias após inicial | Detalhado/substituído por D27/D28 quanto ao gate e contagem de calendário |
 | D14 | 3FM: perguntas editáveis no Forms; resultados dentro do Reconexão; configuração de vínculos e parâmetros da fórmula oficial | Substitui exclusão total do editor em RF-049; não é editor de fórmulas livres; material ainda será enviado |
 | D15 | Arthur inclui configuração parametrizada do 3FM no orçamento e prazo atuais | Não inventar detalhes de cálculo para cumprir prazo |
 | D16 | Todos os administradores consultam relatos, respostas e resultados | Day privado em relação a outros alunos, não oculto dos admins pela decisão atual |
@@ -33,6 +38,10 @@ APROVADO abaixo significa decisão informada por Arthur; não presume ata separa
 | D24 | Avisos por e-mail e na plataforma 60 dias antes e no vencimento | Não adicionar outros prazos como requisito aprovado |
 | D25 | Vencimento bloqueia conteúdos; renovação confirmada concede mais dois anos | Preservar pontos, respostas, resultados e histórico; acesso ao caminho de renovação permanece |
 | D26 | Preço de renovação configurável pelo admin e informado antes do pagamento | Registrar valor do pedido; política de mudança de preço em checkout aberto é P20 |
+| D27 | P03: antes do inicial, permitir conta, vínculo Google, questionário inicial, ajuda, logout e regularização de acesso; bloquear demais funcionalidades do aluno; admin mantém permissões | Substitui gate pendente/propostas que mantinham relatos ou outros conteúdos acessíveis antes do inicial; autorização de perfil continua válida |
+| D28 | P04: liberar acompanhamento após 30 dias de calendário em America/Sao_Paulo, desde envio válido do inicial, preservando horário local | Não usar 720 horas como definição. Bloqueio por atraso e recorrência posterior não aprovados; permanecem isolados em P23 |
+| D29 | P05: nesta versão, aluno sem consulta própria ou edição; uma conclusão válida por atividade; acompanhamentos são atividades distintas; respostas extras preservadas sem substituir automaticamente a válida ou gerar benefício duplicado | Substitui propostas de histórico/edição/reenvio com substituição automática; não implementa pontos T05 ou gera recorrência |
+| D30 | P06: respostas anteriores ao vínculo ficam pendentes e consultáveis pelo admin; sem conciliação retroativa nesta entrega; vínculo deve preceder novo envio elegível | Substitui proposta de conciliação administrativa explícita desta T04, ainda que tecnicamente viável. B antiga permanece sem associação; preserva histórico/importações |
 
 Arquitetura ASP.NET Core/.NET 10, React/TypeScript/Vite, PostgreSQL e identidade
 propostos no ADR-0001 foram aprovados explicitamente por Arthur em 31/10/2026 nesta

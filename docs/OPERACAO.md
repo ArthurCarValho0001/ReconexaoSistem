@@ -32,6 +32,26 @@ Logs sem respostas/relatos/tokens. Alertar falhas de importação, filas paradas
 de pagamento e consumo. Cotas gratuitas podem interromper automações; documentar reprocessamento.
 Não prometer monitoramento humano contínuo depois da entrega sem acordo.
 
+### Ensaio de restauração do PostgreSQL Test
+
+Com Docker e PostgreSQL Test operacionais e as migrações aplicadas, mantenha a API
+Test, os workers e as suítes parados durante o ensaio. Use apenas dados fictícios.
+
+```powershell
+node scripts/local.mjs verify-test-restore
+```
+
+O comando exige o contêiner saudável do Compose Test com armazenamento temporário.
+Ele executa `pg_dump` com formato custom no tmpfs, restaura em um banco temporário
+do mesmo cluster e compara quantidade e SHA-256 dos registros de cada tabela
+pública, inclusive histórico de migrações. Dados, hashes por tabela e o dump não
+são exibidos. A origem fica somente para leitura. O comando remove o banco e o
+arquivo temporários ao terminar, inclusive em falha recuperável.
+
+O ensaio cobre a restauração lógica de dados e esquema. Ainda é necessário
+validar restauração em outro cluster, configurações globais, sequências,
+acesso com os papéis da aplicação e rollback da publicação antes de aceitar C28.
+
 ## Validade e renovação
 
 Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloquear conteúdos e manter caminho de renovação. Checkout deve distinguir compra inicial/renovação e validar confirmação idempotente. Agendar avisos persistentes 60 dias antes e no vencimento por e-mail e plataforma, com retry, reconciliação e alertas. Não depender de visita do aluno para enviar. Guardar preço do pedido e períodos anteriores. P19–P22 bloqueiam os comportamentos ainda indefinidos.

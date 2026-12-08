@@ -1,5 +1,11 @@
 # Escopo da primeira versão consolidada
 
+Decisões atuais 05/11, D27–D30: T04 inclui gate inicial no servidor, liberação
+do acompanhamento por 30 dias de calendário em Brasília e conclusão única por
+atividade sem pontos. Sem consulta própria/edição de respostas, substituição
+automática da válida ou conciliação retroativa nesta entrega. Atraso e recorrência
+posterior não aprovados; não gerar ciclos automaticamente. Preservar dados existentes.
+
 ## Incluído por decisões atuais
 
 Aplicação web responsiva Reconexão I e II, aluno/admin, identidade visual aprovada,

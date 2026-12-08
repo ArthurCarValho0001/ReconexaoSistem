@@ -12,6 +12,18 @@ public sealed class FoundationDbContext(DbContextOptions<FoundationDbContext> op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
+        modelBuilder.ConfigureGoogle();
+        modelBuilder.ConfigurePoints();
+        LearningAccess.Configure(modelBuilder);
+        Community.Configure(modelBuilder);
+        PurchaseActivation.Configure(modelBuilder);
+        NotificationOutbox.Configure(modelBuilder);
+        LearningCatalog.Configure(modelBuilder);
+        LearningClasses.Configure(modelBuilder);
+        LearningMeetings.Configure(modelBuilder);
+        LearningVideos.Configure(modelBuilder);
+        RenewalPricing.Configure(modelBuilder);
+        PurchasePayments.Configure(modelBuilder);
         modelBuilder.Entity<AppUser>(entity =>
         {
             entity.Property(user => user.Role).HasMaxLength(10).IsRequired();
@@ -48,6 +60,7 @@ public sealed class AppUser : IdentityUser
 {
     public string Role { get; set; } = "aluno";
     public string? CurrentSessionId { get; set; }
+    public DateTimeOffset? LastLoginAt { get; set; }
 }
 
 public sealed class PrivateReport

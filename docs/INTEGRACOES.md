@@ -2,6 +2,38 @@
 
 ## Google Forms (aprovado como abordagem, ainda não homologado)
 
+Autoridade posterior 05/11: D27–D30 resolvem o escopo P03–P06 nesta versão,
+inclusive calendário e exclusão de conciliação retroativa; implementação local
+em [execução P03–P06](T04_P03_P06_EXECUCAO.md). Não usar propostas720h ou
+conciliação antiga como regra. Day/versões reais continuam provas separadas.
+
+Estado atual em 04/11: [positiva A real/dedup](evidencias/T04_PROVA_POSITIVA.md)
+passou no escopo delimitado. Continuação de resiliência/páginas/identidade/versões
+passou localmente, com dev preservado; não é nova prova Google.
+[Evidência](evidencias/T04_RESILIENCIA_VERSOES.md) e
+[roteiro restante/Day/P03–P06](T04_CENARIOS_RESTANTES.md). T04 integral pendente.
+Os parágrafos datados abaixo são histórico, superado pelos resultados atuais.
+
+Implementação local em 02/11/2026: [arquitetura e execução reais](T04_FORMS_EXECUCAO.md).
+OAuth aluno/proprietária separados, correlação Lax sem alterar sessão Strict,
+vault DPAPI Windows, worker/paginação/reconciliação e consultas admin implementados.
+Testes locais passaram; nenhuma autorização/importação Google real comprovada ainda.
+Cliente/flags manuais confirmados por Arthur, baseline API e consentimento navegador
+pendentes. Transação integral de varredura substitui cursor durável incremental da
+proposta inicial. Estruturas simples somente; P03–P06/C13/C15 continuam abertas.
+
+Histórico da preparação T04 em 01/11/2026: [plano, configuração, cotas e prova real](T04_FORMS_PROVA.md).
+Recomenda-se provar consulta autenticada Forms API e reconciliação em localhost,
+com consentimento da proprietária separado do OIDC do aluno. Nada implementado ou
+validado no Google nesta execução. Forms retorna `respondentEmail`, sem `sub`;
+associação exige coleta VERIFIED comprovada e vínculo verificado, com quarentena
+de ambiguidade/mudança. P03–P06 continuam abertas.
+
+Há fechamento nativo por data/hora no Google desde janeiro de 2026, candidato à
+prova do Day: [anúncio oficial](https://workspaceupdates.googleblog.com/2026/01/forms-stop-collecting-responses.html).
+Não comprova abertura agendada nem elimina teste de fuso, virada e aba já aberta.
+O plano não autoriza script/endpoint público, mudança de conta ou contratação.
+
 O admin edita perguntas no Google; a plataforma cadastra atividade e versão. Ela importa
 todas as respostas, associa aluno pela identidade Google verificada e registra conclusão
 e pontos só após validação de servidor. Voltar à página ou um iframe carregar não é prova.

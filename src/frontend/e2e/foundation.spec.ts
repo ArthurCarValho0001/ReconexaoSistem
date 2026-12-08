@@ -32,6 +32,6 @@ test('tela inicial cabe em viewport móvel e permite navegação por teclado', a
   await expect(page.getByText('Conexão estabelecida.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Verificar conexão' })).toBeFocused();
+  await expect(page.getByLabel('E-mail', { exact: true })).toBeFocused();
   await page.screenshot({ path: '../../local-data/evidencia-t01-mobile.png', fullPage: true });
 });

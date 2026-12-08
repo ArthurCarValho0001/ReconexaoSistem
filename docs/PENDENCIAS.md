@@ -1,5 +1,49 @@
 # Pendências por impacto
 
+## Decisões para homologação e operação
+
+As recomendações abaixo aguardam decisão de Arthur e do cliente. P01 e P03–P06 já têm decisão para o escopo registrado. A coluna de impacto indica onde uma escolha altera o produto.
+
+| Pendência | Escolha e impacto | Recomendação técnica |
+|---|---|---|
+| P02 | Encerramento da plataforma antes da garantia mínima e continuidade da comunidade. A escolha define o atendimento aos compradores. | Registrar o procedimento de continuidade antes da venda. |
+| P07 | Velocidade do player, múltiplos dispositivos e tolerância a interrupções alteram o crédito de trechos assistidos. | Aprovar exemplos de sessões e interrupções antes de ajustar a telemetria. |
+| P08 | Fórmula, faixas, empates, arredondamentos e textos determinam o resultado do 3FM. | Solicitar especificação versionada e pares oficiais de entrada e resultado para testar o editor e o cálculo. |
+| P09 | Gateway, meios de pagamento, vínculo a conta existente e estorno parcial alteram checkout, concessão e reversão. Conciliação automática exige prova de titularidade; análise administrativa exige um fluxo de atendimento. | Validar o contrato em sandbox e definir a prova de titularidade. Manter a indicação de revisão até aprovação. |
+| P10 e P12 | Fornecedores, região de armazenamento e limites de upload afetam custo, latência e distribuição privada. | Comparar propostas com um PDF e um vídeo representativos. Manter o limite local fora das condições comerciais. |
+| P11 | Prazos de retenção e pedidos de exclusão alteram relatos, respostas, logs e backups. | Aprovar prazos por categoria e como atender exclusões após restauração. |
+| P13 | Turma única ou múltiplas turmas e regras de realocação alteram vagas e histórico. | Aprovar exemplos de troca, cancelamento e lotação antes de liberar essas operações. |
+| P14 | Campos de oferta e validade de descontos determinam o preço exibido e cobrado. | Preservar a oferta registrada em cada pedido e aprovar quais campos podem mudar para pedidos futuros. |
+| P15 | Período e desempate mudam o ranking. Clique, presença e evasão medem comportamentos diferentes. | Aprovar exemplos de empate e indicar a fonte de comprovação de presença antes de exibir esse indicador. |
+| P16 | Navegadores suportados, carga e tempos aceitáveis de recuperação definem os testes não funcionais. | Fixar cenários de carga, perda admissível de dados e prazo de recuperação antes do ensaio de produção. |
+| P17 | A identidade e o responsável pelo primeiro administrador determinam o acesso inicial real. | Nomear o responsável e usar o bootstrap controlado existente. |
+| P18 | A revisão visual a homologar determina quais diferenças são defeitos. | Identificar o commit ou snapshot aprovado e comparar as mesmas telas em desktop e celular. |
+| P19 | Renovar a partir do vencimento ou do pagamento produz datas diferentes. Fuso e 29/02 também alteram a fronteira. | Aprovar datas esperadas para renovação antecipada, tardia e bissexta antes de gerar a nova vigência. |
+| P20 | Honrar o preço ao abrir checkout ou exigir nova oferta após alteração muda o valor a pagar. | Aprovar validade da oferta e nova confirmação quando o valor mudar. |
+| P21 | Reversão de renovação com concessões simultâneas altera quais períodos continuam ativos. | Definir o efeito por origem do direito e testar sobreposição com concessão manual. |
+| P22 | Rotas permitidas ao vencido e tratamento de avisos atrasados afetam regularização e mensagens recebidas. | Aprovar uma lista de rotas e exemplos de falha que atravessam a data do vencimento. |
+| P23 | Recorrência do acompanhamento e bloqueio por atraso ampliariam o gate. | Manter o comportamento já aprovado enquanto o cliente avalia essa ampliação. |
+| P24 | Horário civil inexistente ou ambíguo admite diferentes instantes ou nenhum. | Aprovar exemplos com o instante esperado antes de escolher deslocamento ou offset. |
+
+**Autoridade vigente: D27–D30, aprovadas em 05/11/2026.** P03/P04/P05 e a política
+de respostas anteriores ao vínculo de P06 estão decididas no escopo T04. As notas
+datadas abaixo sobre 720h, gate indefinido e conciliação em discussão são histórico
+superado, não bloqueios ou regras atuais. Implementação/validação são estados separados.
+
+Histórico da consolidação anterior às D27–D30: positivas A/B e paginação real comprovadas,
+sem aceite integral. [Perguntas mínimas versus adiáveis](T04_CRITERIOS_CONSOLIDADOS.md).
+P03/P04 bloqueiam C15; P05 bloqueia direitos de edição/histórico não aprovados;
+P06 precisa delimitar pendência controlada versus conciliação obrigatória, mas
+não impede testes independentes sem mudança de regra. Proposta de conciliação
+do usuário segue SEM APROVAÇÃO/IMPLEMENTAÇÃO. B antiga permanece pendente.
+Day requer cópia/data e participação humana, não decisão para autorizar atraso.
+
+Histórico T04, 04/11 (superado): P03–P06 continuavam abertas. Perguntas objetivas,
+recomendações sujeitas a aprovação e limitações técnicas separadas em
+[T04_CENARIOS_RESTANTES](T04_CENARIOS_RESTANTES.md). Positiva A real aprovada
+parcialmente e 20 novos casos locais/duas regressões passaram, sem resolver gate,
+prazo, política de edição ou conciliação retroativa por suposição.
+
 Nada abaixo impede leitura, organização ou planejamento local. Bloqueie apenas a
 implementação/aceite indicado. Responsável por negócio: Arthur/cliente; por técnica: Codex
 propõe e Arthur decide. Não marcar pendência resolvida só porque existe um mock.
@@ -8,10 +52,10 @@ propõe e Arthur decide. Não marcar pendência resolvida só porque existe um m
 |---|---|---|---|
 | P01 | Base técnica e método de banco local | RESOLVIDA para início T01 | Arthur aprovou em 31/10/2026 com Docker Compose; imagem 18.6-bookworm/digest no ADR; patches de pacotes e testes funcionais ficam na T01 |
 | P02 | Como cumprir mínimo garantido se plataforma encerrar antes? Comunidade acompanha novo acesso? | Encerramento/produção | Definir processo, sem criar expiração aos seis meses |
-| P03 | Quais rotas ficam disponíveis antes do inicial? Vincular Google/conta/ajuda/checkout/admin? | Gate definitivo de entrada | Fechar com Arthur; não bloquear admin ou vinculação por acidente |
-| P04 | Acompanhamento: 30 dias de calendário ou 720 horas? | Fronteira de liberação | Definir e testar fuso |
-| P05 | Histórico e edição de respostas próprias por instrumento, especialmente Day | Consulta do aluno | Preservar regras antigas de exercício/3FM onde não substituídas |
-| P06 | Retomada do Forms, identidade e associação de respostas atrasadas; estratégia para muitos formulários | T04 real | Prova de integração, medir limites, documentar suporte operacional |
+| P03 | RESOLVIDA por D27: conta/vínculo/inicial/ajuda/logout/regularização antes do inicial; demais funções aluno bloqueadas, admin mantém permissões | Não é mais decisão bloqueadora | Implementar/testar gate no servidor; não liberar relatos antes do inicial |
+| P04 | RESOLVIDA por D28: 30 dias de calendário America/Sao_Paulo desde envio válido, horário local preservado; não 720h | Não é mais decisão bloqueadora da contagem | Implementar/testar fronteira; atraso/recorrência separados em P23 |
+| P05 | RESOLVIDA nesta versão por D29: sem consulta própria/edição, conclusão única por atividade, extras preservadas sem substituição/benefício duplicado | Não habilitar direitos fora da decisão | Implementar conclusão única sem pontos; acompanhamentos explicitamente distintos |
+| P06 | RESOLVIDA nesta entrega por D30: anteriores ao vínculo pendentes/admin, sem conciliação retroativa | Não bloqueia integração aprovada; conciliação excluída | Preservar B antiga sem associação; retomada/escala e eventual troca geral continuam limites/escopo futuro, não autorização implícita |
 | P07 | Reprodução acelerada, reconciliação entre dispositivos, tolerância de telemetria | T09 player | Definir política proporcional e limitações |
 | P08 | Fórmula oficial 3FM completa e parâmetros editáveis | T10 cálculo/editor | Cliente ainda vai enviar; não inventar |
 | P09 | Provedor checkout e meios habilitados; conta já existente; renovação; estorno parcial | T07 real | Escolher/verificar sandbox; não transformar em assinatura |
@@ -29,8 +73,39 @@ propõe e Arthur decide. Não marcar pendência resolvida só porque existe um m
 | P20 | Alteração do preço pelo admin afeta checkout de renovação já iniciado? | Checkout de renovação | Definir validade da oferta e registrar preço do pedido |
 | P21 | Estorno de renovação, direitos sobrepostos e concessão manual coexistente | Reversões de renovação | Não revogar acesso independente por suposição |
 | P22 | Rotas permitidas ao vencido e tratamento de avisos falhos/atrasados | Gate final e operação dos avisos | Manter caminho de renovação; definir processamento, reconciliação e alerta |
+| P23 | Bloqueio por atraso e recorrência posterior do acompanhamento NÃO aprovados | Somente esses comportamentos futuros | Não impor expiração por atraso nem gerar acompanhamentos recorrentes; não bloquear gate/prazo já aprovados |
+| P24 | Destino local de calendário inválido/ambíguo em eventual transição de fuso | Somente casos excepcionais sem instante único | Não inventar deslocamento de horário/offset; sinalizar resolução necessária; dias válidos avançam normalmente |
 
 ## Registro de resolução
+
+### P18 — referência reiterada em 02/11/2026 (parcial)
+
+Arthur indicou expressamente https://arthurcarvalho0001.github.io/Reconexao/ como
+referência de fidelidade. [Registro da fonte](REFERENCIA_VISUAL.md): main público
+`1379295152281a4d2793036c84e8018d3a84d5ac`, sem prova do deploy correspondente ou
+comparação renderizada. A interface provisória da aplicação diverge de shell,
+paleta, marca e componentes. P18 não encerrada; não importar regras antigas do
+protótipo. Adequação e revisão visual desktop/mobile continuam necessárias.
+
+### Implementação local T04 — 02/11/2026 (sem resolução de negócio)
+
+Arthur confirmou recriação/invalidação dos clientes OAuth e as configurações manuais
+do Form de teste, inclusive nenhuma resposta enviada. JSONs/projeto/callbacks/ignore
+conferidos localmente; autorização Google e baseline pela API ainda pendentes de
+ação no navegador. Código/testes locais não resolvem P03–P06. Política conservadora
+mantém respostas anteriores ao cadastro/vínculo e edições pendentes; não é decisão
+definitiva de associação retroativa. C13 precisa prova real da janela no Google;
+C15 depende P03/P04. Evidência em [T04_IMPLEMENTACAO](evidencias/T04_IMPLEMENTACAO.md).
+
+### Preparação T04 — 01/11/2026 (sem resolução de negócio)
+
+P03–P06 permanecem abertas. Perguntas delimitadas, efeito no aceite e plano de prova
+constam de [T04_FORMS_PROVA](T04_FORMS_PROVA.md). Incluem rotas anteriores ao inicial,
+30 dias/720 horas, consulta/edição/reenvio, troca de vínculo, associação atrasada,
+volume de Forms e responsabilidade operacional. A API não retorna `sub` do aluno;
+coleta VERIFIED e OIDC são provas diferentes. Fechamento nativo Google por data/hora
+é candidato a testar, não prova já realizada de C13. Preparação não resolve P06 nem
+autoriza regras de associação retroativa. Sem integração real ou implementação T05.
 
 ### Triagem T00 — 31/10/2026
 
@@ -46,7 +121,7 @@ Nenhuma decisão de negócio foi resolvida nesta etapa. Dependências por módul
 | Turmas T06 | P13 realocação/cancelamento/múltiplas turmas | Alocação admin com capacidade transacional |
 | Comercial/acesso T07 | P09/P14, P19–P21 vigência/preço/reversões, P22 gate vencido | Modelar contratos sem escolher regras ou fornecedor |
 | E-mail/materiais T08 | P10/P12 e P22 operação dos avisos | Fila persistente e adapter local explícito |
-| 3FM T10 | P08 fórmula/vetores oficiais; P06 retomada Google | Contratos/estados bloqueados, sem cálculo inventado |
+| 3FM T10 | P08 fórmula/vetores oficiais; retomada Google (limite operacional, não a P06 vigente) | Contratos/estados bloqueados, sem cálculo inventado |
 | Painéis/UX T11 | P05 consulta própria, P15 métricas, P18 protótipo | Métricas aprovadas e saldo individual |
 | Homologação/produção T12/T13 | P02/P11/P16 e integrações reais; autorização de publicação | Plano de testes, restauração e handover |
 

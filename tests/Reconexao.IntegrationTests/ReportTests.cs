@@ -25,6 +25,7 @@ public sealed class ReportTests : IAsyncLifetime
     private readonly string _password = "Ficticia-" + Guid.NewGuid().ToString("N") + "aA1!";
     private readonly List<AppUser> _users = [];
     private readonly CapturedLogs _logs = new();
+    private readonly List<Guid> _initialRegistrations = [];
 
     public async Task InitializeAsync()
     {
@@ -44,6 +45,9 @@ public sealed class ReportTests : IAsyncLifetime
             Assert.True((await manager.CreateAsync(user, _password)).Succeeded, "Conta fictícia do teste não criada.");
             _users.Add(user);
         }
+        var initialActivity = "report-initial-" + Guid.NewGuid().ToString("N");
+        foreach (var student in _users.Where(x => x.Role == "aluno"))
+            _initialRegistrations.Add(await EntryTestFixtures.InitialCompletion(db, scope.ServiceProvider.GetRequiredService<GoogleVault>(), student.Id, _users[2].Id, initialActivity, DateTimeOffset.UtcNow.AddHours(-1)));
     }
 
     public async Task DisposeAsync()
@@ -52,6 +56,7 @@ public sealed class ReportTests : IAsyncLifetime
         {
             var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
             var ids = _users.Select(user => user.Id).ToList();
+            await EntryTestFixtures.RemoveOwned(db, ids, _initialRegistrations);
             await db.Reports.Where(report => ids.Contains(report.AuthorId)).ExecuteDeleteAsync();
             await db.Users.Where(user => ids.Contains(user.Id)).ExecuteDeleteAsync();
         }

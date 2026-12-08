@@ -1,8 +1,34 @@
 # Linha de entregas
 
-Status em 01/11/2026: T00 ACEITA documentalmente por Arthur, base aprovada com Docker
+T11/R29: contagens de último login antigo e de histórico desconhecido implementadas.
+T08/C31: aviso de vencimento também disponível na Home do aluno. Prova integrada pendente.
+
+R13 implementado no catálogo de funcionalidades da plataforma: administração do
+convite da comunidade e abertura pelo aluno com pontuação única. Regressão real
+de banco pendente. Ver [evidência](evidencias/DAY_VIGENCIA_AGENDA.md).
+
+T04/T08/T12, 06/12: cadastro administrativo do Day por data, validação temporal
+de exercícios comuns e agenda de vencimentos implementados. Aplicação da migração
+em Test, regressão PostgreSQL e entrega dos e-mails permanecem pendentes.
+Ver [evidência](evidencias/DAY_VIGENCIA_AGENDA.md).
+
+06/12/2026. T05/T06/T07: teste de concessão, catálogo e vigência corrigido na
+fixture e compilado. T11: indicador administrativo de 30 dias sem pontuação
+implementado. T12: ensaio de restauração lógico para Test implementado, com
+validação simulada do fluxo. Ainda aguardam integração no ambiente normal do
+Windows. Ver [evidência](evidencias/RETOMADA_INTEGRAL_2026_12_06.md).
+
+04/12/2026: T05/T06/T07/T09/T11 têm incrementos implementados de pontos, catálogo,
+operação e finanças. T08 teve entrega de PDF protegido. A
+[matriz de critérios](STATUS_DESENVOLVIMENTO.md) registra validação e pendências
+por cenário. Os estados históricos abaixo representam as datas indicadas.
+
+Status em 14/11/2026: T00 ACEITA documentalmente por Arthur, base aprovada com Docker
 Compose; T01 ACEITA por Arthur após evidências e conferência manual da tela local;
-T02 e T03 IMPLEMENTADO, VALIDADO_LOCAL e ACEITO por Arthur; T04–T13 A FAZER.
+T02 e T03 IMPLEMENTADO, VALIDADO_LOCAL e ACEITO por Arthur; T04 com implementação
+local VALIDADO_LOCAL, provas Google parciais A/B/inicial/paginação, sem aceite
+integral. Acompanhamento real aguarda 07/12/2026 01:27:46 Brasília; C12/Day reais
+pendentes. T05–T13 A FAZER; [handoff T05](T05_HANDOFF.md) preparado.
 Não é cronograma em dias; preservar o prazo já acordado
 sem prometer durações inventadas.
 
@@ -104,11 +130,127 @@ Nenhuma entrega de integração vira ACEITA se apenas o adapter fake funciona. C
 - Saída: C06/C07/C08; validacoes cliente/servidor coerentes; nenhuma listagem privada acessivel a aluno.
 
 ## T04 - Forms: prova e contrato
+- 15/11: proposta de implementação A2 pronta em [T04_A2_PROPOSTA](T04_A2_PROPOSTA.md).
+  Não implementada; autorização de regra e autorização de históricos permanecem
+  separadas. Demonstração existente disponível por HTTPS 200, sem novo envio/sync.
+- 14/11: consolidação atual e regressão concluídas: builds, 148/148 integração
+  isolada, 26 E2E distintos (25/26 + 1/1 após rate limit), seis migrações e modelo
+  EF coerentes. Novo smoke dev reutiliza contas/senhas e confere gate/calendário/
+  perfis sem enviar conteúdo ou solicitar sync. Dev persistente restaurado,
+  4 respostas/4 revisões/1 conclusão preservadas. Ver
+  [evidência](evidencias/T04_RETOMADA_2026_11_14.md). Itens datados abaixo são histórico.
+  Inicial real já validado em 07/11; não repetir envio/cadastro. Acompanhamento
+  somente após 07/12/2026 01:27:46 Brasília. A2 definido por Arthur e reproduzido
+  2/2 em Test (common/Day); corrigir/reparar histórico não autorizado nesta rodada.
+  Novas importações Google dev bloqueadas por reauthorization_required.
+- Incremento P03–P06 ACEITO manualmente por Arthur; isso NÃO é aceite T04 integral.
+  Preparação do fluxo real de inicial/acompanhamento concluída localmente, sem
+  placeholders/datas dev alteradas; reteste de relógio controlado10/10 em Test.
+  Aguardar dois Form IDs/links/flags e zero envios antes do cadastro.
+  07/11: K1 (A1/A3) VALIDADO_LOCAL e os dois instrumentos cadastrados no dev; próximo
+  passo é o envio real único do inicial pela conta A (Acompanhamento 01 mantido
+  com 3 obrigatórias por decisão de Arthur)
+  ([evidência](evidencias/T04_K1_A1_INSTRUMENTOS.md)).
+  [Roteiro](T04_INICIAL_ACOMPANHAMENTO_REAL.md),
+  [evidência](evidencias/T04_INICIAL_ACOMPANHAMENTO_PREPARACAO.md).
+- D27–D30 aprovadas por Arthur em 05/11 liberam gate, calendário e conclusão única;
+  nenhuma conciliação retroativa nesta versão. Atraso/recorrência não aprovados,
+  isolados em P23. Escopo local implementado/validado:142/142+rollback1/1,
+  UI7/7 e16E2E distintos afetados. Dev migrado com hashes preservados, gate fechado
+  sem initial configurado e admin mantido. [Plano/aceite](T04_P03_P06_EXECUCAO.md),
+  [evidência](evidencias/T04_P03_P06.md); sem aceite integral/provaGoogle inicial,
+  acompanhamento/Day ou T05.
+- Consolidação 05/11: B conferida por Arthur, sem aceite T04. Dois novos testes
+  reais de leitura passaram: Forms pageSize1 quatro páginas [1,1,1,0] e admin
+  limit1 três páginas [1,1,1], mesmos três registros; dados/vínculos preservados.
+  [Matriz atual/P03–P06](T04_CRITERIOS_CONSOLIDADOS.md),
+  [Day preparado, não iniciado](T04_DAY_PROVA_REAL.md),
+  [evidência](evidencias/T04_CONSOLIDACAO.md). Sem T05/Google alterado/conciliação.
+- 05/11 20:05: nova resposta B após vínculo passou prova positiva Google real,
+  exclusivamente B/v1/cinco obrigatórias, reprocessamento sem duplicação.
+  Três respostas/três revisões; A e B antiga intactos, B antiga ainda unlinked.
+  P06 não aprovada, Day não iniciado; T04 integral pendente.
+  [Evidência](evidencias/T04_PROVA_B.md).
+- 05/11 19:59: vínculo B confirmado pela ação humana e conferido no dev, exclusivo
+  e auditado. A intacta; resposta B anterior preservada/unlinked/sem autor, sem
+  duplicação (duas respostas/duas revisões). P06 sem aprovação/conciliação.
+  [Evidência atual](evidencias/T04_PROVA_B.md); não repetir vínculo/envio ou iniciar Day.
+- 05/11: resposta B real completa importada, mas unlinked/sem autor: vínculo B
+  não efetivado neste dev, tentativa anterior expired. A histórica intacta e
+  reprocessamento sem duplicar (duas respostas/duas revisões). Não é aprovação da
+  associação B; P06 bloqueia conciliação retroativa. Day não iniciado.
+  [Evidência atual](evidencias/T04_PROVA_B.md).
+- Continuação após positiva: Test 22/22 nesta rodada (20 novos, duas regressões
+  justificadas), incluindo recuperação/páginas/B/schema/v2/Day/HTTP/cancelamento
+  e concorrência. Dev íntegro;
+  patch de revisão antiga auditado e revisado. Sem novas provas Google externas.
+  [Evidência](evidencias/T04_RESILIENCIA_VERSOES.md),
+  [roteiro restante/P03–P06](T04_CENARIOS_RESTANTES.md); aceite integral pendente.
+- Resultado atual 04/11: prova positiva A/deduplicação VALIDADO_INTEGRACAO no
+  escopo delimitado. Uma resposta real/uma revisão associada a A, v1 completa;
+  admin 200, anônimo 401, A/B 403; consultas repetidas sem novas linhas.
+  Ajuste temporal testado 19/19 e revisado; vínculos e payload preservados.
+  [Resultado e cenários](evidencias/T04_PROVA_POSITIVA.md). T04 integral pendente
+  (B/negativos, paginação, falhas, versões, retomada/escala, Day e P03–P06), sem
+  ACEITO. Abaixo permanece o histórico das etapas anteriores.
+- Prova positiva em andamento em 04/11: endereço esperado A retificado pelo usuário,
+  vínculo atual correspondente preservado. Baseline real vazio conferido; aguardando
+  uma resposta humana antes de comprovar associação/consulta autorizada/reprocessamento.
+  [Evidência específica](evidencias/T04_PROVA_POSITIVA.md). Sem repetir configurações,
+  testes comprovados ou manutenção anterior; T04 não concluída.
+- Correção pontual A executada em 04/11 após aprovação/testes/revisão: um vínculo
+  errado removido com backup DPAPI recuperado antes; baseline real atual zero,
+  preservação confirmada. Dev reiniciado; aguardando nova autorização humana A.
+  Foco manutenção 21/21, regressão anterior ao teste extra 92/92. Sem concluir T04.
+- Retomada 04/11: conta pretendida A confirmada por Arthur; procedimento pontual
+  dev revisado por segurança e apresentado para aprovação antes da alteração.
+  [Plano](T04_CORRECAO_VINCULO_DEV.md), ainda sem utilitário/teste/execução.
+  Nova conferência Google/DB exigida na execução, sem tratar baseline antigo como atual.
+- Investigação de A: usuário/API/proxy/SQL consistentes; endereço efetivo difere
+  do informado por um `o` adicional. Sem troca automática de vínculo, sem nova
+  autorização. Decisão humana sobre a conta pretendida pendente antes dos envios.
+- Prova de vínculo A em 02/11: registro/auditoria concluídos, mas endereço Google
+  diverge do esperado informado. Conferência humana pendente; envio A/B ainda
+  não iniciado, sem alterar vínculo ou regra P06 por suposição.
+- Etapa real em 02/11: proprietário autorizado, Form cadastrado e baseline vazio
+  confirmado por varredura Forms API e DB/auditoria (última consulta 15:02:01 Brasília).
+  Zero importadas/pendentes/erros. Validação de integração PARCIAL dessa etapa;
+  vínculos/associação A/B, respostas reais/dedup/retomada/versões/Day ainda pendentes.
+  Não é conclusão ou aceite T04.
+- Correção de UI em 02/11: mensagem e botão de confirmação expirada corrigidos, TTL
+  servidor mantido. Foco QA Google 4/4 (dois casos novos simulados) e build passaram;
+  proprietária aguarda nova autorização/confirmar antes do prazo, sem aceite real.
+- Retomada 02/11/2026: confirmação de invalidação recebida; implementação local
+  VALIDADO_LOCAL, sem VALIDADO_INTEGRACAO/ACEITO. OAuth/correlação/vault/importador/
+  worker/UI, duas migrações aditivas e testes: 72/72 .NET, 17/17 Chrome, builds e TLS
+  passaram. Dev migrado preservando dados e contas, B fictício acrescentado sem reset.
+  [Operação](T04_FORMS_EXECUCAO.md), [evidência](evidencias/T04_IMPLEMENTACAO.md).
+  Aguardando autorização proprietária no navegador antes de baseline API e prova
+  A/B. Flags manuais confirmadas; Google real/C13/C15/P03–P06 seguem pendentes.
+- Estado em 01/11/2026: PREPARAÇÃO DOCUMENTAL, sem implementação ou prova real;
+  T04 não concluída, sem VALIDADO_INTEGRACAO/ACEITO. Base main limpa em `56d4d92`
+  (T03 integrada), branch `task/t04-forms-prova`, sem commit/push/merge.
+- [Plano verificável e passos Google](T04_FORMS_PROVA.md),
+  [evidência da preparação](evidencias/T04_PREPARACAO.md). Consulta Forms API
+  recomendada para a prova local; nenhuma decisão P03–P06 resolvida por suposição.
+- Próximo passo da preparação (histórico de 01/11): Arthur configura contas/projeto/Forms de teste; futura execução
+  autorizada implementa prova mínima e executa cenários. Callbacks documentados
+  ainda não existem. Sem T05/pontuação/3FM nesta execução.
 - Dependências: T02; conta/configuracao Google para parte real.
 - Trabalho: Definir e provar fluxo de identidade Google verificada, vinculo, atividade/versao e importacao de resposta. Comparar callback Apps Script e consulta API/reconciliacao; documentar cotas e onboarding de novo formulario, inclusive muitos Days. Fazer uma prova real com conta de teste. Validar dia de envio, nova versao e acesso anterior ao inicial. Se credencial faltar, concluir apenas contrato/fixtures e registrar prova real bloqueada.
 - Saída: C09/C10/C11/C12/C13/C15/C25; demonstracao real distinguida de mock; gate P03 e fronteira P04 resolvidos para concluir respectivos fluxos.
 
 ## T05 - Ledger e progressao
+- 04/12: implementados ledger de novas conclusões Forms, saldo/extrato e barra da Home.
+  Migração/testes com PostgreSQL pendentes. Progressão comercial e ranking seguem
+  critérios próprios. [Estado e cobertura](STATUS_DESENVOLVIMENTO.md).
+- 15/11: primeiro corte independente delimitado no handoff: ledger interno para
+  novas conclusões comuns elegíveis, transacional/idempotente e sem backfill dev.
+  Aguardar A2 aprovado/resolvido/validado e autorização de início T05. Sem UI/II/
+  ranking/Day neste corte, sem pontuar apenas pela autoria de respostas.
+- Preparação de 14/11, sem implementação: [handoff técnico](T05_HANDOFF.md)
+  identifica fatos imutáveis, transação, recuperação de conclusões já existentes,
+  unicidade Day por aluno/data, saldo próprio, II e limite P15 do ranking.
 - Dependências: T02; contrato T04; P03 para gate final.
 - Trabalho: Implementar ledger e politicas aprovadas com chave unica/transacao. Integrar conclusoes Forms; nao pontuar genérico e especifico juntos. II com 200 sem nova compra/antigos requisitos. Home saldo/barra/explicacao; ranking restrito com criterio pendente separado. Testar 199/200, reenvio, versao, Day e concorrencia. Nao expor endpoint arbitrario para pontos em producao.
 - Saída: C04/C11/C14/C16/C17/C26; concorrencia em PostgreSQL; integracao mock identificada se provedor real ainda bloqueado.
@@ -139,6 +281,10 @@ Nenhuma entrega de integração vira ACEITA se apenas o adapter fake funciona. C
 - Saída: C12/C23/C24/C25 e retomada de preenchimento validada no Google; limites de editor aprovados.
 
 ## T11 - Paineis e acabamento
+- Referência visual obrigatória reiterada por Arthur em 02/11/2026:
+  [REFERENCIA_VISUAL](REFERENCIA_VISUAL.md). Interface provisória T01–T04 não tem
+  aceite de fidelidade; usar o protótipo indicado também ao ajustar telas existentes.
+  P18 parcialmente instruída por URL/fonte, ainda sem comparação renderizada.
 - Dependências: T03/T05/T06; T10 para resultados reais.
 - Trabalho: Consolidar dashboard aluno/admin e navegacao responsiva usando dados reais. Ranking somente admin, saldo proprio e atividade recente; nao fabricar faltas ou presença. Validar P15, teclado/labels/erros/loading e prototipo snapshot. Não redesenhar identidade nem criar telas fora do escopo.
 - Saída: C26/C29; evidencias visuais quando ferramenta disponível; resultado 3FM indisponivel se formula ainda bloqueada.

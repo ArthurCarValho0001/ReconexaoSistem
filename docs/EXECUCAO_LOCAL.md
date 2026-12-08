@@ -1,9 +1,144 @@
-# Execução local — fundação T01 e autenticação T02
+# Execução local — T01–T04
+
+### Catálogo e operação em Development
+
+Após aprovar as migrações no Test, `node scripts/local.mjs migrate` inclui
+`LearningCatalogAndOperations` e `PurchasePaymentsFoundation` no dev existente.
+Para PDF privado, configure `Learning__PrivateMaterialsPath` com o caminho
+absoluto de um diretório privado. Cadastre o material em rascunho, coloque
+`<ID sem hífens>.pdf` no diretório e publique pelo painel.
+
+Em Development, vincule o vídeo pela aula ou reunião, informe a duração efetiva e use **Enviar MP4**. O launcher separa a pasta privada por ambiente. Para escolher outra pasta privada, configure `Learning__PrivateVideosPath` com caminho absoluto. Use somente mídia fictícia em demonstração. Arquivos
+ficam fora do projeto servido e do Git. O adaptador de MP4 local funciona
+somente em Development. O gateway e o envio de e-mail ainda precisam de integração.
+
+O incremento de 04/12 acrescenta a migração aditiva `FormPointsLedger` e a
+interface de pontos/indicadores. Com o Docker Engine disponível, valide primeiro
+no Test descartável, com as APIs locais paradas durante o build:
+
+```powershell
+dotnet build Reconexao.slnx --no-restore -m:1
+node scripts/local.mjs test-db-up
+node scripts/local.mjs migrate-test
+node scripts/local.mjs test-entry-cleanup
+node scripts/local.mjs test
+npm.cmd --prefix src/frontend run build
+```
+
+Depois de validar Test, encerre a API Test e siga o procedimento aditivo de
+Development abaixo (`db-start`, `migrate`, `auth-demo`, `api-google` e Vite).
+Verifique o saldo no aluno após o inicial e os indicadores no admin. Use as
+contas existentes e preserve o banco persistente.
+
+## Verificação da demonstração T04 — 14/11/2026
+
+Com API **Development/dev** iniciada por `node scripts/local.mjs api-google` e
+frontend existente em `https://localhost:5173`, executar:
+
+```powershell
+node scripts/local.mjs verify-t04-dev
+```
+
+O comando exige o inicial real já concluído por A e um acompanhamento cadastrado;
+reutiliza `local-data/auth-dev.json` e a CA existente, sem criar/resetar contas.
+Usa somente localhost:5001, verifica inicial encerrado, disponibilidade temporal,
+perfis e consultas protegidas. Login/logout são os únicos POSTs; não envia relato,
+resposta, sync, cadastro ou alteração Google. Pode encerrar uma sessão anterior
+dessas contas pela regra normal de sessão única. Não executar contra API Test,
+outro projeto ou simultaneamente com uma demonstração manual dessas contas.
+Não imprime respostas, e-mails Google, URLs privadas ou segredos. Erros mostram
+somente a fase. Sucesso inclui encerramento das sessões criadas.
+O comando também informa separadamente se a autorização Google registrada permite
+prosseguir: em 14/11 ela está `reauthorization_required`. Isso bloqueia novas
+importações reais, não a consulta dos dados persistidos. Reautorização é humana;
+o smoke não inicia OAuth, não renova consentimento nem prova disponibilidade externa.
+
+Essa checagem usa relógio real e não substitui testes controlados na fronteira
+exata nem nova prova Google. Antes do acompanhamento real, continuar respeitando
+07/12/2026 01:27:46 Brasília. A validação original do inicial está em
+[T04_INICIAL_REAL](evidencias/T04_INICIAL_REAL.md).
+
+Para regressão .NET, concluir `test-entry-cleanup` **antes** de `test`; aguardar
+o fim da suíte antes de `test-entry-prepare`/API Test/E2E. Não paralelizar a fixture
+global com a suíte. O E2E completo pode atingir 20 tentativas/minuto: aguardar a
+janela e repetir somente `--last-failed`, sem desligar o rate limit.
+
+## Gate inicial P03–P06 — atualização 05/11
+
+D27–D30 agora regem a entrada. Migração aditiva por `node scripts/local.mjs migrate`
+preserva dev; `node scripts/local.mjs api-google` retoma integração já configurada.
+Sem inicial específico cadastrado, aluno dev vê inicial_not_configured e não envia
+relatos; conta, vínculo, ajuda, logout e regularização continuam disponíveis. Admin
+mantém consulta. Não transformar Form proof em initial nem semear conclusão falsa
+no dev para liberar a tela. Não executar auth-demo para contornar o gate.
+
+Regressão E2E de relatos/autenticação no **Test descartável**, após build/migração
+Test e sem API dev concorrendo pela mesma porta:
+
+```powershell
+node scripts/local.mjs auth-seed-test
+node scripts/local.mjs test-entry-prepare
+node scripts/local.mjs api-test
+```
+
+Em outro terminal, executar E2E pertinentes. Ao finalizar:
+
+```powershell
+node scripts/local.mjs test-entry-cleanup
+```
+
+A ferramenta `tests/Reconexao.E2EFixtures` é isolada e exige ambiente Test,
+127.0.0.1:55433/reconexao_test/reconexao_test_app; cria/remove só sua cadeia inicial
+fictícia identificada. Não abre servidor, não usa Google real e não remove contas.
+Não é rotina de startup/seed dev ou bypass de produção. Production é recusado antes
+de acessar o banco. API Test mantém Google desabilitado; depois parar Test e retomar
+dev. Respeitar rate limit normal de login ao agrupar suítes; retestar caso afetado
+após a janela, sem desabilitar proteção. Para fixtures puras do painel:
+`npm.cmd --prefix src/frontend run test:e2e -- entry.spec.ts`.
+
+A fixture usa conteúdo fictício cifrado com vault efêmero, somente para estado de
+entrada/regressão Test; não é resposta Google autenticada nem demonstração da leitura
+de conteúdo Forms. Não rodar suítes .NET concorrentes com essa fixture global inicial;
+executar cleanup antes de novas suítes. Nenhum registro/senha dev é alterado.
+
+As instruções T03 históricas de envio do aluno abaixo pressupõem agora conclusão
+inicial válida; elas não são exceção ao gate vigente.
 
 Base: ADR-0001 aprovado na T00, commit `6e2fe6657a0edb580b01d284995810701162acf7`.
 T01 implementou API/health, persistência mínima e tela inicial. T02 acrescenta Identity,
 login/logout, perfis, sessões, recuperação local e comandos explícitos de bootstrap/
-fixtures descritos ao final. Forms, pontos, pagamentos e demais módulos seguem ausentes.
+fixtures descritos ao final. T03 acrescenta relatos; T04 integração local Google
+Forms, ainda sem prova real concluída. Pontos/pagamentos e demais módulos ausentes.
+
+## Google Forms T04 — execução opt-in
+
+Manutenção excepcional já autorizada/executada em 04/11: `node scripts/local.mjs
+repair-google-proof-link`, com API/worker parados, configuração local ignorada e
+identidade anterior exata. CLI valida baseline atual/zero respostas e backup DPAPI
+recuperável antes de remover somente vínculo A e revogar sua sessão. Não é rotina
+de startup nem política geral de troca; requer aprovação específica e não deve
+ser repetida sobre o novo vínculo. Detalhes/resultado em
+[T04_CORRECAO_VINCULO_DEV](T04_CORRECAO_VINCULO_DEV.md).
+
+Procedimento completo em [T04_FORMS_EXECUCAO](T04_FORMS_EXECUCAO.md). Validar JSONs
+ignorados sem exibir valores com `node scripts/google-local.mjs`. API/UI anteriores
+paradas para build/migração; testes descartáveis primeiro, migrações dev depois
+por `node scripts/local.mjs migrate`, preservando volume e senhas. Sem migration no
+startup. `auth-demo` reutiliza A/admin; `auth-seed` explícito adiciona B fictício para
+prova A/B, sem redefinir contas existentes ou conceder acesso comercial.
+
+Iniciar `node scripts/local.mjs api-google` e, em outro terminal,
+`npm.cmd --prefix src/frontend run dev`. UI https://localhost:5173 e API HTTPS5001.
+`api`/`api-test` desabilitam Google explicitamente, inclusive contra herança de env.
+Launcher descobre clientes distintos por callback no diretório privado ignorado,
+passa apenas caminhos/configuração ao backend; keyring Google DPAPI separado T02.
+Não precisa renomear JSONs originais nem criar endpoint público.
+
+T04 acrescenta dois cenários Chrome `google.spec.ts`, executados junto à suíte E2E
+normal com `api-test` e Google desabilitado. Eles não comprovam OAuth real. Testes
+.NET Google usam PostgreSQL test e HTTP/identidade fictícios controlados, sem JSONs
+Google reais. Evidência e interação manual pendente em
+[T04_IMPLEMENTACAO](evidencias/T04_IMPLEMENTACAO.md).
 
 ## Ambiente verificado em 31/10/2026
 
@@ -236,6 +371,9 @@ existentes e recusa perfil divergente, sem promover alunos. Se uma senha fictíc
 for alterada manualmente, use a senha atual ou recrie apenas test antes de novas provas.
 
 `auth-setup` cria/preserva também `local-data/auth-dev.json`, sem semear usuários.
+Para comprovar a restauração lógica do PostgreSQL Test entre a suíte .NET e a
+preparação E2E, consulte o [ensaio de restauração](OPERACAO.md#ensaio-de-restauração-do-postgresql-test).
+
 Para preparar a demonstração manual no dev existente, depois de validar a migração
 em test, pare a API anterior antes de compilar e execute deliberadamente:
 

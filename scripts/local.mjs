@@ -3,6 +3,9 @@ import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { googleEnvironment } from './google-local.mjs';
+import { repairGoogleProofLink } from './google-dev-link-repair.mjs';
+import { verifyTestRestore } from './verify-test-restore.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const data = path.join(root, 'local-data');
@@ -103,6 +106,7 @@ function setup() {
 }
 function apiEnv(kind = 'dev') {
   return {
+    Google__Enabled: 'false',
     ASPNETCORE_ENVIRONMENT: kind === 'test' ? 'Test' : 'Development',
     ConnectionStrings__Database: databaseConnection(kind),
     ASPNETCORE_URLS: 'https://localhost:5001',
@@ -111,6 +115,8 @@ function apiEnv(kind = 'dev') {
     Auth__KeysPath: path.join(data, `keys-${kind}`),
     Auth__EmailAdapter: 'Local',
     Auth__LocalEmailPath: path.join(data, `email-${kind}`),
+      Learning__PrivateMaterialsPath: process.env.Learning__PrivateMaterialsPath ?? path.join(data, `materials-${kind}`),
+      Learning__PrivateVideosPath: process.env.Learning__PrivateVideosPath ?? path.join(data, `videos-${kind}`),
   };
 }
 
@@ -153,7 +159,9 @@ try {
     case 'test-db-up': compose('test', ['config', '--quiet']); compose('test', ['up', '-d', '--wait', 'db']); break;
     case 'test-db-discard': compose('test', ['down']); break;
     case 'verify-storage': verifyStorage(); break;
+    case 'verify-t04-dev': run(process.execPath, ['scripts/verify-t04-dev.mjs']); break;
     case 'verify-persistence': persistenceProof(); break;
+    case 'verify-test-restore': verifyTestRestore(docker); break;
     case 'db-info': compose('dev', ['exec', '-T', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'reconexao_dev_owner', '-d', 'reconexao_dev', '-c', 'SELECT version(); SHOW data_directory; SELECT count(*) FROM "FoundationMarkers";']); break;
     case 'cert-export':
       run('dotnet', ['dev-certs', 'https', '--check']);
@@ -163,7 +171,11 @@ try {
     case 'migrate': run('dotnet', ['ef', 'database', 'update', '--project', project], apiEnv()); break;
     case 'migrate-test': run('dotnet', ['ef', 'database', 'update', '--project', project], apiEnv('test')); break;
     case 'api': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], apiEnv()); break;
+    case 'api-google': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], { ...apiEnv(), ...googleEnvironment(root) }); break;
+    case 'repair-google-proof-link': await repairGoogleProofLink(root, docker, apiEnv()); break;
     case 'api-test': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], apiEnv('test')); break;
+    case 'test-entry-prepare': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'prepare'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;
+    case 'test-entry-cleanup': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'cleanup'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;
     case 'test': run('dotnet', ['test', '--no-build', ...process.argv.slice(3)], { RECONEXAO_TEST_CONNECTION: databaseConnection('test') }); break;
     default: throw new Error('Comando inválido. Consulte docs/EXECUCAO_LOCAL.md.');
   }

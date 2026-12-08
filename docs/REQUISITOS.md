@@ -3,6 +3,13 @@
 IDs R abaixo são novos; os RF/RN antigos estão mapeados em `DECISOES.md`.
 APROVADO não significa implementado. PENDENTE bloqueia só o trecho afetado.
 
+Atualização 05/11: D27–D30 prevalecem sobre propostas anteriores de P03–P06.
+R18 usa 30 dias de calendário em America/Sao_Paulo, preservando horário local do
+envio válido; não 720h. Gate pré-inicial permite só conta/vínculo/inicial/ajuda/
+logout/regularização ao aluno e mantém admin. R15–R17 preservam extras sem substituir
+conclusão válida; aluno sem consulta própria/edição nesta versão. Sem conciliação
+retroativa de respostas anteriores ao vínculo. Atraso/recorrência ficam pendentes.
+
 | ID | Estado | Comportamento |
 |---|---|---|
 | R01 | APROVADO | Login de aluno/admin, senha segura, recuperação e sessão única; novo login revoga a anterior |
@@ -22,7 +29,7 @@ APROVADO não significa implementado. PENDENTE bloqueia só o trecho afetado.
 | R15 | APROVADO | Conta Google verificada e vinculada; importar todas as respostas para consulta autorizada |
 | R16 | APROVADO | Conferir submissão no servidor, tipo, versão, elegibilidade e completude antes de pontuar |
 | R17 | APROVADO | Formulário com respostas tem nova versão para mudanças, sem pontuar de novo a mesma atividade |
-| R18 | APROVADO | Inicial obrigatório na entrada; acompanhamento 30 dias após sua submissão, sem expiração automática |
+| R18 | APROVADO | Inicial obrigatório com gate D27; acompanhamento após 30 dias de calendário America/Sao_Paulo desde envio válido, preservando horário local. Atraso/recorrência continuam pendentes (P23); não usar 720h |
 | R19 | APROVADO | Day: cinco perguntas variáveis por data, envio só no dia de Brasília, 10 pontos; ausência não bloqueia |
 | R20 | APROVADO | 3FM respondido no Google, calculado/exibido no Reconexão; rascunho/retomada deve ser validado no fluxo Google |
 | R21 | APROVADO | 3FM edita vínculos/parâmetros previstos na fórmula oficial; versão imutável dos resultados |
@@ -36,7 +43,7 @@ APROVADO não significa implementado. PENDENTE bloqueia só o trecho afetado.
 | R29 | APROVADO | Dashboards: totais, inatividade >=30 dias, entradas, status e progresso, sem fabricar presença/evasão |
 | R30 | APROVADO | Descontos/condições administráveis preservam a compra contratada; detalhamento pendente |
 | R31 | APROVADO | Identidade visual azul-escuro/preto, logo R, responsivo e navegação simples; protótipo é referência |
-| R32 | PENDENTE | Delimitar rotas bloqueadas pelo inicial e fluxo de vinculação anterior a ele |
+| R32 | APROVADO por D27 | Antes do inicial permitir conta, vínculo Google, inicial, ajuda, logout e regularização; bloquear demais funções aluno no servidor, preservando admin |
 | R33 | PENDENTE | Receber fórmula, questões, mapeamentos, faixas e vetores de teste oficiais do 3FM |
 | R34 | PENDENTE | Retenção, exportação/exclusão, operação em encerramento e dados fora da plataforma |
 

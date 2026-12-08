@@ -1,5 +1,8 @@
 # Regras de negócio atuais
 
+Autoridade atual: D27–D30 aprovadas por Arthur em 05/11/2026 substituem propostas
+anteriores conflitantes. Não inferir regra de atraso, recorrência ou conciliação.
+
 ## Acesso
 
 Compra inicial parcelável cria direito após confirmação, conta ativa após convite.
@@ -48,8 +51,20 @@ são P07, sem alegar proteção absoluta contra fraude no navegador.
 Questões administradas no Google. Reconexão registra tipo, data, vínculo, versão e
 respostas importadas. Google verificado precisa estar vinculado com prova de posse.
 Não aceitar texto de e-mail/ID de aluno como autenticação. Voltar à tela não pontua.
-Inicial libera acompanhamento após 30 dias da submissão, não do 3FM. Se dia/horas exatas
-afetarem implementação, fechar P04 antes de automatizar essa fronteira.
+Antes da conclusão válida do inicial, permitir somente conta, vínculo Google,
+questionário inicial, ajuda, logout e regularização de acesso. Bloquear as demais
+funcionalidades do aluno no servidor. Admin mantém suas permissões de perfil.
+Inicial libera acompanhamento após 30 dias de calendário em America/Sao_Paulo,
+desde o envio válido, preservando horário local; não usar 720 horas ou recebimento
+da importação como definição. Nenhum bloqueio por atraso ou recorrência posterior
+foi aprovado. Acompanhamentos explicitamente cadastrados são atividades distintas.
+
+Nesta versão não há consulta própria ou edição das respostas pelo aluno. Uma
+conclusão válida por aluno/atividade; respostas adicionais e revisões são preservadas
+sem substituir automaticamente a conclusão válida nem gerar benefício duplicado.
+Resposta anterior ao vínculo permanece pendente/consultável pelo admin: nenhuma
+conciliação retroativa nesta entrega. Novo envio elegível exige vínculo prévio.
+A resposta antiga de B permanece sem associação. Essas regras não implementam T05.
 
 Day aceita apenas a data correspondente em Brasília. Usar instante de envio confiável,
 não instante de processamento da fila: envio às 23h59 processado depois não perde direito.

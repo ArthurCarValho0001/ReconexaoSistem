@@ -32,7 +32,13 @@ somente nas partes independentes. A proposta técnica não equivale a aprovaçã
 - Preço de renovação configurável pelo admin, informado antes de pagar; regras de
   contagem antecipada/tardia e estorno da renovação ainda são pendências, não decisões automáticas.
 - II liberado aos 200 pontos, sem compra própria e sem antigas atividades obrigatórias
-  de progressão. O questionário inicial continua obrigatório na entrada: escopo do bloqueio pendente.
+  de progressão. Antes do inicial, permitir conta, vínculo Google, inicial, ajuda,
+  logout e regularização; bloquear demais funcionalidades do aluno, preservando admin.
+- Acompanhamento após 30 dias de calendário em America/Sao_Paulo desde envio válido
+  do inicial, preservando horário local; não definir como 720 horas. Atraso e recorrência
+  posterior não aprovados. Aluno sem consulta própria/edição de respostas nesta versão;
+  uma conclusão por atividade, extras preservadas sem substituir a válida. Sem
+  conciliação retroativa de respostas anteriores ao vínculo nesta entrega.
 - Vídeo concluído e 10 pontos aos 40% de trechos válidos únicos; saltos não contam.
 - Todos os questionários, inclusive 3FM e Day, usam Google Forms. Respostas são importadas.
 - Identidade Google verificada e vinculada; e-mail digitado e retorno visual não provam envio.

@@ -1,7 +1,9 @@
+import { PurchaseActivationPanel } from './PurchaseActivationPanel';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ReportsPanel } from './ReportsPanel';
+import { AppShell, type Session } from './AppShell';
+import { Welcome } from './Welcome';
+import type { ReactNode } from 'react';
 
-type Session = { id: string; email: string; role: 'aluno' | 'admin' };
 type View = 'login' | 'forgot' | 'reset';
 
 async function request(path: string, body?: object) {
@@ -31,7 +33,8 @@ function failure(status: number, view: View) {
   return 'E-mail ou senha inválidos, ou acesso temporariamente bloqueado.';
 }
 
-export function AuthPanel() {
+export function AuthPanel({ connection }: { connection: ReactNode }) {
+  const [activation] = useState(() => window.location.hash.startsWith('#ativar='));
   const [session, setSession] = useState<Session | null>(null);
   const [view, setView] = useState<View>('login');
   const [email, setEmail] = useState('');
@@ -121,16 +124,16 @@ export function AuthPanel() {
     finally { mutating.current = false; setBusy(false); }
   }
 
-  return <div className="auth-panel" aria-labelledby="account-title" aria-busy={loading || busy}>
-    <h2 id="account-title">{session ? 'Sua conta' : view === 'login' ? 'Acesse sua conta' : view === 'forgot' ? 'Recuperar senha' : 'Redefinir senha'}</h2>
+  if (activation) return <Welcome connection={connection}><PurchaseActivationPanel /></Welcome>;
+  if (session && !loading) return <AppShell
+    key={session.id} session={session} busy={busy} message={message} error={error}
+    onLogout={() => { void logout(); }} onSessionExpired={sessionExpired} />;
+
+  return <Welcome connection={connection}><div className="auth-panel" aria-labelledby="account-title" aria-busy={loading || busy}>
+    <h2 id="account-title">{view === 'login' ? 'Acesse sua conta' : view === 'forgot' ? 'Recuperar senha' : 'Redefinir senha'}</h2>
     {message && <p role="status">{message}</p>}
     {error && <p className="auth-error" role="alert">{error}</p>}
-    {loading ? <p role="status">Consultando sessão…</p> : session ? <>
-      <p>{session.email}</p>
-      <p>Perfil: {session.role === 'admin' ? 'Administrador' : 'Aluno'}</p>
-      <button type="button" disabled={busy} onClick={() => { void logout(); }}>Sair</button>
-      {!busy && <ReportsPanel key={`${session.id}:${session.role}`} session={session} onSessionExpired={sessionExpired} />}
-    </> : <>
+    {loading ? <p role="status">Consultando sessão.</p> : <>
       <form onSubmit={event => { void submit(event); }}>
         <label htmlFor="auth-email">E-mail</label>
         <input id="auth-email" type="email" autoComplete="username" required maxLength={254}
@@ -156,5 +159,5 @@ export function AuthPanel() {
         {view !== 'reset' && <button type="button" disabled={busy} onClick={() => changeView('reset')}>Já tenho um código</button>}
       </nav>
     </>}
-  </div>;
+  </div></Welcome>;
 }

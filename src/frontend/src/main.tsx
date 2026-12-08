@@ -32,12 +32,7 @@ function App() {
     return () => { active = false; clearTimeout(timeout); controller.abort(); };
   }, [attempt]);
 
-  return <main>
-    <header><span className="brand" aria-hidden="true">R</span><span>RECONEXÃO</span></header>
-    <section aria-labelledby="welcome">
-      <p className="eyebrow">UM NOVO COMEÇO</p>
-      <h1 id="welcome">Todo caminho começa<br />com uma conexão.</h1>
-      <p className="intro">Estamos preparando este espaço para sua jornada.</p>
+  return <AuthPanel connection={<>
       <div className="connection" aria-live="polite" aria-busy={connection === 'loading'}>
         <span className={`dot ${connection}`} aria-hidden="true" />
         <p>{connection === 'loading' ? 'Conectando…' : connection === 'ready'
@@ -46,10 +41,7 @@ function App() {
       <button type="button" disabled={connection === 'loading'} onClick={() => setAttempt(value => value + 1)}>
         {connection === 'loading' ? 'Aguarde…' : 'Verificar conexão'}
       </button>
-      <AuthPanel />
-    </section>
-    <footer>Reconexão · Espaço em preparação</footer>
-  </main>;
+  </>} />;
 }
 
 createRoot(document.getElementById('root')!).render(<App />);

@@ -1,5 +1,34 @@
 # Arquitetura técnica aprovada na T00
 
+## T04 — D27–D30 (05/11)
+
+Gate de entrada no servidor após autenticação/autorização, com permissões explícitas
+pré-inicial por endpoint e preservação dos perfis admin. Tipos de catálogo initial
+e followup separados de proof/common/day. Definição estável de atividade e conclusão
+única por aluno/atividade, ancorada em revisão original e versão, sem ledger/pontos.
+Migração aditiva não transforma importações históricas em fatos de conclusão.
+Respostas extras/revisões não substituem automaticamente o fato aceito; respostas
+anteriores ao vínculo continuam pendentes, sem serviço/endpoint de conciliação.
+
+Fronteira do acompanhamento converte instante válido inicial para Brasília, soma
+30 dias locais e reconverte pelo fuso, preservando horário; DST histórico pode dar
+719/721h, não se define como720h. Não existe gerador de ciclos recorrentes ou
+bloqueio por atraso. Acompanhamentos manualmente cadastrados têm atividades distintas;
+não são uma série automática ou uma regra de prazo baseada no último acompanhamento.
+
+## Integração local T04 — 02/11/2026
+
+Forms API por consulta autenticada no monólito, sem webhook público. OAuth aluno
+e proprietário separados, callback candidato e confirmação com sessão original;
+correlação de navegador em cookie próprio Lax, mantendo sessão principal Strict.
+Vault Google separado protege conteúdo com DPAPI Windows; não altera chaves T02.
+Modelos/migrações aditivos no PostgreSQL, worker e reconciliação com transação integral
+por varredura. Unicidade/revisões/quarentena no servidor, sem pontos ou fórmula 3FM.
+Estruturas inicialmente limitadas a perguntas simples. Detalhes reais em
+[T04_FORMS_EXECUCAO](T04_FORMS_EXECUCAO.md), resultados em
+[T04_IMPLEMENTACAO](evidencias/T04_IMPLEMENTACAO.md). Validação local não é prova
+Google nem desenho de vault/execução para produção; P03–P06/P11 abertas.
+
 STATUS: BASE APROVADA por Arthur em 31/10/2026, com PostgreSQL local em Docker Compose.
 Implementação e testes funcionais ainda não executados. Não autoriza contratar fornecedor.
 

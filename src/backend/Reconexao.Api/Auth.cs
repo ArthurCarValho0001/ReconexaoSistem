@@ -108,7 +108,7 @@ public static class Auth
         return await db.Users.FromSqlInterpolated($"SELECT * FROM \"AspNetUsers\" WHERE \"NormalizedEmail\" = {normalized} FOR UPDATE").SingleOrDefaultAsync();
     }
 
-    private static async Task<IResult> Login(LoginInput input, HttpContext context, FoundationDbContext db, UserManager<AppUser> manager)
+    private static async Task<IResult> Login(LoginInput input, HttpContext context, FoundationDbContext db, UserManager<AppUser> manager, TimeProvider clock)
     {
         if (string.IsNullOrEmpty(input.Password) || input.Password.Length > 256) return InvalidLogin();
         await using var transaction = await db.Database.BeginTransactionAsync();
@@ -127,6 +127,7 @@ public static class Auth
         }
         await manager.ResetAccessFailedCountAsync(user);
         user.CurrentSessionId = Guid.NewGuid().ToString("N");
+        user.LastLoginAt = clock.GetUtcNow();
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         var principal = new ClaimsPrincipal(new ClaimsIdentity(new[]

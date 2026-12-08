@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../src/backend/Reconexao.Api/Reconexao.Api.csproj" /><Compile Include="Program.cs" /></ItemGroup>
+</Project>

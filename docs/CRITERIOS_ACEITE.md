@@ -19,7 +19,7 @@ ambiente. Este arquivo não afirma que testes já foram realizados na aplicaçã
 | C12 | Formulário editado incompatível não usa configuração antiga silenciosamente | T04/T10 |
 | C13 | Day usa instante de envio e dia de Brasília; 23h59 válido processado depois; dia errado não pontua; provar restrição de envio antes/depois do dia por link direto Google, registrando bloqueio se inviável | T04/T05 |
 | C14 | Dois Forms Day na mesma data não concedem duas pontuações | T05 |
-| C15 | Inicial incompleto aplica gate aprovado; acompanhamento não libera antes do prazo definido | T04 |
+| C15 | Antes do inicial permitir só conta/vínculo/inicial/ajuda/logout/regularização ao aluno, mantendo admin; acompanhamento só após 30 dias de calendário America/Sao_Paulo desde envio válido, com horário local preservado; não 720h, sem regra de atraso/recorrência presumida | T04 |
 | C16 | 199 pontos não libera II; 200 libera sem compra/Mediação/acompanhamento extras | T05 |
 | C17 | Duas transações simultâneas do mesmo evento geram um só lançamento | T05 |
 | C18 | Saltos/repetição não aumentam área assistida; 39,9% não conclui, 40% válido conclui uma vez | T09 |
