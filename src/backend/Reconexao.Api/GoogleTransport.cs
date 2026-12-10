@@ -172,7 +172,8 @@ public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTranspo
         using var document = JsonDocument.Parse(content);
         return document.RootElement.Clone();
     }
-    public static string String(JsonElement json, string property) => json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
+    public static string String(JsonElement json, string property) => json.ValueKind == JsonValueKind.Object &&
+        json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
 
     private async Task<(string Subject, string Email)> ValidateToken(string token, string audience, string nonce, CancellationToken cancellation)
     {

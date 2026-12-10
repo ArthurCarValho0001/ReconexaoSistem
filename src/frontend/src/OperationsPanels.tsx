@@ -9,7 +9,12 @@ type RoleProps = Props & { admin: boolean };
 type Grant = { id: string; reason: string; startsAt: string; endsAt: string; revokedAt: string | null };
 type Access = { activeUntil: string | null; latestEnd: string | null; initialCompleted: boolean; highestLevel: number;
   warning: 'expired' | 'expires_soon' | null; renewalPriceCents: number | null; renewalOfferId?: string | null };
-const formatPrice = (cents: number) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
+const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+function formatPrice(cents: number) {
+  const fraction = Math.abs(cents % 100).toString().padStart(2, '0');
+  const reais = Math.sign(cents) * ((Math.abs(cents) - Math.abs(cents % 100)) / 100);
+  return currency.formatToParts(reais).map(part => part.type === 'fraction' ? fraction : part.value).join('');
+}
 
 export function AccessPanel({ admin, onSessionExpired, initialEmail = '' }: RoleProps & { initialEmail?: string }) {
   return admin ? <><AdminAccess initialEmail={initialEmail} onSessionExpired={onSessionExpired} /><RenewalPricePanel onSessionExpired={onSessionExpired} />
@@ -72,7 +77,8 @@ function RenewalPricePanel({ onSessionExpired }: Props) {
     event.preventDefault();
     if (busy) return;
     const value = input.trim().replace(',', '.');
-    const cents = /^\d+(\.\d{1,2})?$/.test(value) ? Math.round(Number(value) * 100) : 0;
+    const [reais, fraction = ''] = value.split('.');
+    const cents = /^\d+(\.\d{1,2})?$/.test(value) ? Number(reais + fraction.padEnd(2, '0')) : 0;
     if (!Number.isSafeInteger(cents) || cents <= 0) {
       setFeedback({ message: '', error: 'Informe um valor positivo com até duas casas decimais.' }); return;
     }
@@ -88,7 +94,7 @@ function RenewalPricePanel({ onSessionExpired }: Props) {
     {!data ? <LoadMessage error={error} reload={reload} /> : <>
       <p>{data.cents == null ? 'Nenhum preço configurado.' : `Valor atual: ${formatPrice(data.cents)}.`}</p>
       <form className="learning-form" onSubmit={event => void submit(event)}>
-        <label>Novo valor em reais<input inputMode="decimal" value={input} onChange={event => setInput(event.target.value)} required /></label>
+        <label>Novo valor em reais<input inputMode="decimal" disabled={busy} value={input} onChange={event => setInput(event.target.value)} required /></label>
         <button type="submit" disabled={busy}>Salvar preço</button>
       </form>
       {feedback.message && <p role="status">{feedback.message}</p>}
@@ -160,6 +166,7 @@ function AdminAccess({ onSessionExpired, initialEmail }: Props & { initialEmail:
     <h2>Acesso de aluno</h2>
     <label>E-mail do aluno<input type="email" value={email} maxLength={254} disabled={busy} onChange={event => {
       setEmail(event.target.value); setGrants(undefined); setRequestId(crypto.randomUUID());
+      setFeedback({ message: '', error: '' });
     }} /></label>
     <div className="learning-actions"><button type="button" disabled={busy || !email} onClick={() => void act(false)}>Consultar concessões</button></div>
     <form className="learning-form" onSubmit={event => { event.preventDefault(); void act(true); }}>
