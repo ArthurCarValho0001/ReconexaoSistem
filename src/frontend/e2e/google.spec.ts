@@ -30,7 +30,7 @@ test('admin exige conferência explícita do formulário e aviso de revogação 
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, 'admin@example.test');
   await page.getByRole('button', { name: 'Google Forms', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Google Forms - prova local', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Google Forms — prova local', exact: true })).toBeVisible();
   await expect(page.getByText('Integração Google não habilitada neste ambiente.')).toBeVisible();
   const checks = page.locator('.google-panel input[type=checkbox]');
   await expect(checks).toHaveCount(2);

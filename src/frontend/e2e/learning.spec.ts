@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from '@playwright/test';
-import path from 'node:path';
+import { openFixture } from './fixtureNavigation';
 
 const id = '11111111-1111-4111-8111-111111111111';
 
@@ -40,17 +40,7 @@ async function fixture(page: Page, role: 'admin' | 'aluno', fragment = '') {
   await page.route('**/api/admin/relatos*', route => route.fulfill({ json: { items: [], nextCursor: null } }));
   await page.route('**/api/student/entry', route => route.fulfill({ json: { initialCompleted: true, status: 'completed', initial: null, followUps: [] } }));
   await page.route('**/api/pontos/meus', route => route.fulfill({ json: { balance: 10, target: 200, recent: [] } }));
-  if (process.env.RECONEXAO_UI_DIST === '1') {
-    const origin = 'https://reconexao.example.test';
-    await page.route(origin + '/favicon.svg', route => route.fulfill({ path: path.resolve('dist/favicon.svg') }));
-    await page.route(origin + '/', route => route.fulfill({ path: path.resolve('dist/index.html') }));
-    await page.route(origin + '/assets/*', route => {
-      const name = path.posix.basename(new URL(route.request().url()).pathname);
-      return /^[\w-]+\.(js|css|svg)$/.test(name)
-        ? route.fulfill({ path: path.resolve('dist/assets', name) }) : route.abort();
-    });
-    await page.goto(origin + '/' + fragment);
-  } else await page.goto('/' + fragment);
+  await openFixture(page, fragment);
 }
 
 test('ativação remove o código do endereço e exige confirmação da API', async ({ page }) => {
@@ -77,6 +67,21 @@ test('admin seleciona aluno e gerencia vigência com o e-mail selecionado', asyn
   await expect(page.getByText('Turma A', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Gerenciar acesso' }).click();
   await expect(page.getByLabel('E-mail do aluno', { exact: true })).toHaveValue('selecionado@example.test');
+});
+
+test('trocar o aluno limpa a confirmação de acesso do aluno anterior', async ({ page }) => {
+  await page.route('**/api/admin/learning/access/manual', route => route.fulfill({ json: { id } }));
+  await page.route('**/api/admin/learning/access?email=*', route => route.fulfill({ json: [] }));
+  await fixture(page, 'admin');
+  await page.getByRole('button', { name: 'Acesso', exact: true }).click();
+  const email = page.getByLabel('E-mail do aluno', { exact: true });
+  await email.fill('primeiro@example.test');
+  await page.getByLabel('Motivo da concessão manual').fill('Demonstração fictícia');
+  await page.getByRole('button', { name: 'Conceder acesso' }).click();
+  await expect(page.getByText('Acesso concedido.', { exact: true })).toBeVisible();
+  await expect(email).toBeEnabled();
+  await email.fill('segundo@example.test');
+  await expect(page.getByText('Acesso concedido.', { exact: true })).toHaveCount(0);
 });
 
 test('aluno abre exercício no módulo por meio da autorização da API', async ({ page }) => {
@@ -326,4 +331,19 @@ test('reunião solicita link à API somente ao clicar e abre o destino aprovado'
   await page.getByRole('button', { name: 'Abrir reunião' }).click();
   await expect(page.getByRole('heading', { name: 'Destino de teste' })).toBeVisible();
   expect(clicks).toBe(1);
+});
+test('preço de renovação preserva os centavos do campo até a consulta', async ({ page }) => {
+  let cents = Number.MAX_SAFE_INTEGER;
+  await page.route('**/api/admin/renewal-price', route => {
+    if (route.request().method() === 'POST') cents = route.request().postDataJSON().cents;
+    return route.fulfill({ json: { cents } });
+  });
+  await fixture(page, 'admin');
+  await page.getByRole('button', { name: 'Acesso', exact: true }).click();
+  await expect(page.getByText(/Valor atual: R\$\s*90\.071\.992\.547\.409,91/)).toBeVisible();
+  await page.getByLabel('Novo valor em reais').fill('90071992547409,90');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByText('Preço de renovação salvo.')).toBeVisible();
+  expect(cents).toBe(9007199254740990);
+  await expect(page.getByText(/Valor atual: R\$\s*90\.071\.992\.547\.409,90/)).toBeVisible();
 });

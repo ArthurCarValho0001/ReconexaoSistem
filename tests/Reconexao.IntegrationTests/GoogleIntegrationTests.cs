@@ -173,6 +173,10 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
         await Authorize(owner); await Link(client);
         await Register(owner, false);
         var id = await Register(owner);
+        var catalog = await owner.GetFromJsonAsync<JsonElement>("/api/admin/google/forms/catalog");
+        var registered = Assert.Single(catalog.GetProperty("items").EnumerateArray(), item => item.GetProperty("id").GetGuid() == id);
+        Assert.Equal("active", registered.GetProperty("status").GetString());
+
         fake.Responses = [fake.Response("a", googleEmail), fake.Response("b", "nao-vinculada-ficticia@gmail.com"), fake.Response("old", googleEmail, DateTimeOffset.UtcNow.AddDays(-1))];
         var first = await Post(owner, $"/api/admin/google/forms/catalog/{id}/sync", new { });
         var result = await first.Content.ReadFromJsonAsync<JsonElement>();
@@ -187,6 +191,57 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
         Assert.All(rows, x => Assert.DoesNotContain(googleEmail, x.ProtectedResponse));
         Assert.Equal(3, await db.Set<GoogleResponseRevision>().CountAsync(x => rows.Select(r => r.Id).Contains(x.ResponseId)));
         Assert.Equal(HttpStatusCode.Forbidden, (await client.GetAsync($"/api/admin/google/forms/catalog/{id}/responses")).StatusCode);
+    }
+
+    [Fact]
+    public async Task FutureSubmissionCannotSkipLegitimateResultsAndAnOldFutureCursorRecovers()
+    {
+        using var owner = Client();
+        await Authorize(owner);
+        var id = await Register(owner);
+        var now = DateTimeOffset.UtcNow;
+        fake.Responses = [fake.Response("valid", googleEmail, now), fake.Response("future", googleEmail, now.AddDays(10))];
+        await Sync(owner, id);
+        using var scope = factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
+        var form = await db.Set<GoogleFormRegistration>().SingleAsync(x => x.Id == id);
+        Assert.InRange(form.Watermark!.Value, now.AddMilliseconds(-1), now.AddMilliseconds(1));
+        form.Watermark = now.AddDays(10);
+        await db.SaveChangesAsync();
+        fake.ResponseRequests.Clear();
+        Assert.Equal("synced", (await Sync(owner, id)).GetProperty("status").GetString());
+        Assert.DoesNotContain("filter=", fake.ResponseRequests[0]);
+        await db.Entry(form).ReloadAsync();
+        Assert.InRange(form.Watermark!.Value, now.AddMilliseconds(-1), now.AddMilliseconds(1));
+    }
+
+    [Fact]
+    public async Task ConcurrentFailedAndSuccessfulImportsLeaveOneAwardAndTheSuccessfulStatus()
+    {
+        using var owner = Client();
+        using var learner = Client();
+        await Authorize(owner);
+        await Link(learner);
+        var id = await Register(owner, kind: "initial");
+        fake.Responses = [fake.Response("a", googleEmail), fake.Response("b", googleEmail)];
+        fake.FailNextSecondPage = true;
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+        async Task<GoogleSyncResult> Run()
+        {
+            using var scope = factory.Services.CreateScope();
+            return await scope.ServiceProvider.GetRequiredService<GoogleFormsImporter>().Sync(id, timeout.Token);
+        }
+        var attempts = await Task.WhenAll(Run(), Run());
+        Assert.Contains(attempts, r => r.Status == "provider_unavailable");
+        Assert.Contains(attempts, r => r.Status == "synced" && r.Imported == 2);
+        using var check = factory.Services.CreateScope();
+        var db = check.ServiceProvider.GetRequiredService<FoundationDbContext>();
+        var form = await db.Set<GoogleFormRegistration>().SingleAsync(x => x.Id == id);
+        Assert.Null(form.LastError);
+        var fact = await db.Set<GoogleActivityCompletion>().SingleAsync(x => x.RegistrationId == id);
+        var award = await db.Set<PointAward>().SingleAsync(x => x.CompletionId == fact.Id);
+        Assert.Equal(student.Id, award.UserId);
+        Assert.Equal(10, award.Points);
     }
 
     [Fact]
@@ -668,6 +723,7 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
         public string Email { get; set; } = "";
         public bool Verified { get; set; } = true;
         public bool FailPageTwo { get; set; }
+        public bool FailNextSecondPage { get; set; }
         public bool Revoked { get; private set; }
         public int SchemaVariant { get; set; }
         public int SnapshotReads { get; set; }
@@ -695,7 +751,11 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
             var query = QueryHelpers.ParseQuery(new Uri("https://forms.googleapis.com" + path).Query);
             var page = query.TryGetValue("pageToken", out var cursor) ? int.Parse(cursor!) : 0;
             if (page > 0 && CancelOnPageTwo is not null) { CancelOnPageTwo.Cancel(); cancellation.ThrowIfCancellationRequested(); }
-            if (page > 0 && FailPageTwo) throw new GoogleIntegrationException("provider_unavailable");
+            if (page > 0 && (FailPageTwo || FailNextSecondPage))
+            {
+                FailNextSecondPage = false;
+                throw new GoogleIntegrationException("provider_unavailable");
+            }
             return Task.FromResult(JsonSerializer.SerializeToElement(new { responses = Responses.Skip(page).Take(1), nextPageToken = RepeatPageToken ? "1" : page + 1 < Responses.Length ? (page + 1).ToString() : "" }));
         }
         public JsonElement Response(string id, string email, DateTimeOffset? time = null)

@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Claims;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Authorization;
@@ -45,15 +46,79 @@ public sealed class ActivationRouteTests
         finally { folder.Delete(true); }
     }
 
-    private sealed class Factory : WebApplicationFactory<Program>
+    private sealed class Factory(string environment = "Test") : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Test");
+            builder.UseEnvironment(environment);
+            builder.UseSetting("Auth:KeysPath", Path.GetTempPath());
             builder.ConfigureServices(services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()));
             builder.UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=55433;Database=reconexao_test;Username=reconexao_test_app");
             builder.ConfigureLogging(logging => logging.ClearProviders());
         }
+    }
+
+    [Fact]
+    public async Task LocalUploadRoutesFollowEnvironmentContract()
+    {
+        static async Task<HashSet<string>> Registered(string environment)
+        {
+            await using var factory = new Factory(environment);
+            using var client = factory.CreateClient();
+            return factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
+                .SelectMany(endpoint => endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
+                    .Select(method => method + " " + endpoint.RoutePattern.RawText!.TrimEnd('/'))).ToHashSet();
+        }
+        var dev = await Registered("Development");
+        var test = await Registered("Test");
+        var prod = await Registered("Production");
+        Assert.Equal(72, dev.Count);
+        Assert.True(prod.IsSubsetOf(test) && test.IsSubsetOf(dev));
+        Assert.Equal(["POST /api/admin/videos/{id:guid}/availability", "POST /api/admin/videos/{id:guid}/file"], dev.Except(test).Order());
+        Assert.Equal(["POST /api/admin/catalog/materials/{id:guid}/file"], test.Except(prod));
+    }
+
+    [Fact]
+    public async Task LiveAndUnconfiguredOAuthCallbacksExposeTheirPublicContracts()
+    {
+        await using var factory = new Factory();
+        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
+        Assert.Equal("alive", (await client.GetFromJsonAsync<JsonElement>("/health/live")).GetProperty("status").GetString());
+        foreach (var route in new[] { "/api/google/link/callback", "/api/admin/google/forms/callback" })
+        {
+            using var response = await client.GetAsync(route);
+            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+            Assert.Equal("Integração Google não configurada.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("title").GetString());
+        }
+    }
+
+    [Fact]
+    public async Task DevelopmentRoutesApplyTheExpectedRolePolicy()
+    {
+        await using var factory = new Factory("Development");
+        using var client = factory.CreateClient();
+        using var scope = factory.Services.CreateScope();
+        var provider = scope.ServiceProvider.GetRequiredService<IAuthorizationPolicyProvider>();
+        var authorization = scope.ServiceProvider.GetRequiredService<IAuthorizationService>();
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+        var checks = 0;
+        foreach (var endpoint in endpoints)
+        {
+            var policy = await AuthorizationPolicy.CombineAsync(provider, endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>(),
+                endpoint.Metadata.GetOrderedMetadata<AuthorizationPolicy>());
+            if (policy is null) continue;
+            var path = endpoint.RoutePattern.RawText!;
+            var both = path.StartsWith("/api/auth/") || path.StartsWith("/api/google/attempts/");
+            foreach (var role in new[] { "admin", "aluno" })
+            {
+                var identity = new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "unit-test");
+                var result = await authorization.AuthorizeAsync(new ClaimsPrincipal(identity), endpoint, policy);
+                var allowed = both || (path.StartsWith("/api/admin/") ? role == "admin" : role == "aluno");
+                Assert.True(result.Succeeded == allowed, role + " " + endpoint.DisplayName);
+            }
+            checks++;
+        }
+        Assert.Equal(62, checks);
     }
 
     [Fact]

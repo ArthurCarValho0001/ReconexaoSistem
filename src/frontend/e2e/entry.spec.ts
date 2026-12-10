@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+import { openFixture } from './fixtureNavigation';
+
 test.use({ ignoreHTTPSErrors: false });
 
 const registrationId = '11111111-1111-4111-8111-111111111111';
@@ -9,13 +11,15 @@ async function fixture(page: Page, entry: object, role: 'aluno' | 'admin' = 'alu
   await page.route('**/api/foundation', route => route.fulfill({ json: { status: 'ready' } }));
   await page.route('**/api/auth/session', route => route.fulfill({ json: { id: 'FICTICIO_LOCAL', email: `${role}@example.test`, role } }));
   await page.route('**/api/auth/csrf', route => route.fulfill({ json: { token: 'FICTICIO_TEST_ONLY' } }));
+  await page.route('**/api/student/learning/access', route => route.fulfill({ json: { warning: null } }));
+  await page.route('**/api/admin/catalog', route => route.fulfill({ json: { modules: [], lessons: [], materials: [] } }));
   await page.route('**/api/student/entry', route => route.fulfill({ json: entry }));
   await page.route('**/api/pontos/meus', route => route.fulfill({ json: { balance: 0, target: 200, recent: [] } }));
   await page.route('**/api/google/link', route => route.fulfill({ json: { linked: true, email: 'ficticio@gmail.com' } }));
   await page.route('**/api/admin/google/forms/status', route => route.fulfill({ json: { status: 'authorized' } }));
   await page.route('**/api/admin/google/forms/catalog', route => route.fulfill({ json: { items: [] } }));
   await page.route('**/api/admin/relatos*', route => route.fulfill({ json: { items: [], nextCursor: null } }));
-  await page.goto('/');
+  await openFixture(page);
   await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
 }
 
@@ -101,7 +105,7 @@ test('fixture: admin cadastra tipo distinto sem acionar Google ou perder consult
   await page.getByLabel('Conferi as perguntas obrigatórias, e-mails verificados', { exact: false }).check();
   await page.getByRole('button', { name: 'Cadastrar questionário', exact: true }).click();
   await expect(page.getByText('Questionário cadastrado. Nenhuma resposta foi enviada.', { exact: true })).toBeVisible();
-  expect(submitted).toEqual([{ formId: 'FICTICIO_FOLLOWUP', activityId: 'acompanhamento-ficticio', version: 1, kind: 'followup', dayDate: null, operatorConfirmed: true }]);
+  expect(submitted).toEqual([{ formId: 'FICTICIO_FOLLOWUP', activityId: 'acompanhamento-ficticio', version: 1, kind: 'followup', dayDate: null, moduleId: null, lessonId: null, operatorConfirmed: true }]);
 });
 
 test('fixture: admin consulta indicadores e volta aos relatos', async ({ page }) => {
