@@ -1,15 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { submitLogin } from './realLogin';
 
 const password: string = JSON.parse(readFileSync(fileURLToPath(new URL('../../../local-data/auth-test.json', import.meta.url)), 'utf8')).password;
 
 async function login(page: Page, email: string, suffix = '') {
   await page.goto('/' + suffix);
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
+  await submitLogin(page, email, password);
 }
 
 test('retorno forjado não vincula conta nem expõe área administrativa ao aluno', async ({ page }) => {

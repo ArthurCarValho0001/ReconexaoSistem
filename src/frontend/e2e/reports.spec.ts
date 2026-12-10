@@ -2,15 +2,13 @@ import { test, expect, type Page, type APIRequestContext } from '@playwright/tes
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
+import { submitLogin } from './realLogin';
 
 const password: string = JSON.parse(readFileSync(fileURLToPath(new URL('../../../local-data/auth-test.json', import.meta.url)), 'utf8')).password;
 
 async function login(page: Page, email = 'aluno.a@example.test') {
   await page.goto('/');
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
+  await submitLogin(page, email, password);
 }
 
 async function post(request: APIRequestContext, text: string) {

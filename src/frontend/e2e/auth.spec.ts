@@ -2,16 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { submitLogin } from './realLogin';
 
 const data = fileURLToPath(new URL('../../../local-data/', import.meta.url));
 const password: string = JSON.parse(readFileSync(path.join(data, 'auth-test.json'), 'utf8')).password;
 
 async function login(page: Page, email: string) {
   await page.goto('/');
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
+  await submitLogin(page, email, password);
 }
 
 test('aluno entra, nova sessão revoga a anterior e logout encerra', async ({ page, browser }) => {
