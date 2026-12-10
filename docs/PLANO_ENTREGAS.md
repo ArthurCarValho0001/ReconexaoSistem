@@ -1,5 +1,11 @@
 # Linha de entregas
 
+Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)
+
+Em 09/12 a cópia isolada confirmou a regressão integrada de 205 casos e o reteste do Day. Permanecem pendentes os dois percursos administrativos no navegador, a restauração documentada, a instalação do Vite corrigido e a demonstração persistente. [Evidência da continuidade](evidencias/CONTINUIDADE_2026_12_09.md)
+
+A auditoria de 08–09/12 revisou C01–C33 e inventariou as 72 rotas. A próxima validação integrada deve aplicar PointAwardOwner em Test, verificar dois importadores concorrentes, repetir C14 e executar as suítes .NET e Playwright com a API real. O banco persistente de demonstração depende da aprovação da migração em Test. [Evidência](evidencias/AUDITORIA_MAIN_2026_12_08.md)
+
 T11/R29: contagens de último login antigo e de histórico desconhecido implementadas.
 T08/C31: aviso de vencimento também disponível na Home do aluno. Prova integrada pendente.
 

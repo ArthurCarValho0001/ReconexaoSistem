@@ -39,6 +39,7 @@ public static class Points
             });
             entity.Property(award => award.Kind).HasMaxLength(16);
             entity.Property(award => award.EventKey).HasMaxLength(100);
+            entity.HasOne<AppUser>().WithMany().HasForeignKey(award => award.UserId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<GoogleActivityCompletion>().WithOne().HasForeignKey<PointAward>(award => award.CompletionId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<LearningMeeting>().WithMany().HasForeignKey(award => award.MeetingId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<LearningVideo>().WithMany().HasForeignKey(award => award.VideoId).OnDelete(DeleteBehavior.Restrict);

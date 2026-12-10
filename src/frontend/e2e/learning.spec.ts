@@ -1,25 +1,46 @@
-import { expect, test, type Page } from '@playwright/test';
-import path from 'node:path';
+import { expect, test, type Page, type Route } from '@playwright/test';
+import { openFixture } from './fixtureNavigation';
 
 const id = '11111111-1111-4111-8111-111111111111';
 
+const diagnostics = new WeakMap<Page, { errors: string[]; expected: Set<string> }>();
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  const expected = new Set<string>();
+  diagnostics.set(page, { errors, expected });
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', request => errors.push('Falha de rede: ' + new URL(request.url()).pathname));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.location().url + ' ' + message.text());
+  });
+});
+
+function expectedRejection(page: Page, route: Route, status: 403 | 409, code: string) {
+  const reason = status === 403 ? 'Forbidden' : 'Conflict';
+  diagnostics.get(page)!.expected.add(`${route.request().url()} Failed to load resource: the server responded with a status of ${status} (${reason})`);
+  return route.fulfill({ status, json: { status: code } });
+}
+
+test.afterEach(async ({ page }) => {
+  const { errors, expected } = diagnostics.get(page)!;
+  expect(errors.filter(error => !expected.has(error))).toEqual([]);
+});
+
 async function fixture(page: Page, role: 'admin' | 'aluno', fragment = '') {
+  const context = page.context();
+  await context.route('**/api/admin/notifications', route => route.fulfill({ json: { adapterAvailable: true, counts: [], retries: [] } }));
+  await context.route('**/api/admin/renewal-price', route => route.fulfill({ json: { cents: null } }));
+  await context.route('**/api/admin/learning/access/expirations?*', route => route.fulfill({ json: { items: [], hasMore: false } }));
+  await context.route('**/api/student/learning/access', route => route.fulfill({ json: {
+    activeUntil: null, latestEnd: null, initialCompleted: true, highestLevel: 0, renewalPriceCents: null, warning: null,
+  } }));
   await page.route('**/api/foundation', route => route.fulfill({ json: { status: 'ready' } }));
   await page.route('**/api/auth/session', route => route.fulfill({ json: { id, email: role + '@example.test', role } }));
   await page.route('**/api/auth/csrf', route => route.fulfill({ json: { token: 'FICTICIO_TEST_ONLY' } }));
   await page.route('**/api/admin/relatos*', route => route.fulfill({ json: { items: [], nextCursor: null } }));
   await page.route('**/api/student/entry', route => route.fulfill({ json: { initialCompleted: true, status: 'completed', initial: null, followUps: [] } }));
   await page.route('**/api/pontos/meus', route => route.fulfill({ json: { balance: 10, target: 200, recent: [] } }));
-  if (process.env.RECONEXAO_UI_DIST === '1') {
-    const origin = 'https://reconexao.example.test';
-    await page.route(origin + '/', route => route.fulfill({ path: path.resolve('dist/index.html') }));
-    await page.route(origin + '/assets/*', route => {
-      const name = path.posix.basename(new URL(route.request().url()).pathname);
-      return /^[\w-]+\.(js|css|svg)$/.test(name)
-        ? route.fulfill({ path: path.resolve('dist/assets', name) }) : route.abort();
-    });
-    await page.goto(origin + '/' + fragment);
-  } else await page.goto('/' + fragment);
+  await openFixture(page, fragment);
 }
 
 test('ativação remove o código do endereço e exige confirmação da API', async ({ page }) => {
@@ -46,6 +67,21 @@ test('admin seleciona aluno e gerencia vigência com o e-mail selecionado', asyn
   await expect(page.getByText('Turma A', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Gerenciar acesso' }).click();
   await expect(page.getByLabel('E-mail do aluno', { exact: true })).toHaveValue('selecionado@example.test');
+});
+
+test('trocar o aluno limpa a confirmação de acesso do aluno anterior', async ({ page }) => {
+  await page.route('**/api/admin/learning/access/manual', route => route.fulfill({ json: { id } }));
+  await page.route('**/api/admin/learning/access?email=*', route => route.fulfill({ json: [] }));
+  await fixture(page, 'admin');
+  await page.getByRole('button', { name: 'Acesso', exact: true }).click();
+  const email = page.getByLabel('E-mail do aluno', { exact: true });
+  await email.fill('primeiro@example.test');
+  await page.getByLabel('Motivo da concessão manual').fill('Demonstração fictícia');
+  await page.getByRole('button', { name: 'Conceder acesso' }).click();
+  await expect(page.getByText('Acesso concedido.', { exact: true })).toBeVisible();
+  await expect(email).toBeEnabled();
+  await email.fill('segundo@example.test');
+  await expect(page.getByText('Acesso concedido.', { exact: true })).toHaveCount(0);
 });
 
 test('aluno abre exercício no módulo por meio da autorização da API', async ({ page }) => {
@@ -166,7 +202,7 @@ test('admin ajusta a janela da gravação sem cadastrar outro vídeo', async ({ 
 });
 
 test('aluno abre a comunidade e recebe orientação quando o acesso venceu', async ({ page }) => {
-  await page.route('**/api/student/community/open', route => route.fulfill({ status: 403, json: { status: 'access_required' } }));
+  await page.route('**/api/student/community/open', route => expectedRejection(page, route, 403, 'access_required'));
   await fixture(page, 'aluno');
   await page.getByRole('button', { name: 'Comunidade' }).click();
   await page.getByRole('button', { name: 'Abrir grupo no WhatsApp' }).click();
@@ -245,7 +281,7 @@ test('admin cadastra módulo com token CSRF e confirma que aparece como rascunho
 
 test('admin vê conflito de última vaga e continua com os dados da turma', async ({ page }) => {
   await page.route('**/api/admin/classes', route => route.fulfill({ json: [{ id, name: 'Turma fictícia', capacity: 1, enrolled: 1 }] }));
-  await page.route(`**/api/admin/classes/${id}/allocate`, route => route.fulfill({ status: 409, json: { status: 'class_full' } }));
+  await page.route(`**/api/admin/classes/${id}/allocate`, route => expectedRejection(page, route, 409, 'class_full'));
   await fixture(page, 'admin');
   await page.getByRole('button', { name: 'Turmas', exact: true }).click();
   await page.getByRole('button', { name: 'Alocar aluno' }).click();
@@ -258,7 +294,7 @@ test('admin vê conflito de última vaga e continua com os dados da turma', asyn
 
 test('aluno vê bloqueio comercial e encontra regularização sem menu de ranking', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.route('**/api/student/catalog', route => route.fulfill({ status: 403, json: { status: 'access_required' } }));
+  await page.route('**/api/student/catalog', route => expectedRejection(page, route, 403, 'access_required'));
   await page.route('**/api/student/learning/access', route => route.fulfill({ json: {
     activeUntil: null, latestEnd: '2026-12-04T15:00:00Z', initialCompleted: true, highestLevel: 0,
     renewalPriceCents: 8990, warning: 'expired',
@@ -295,4 +331,27 @@ test('reunião solicita link à API somente ao clicar e abre o destino aprovado'
   await page.getByRole('button', { name: 'Abrir reunião' }).click();
   await expect(page.getByRole('heading', { name: 'Destino de teste' })).toBeVisible();
   expect(clicks).toBe(1);
+});
+test('preço de renovação preserva os centavos do campo até a consulta', async ({ page }) => {
+  let cents = Number.MAX_SAFE_INTEGER;
+  await page.route('**/api/admin/renewal-price', route => {
+    if (route.request().method() === 'POST') cents = route.request().postDataJSON().cents;
+    return route.fulfill({ json: { cents } });
+  });
+  await fixture(page, 'admin');
+  await page.getByRole('button', { name: 'Acesso', exact: true }).click();
+  await expect(page.getByText(/Valor atual: R\$\s*90\.071\.992\.547\.409,91/)).toBeVisible();
+  await page.getByLabel('Novo valor em reais').fill('90071992547409,90');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByText('Preço de renovação salvo.')).toBeVisible();
+  expect(cents).toBe(9007199254740990);
+  await expect(page.getByText(/Valor atual: R\$\s*90\.071\.992\.547\.409,90/)).toBeVisible();
+  await page.getByLabel('Novo valor em reais').fill('1.234,56');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByText(/Valor atual: R\$\s*1\.234,56/)).toBeVisible();
+  expect(cents).toBe(123456);
+  await page.getByLabel('Novo valor em reais').fill('1.234');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByRole('alert')).toContainText('até duas casas decimais');
+  expect(cents).toBe(123456);
 });

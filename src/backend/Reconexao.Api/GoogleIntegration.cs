@@ -20,7 +20,11 @@ public static class GoogleIntegration
     {
         builder.Services.AddSingleton(services => new GoogleVault(
             services.GetRequiredService<IConfiguration>(), services.GetRequiredService<IHostEnvironment>()));
-        builder.Services.AddHttpClient("Google", client => client.Timeout = TimeSpan.FromSeconds(30));
+        builder.Services.AddHttpClient("Google", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(30);
+            client.MaxResponseContentBufferSize = GoogleTransport.MaxResponseBytes;
+        });
         builder.Logging.AddFilter("System.Net.Http.HttpClient.Google", LogLevel.None);
         builder.Services.AddSingleton<IGoogleTransport, GoogleTransport>();
         builder.Services.AddScoped<GoogleFormsImporter>();

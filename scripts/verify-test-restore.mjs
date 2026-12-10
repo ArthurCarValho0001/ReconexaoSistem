@@ -6,7 +6,6 @@ const testOwner = 'reconexao_test_owner';
 const socket = '/var/run/postgresql';
 const postgresData = '/var/lib/postgresql';
 const fingerprintSql = String.raw`
-BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
 SELECT format(
     'SELECT jsonb_build_array(%L, count(*), encode(sha256(convert_to(coalesce(string_agg(row_hash, '''' ORDER BY row_hash COLLATE "C"), ''''), ''UTF8'')), ''hex'')) FROM (SELECT encode(sha256(convert_to(to_jsonb(r)::text, ''UTF8'')), ''hex'') AS row_hash FROM %I.%I AS r) AS row_hashes',
     tablename, schemaname, tablename
@@ -25,7 +24,6 @@ FROM pg_sequences
 WHERE schemaname = 'public'
 ORDER BY sequencename COLLATE "C"
 \gexec
-COMMIT;
 `;
 
 export function verifyTestRestore(docker) {
@@ -51,18 +49,21 @@ export function verifyTestRestore(docker) {
   const exec = (args, options) => command(['exec', '-i', containerId, ...args], options);
   const connection = ['--host', socket, '--username', testOwner, '--no-password'];
   const restoreDatabase = `reconexao_restore_${randomUUID().replaceAll('-', '')}`;
-  function fingerprint(database) {
+  function fingerprint(database, archivePath) {
+    const dump = archivePath ? String.raw`
+SELECT pg_export_snapshot() AS restore_snapshot \gset
+\setenv RECONEXAO_TEST_SNAPSHOT :restore_snapshot
+\! pg_dump --no-password --host=/var/run/postgresql --username=reconexao_test_owner --dbname=reconexao_test --format=custom --snapshot="$RECONEXAO_TEST_SNAPSHOT" --file="${archivePath}"
+\echo :SHELL_EXIT_CODE
+` : '';
     const result = exec(['psql', ...connection, '--dbname', database, '--no-psqlrc',
       '--quiet', '--tuples-only', '--no-align', '--set', 'ON_ERROR_STOP=1'], {
-      input: fingerprintSql, stage: 'comparação de dados',
+      input: 'BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;\n' + fingerprintSql + dump + '\nCOMMIT;\n',
+      stage: 'comparação de dados',
     });
-    return result.split('\n').filter(Boolean).map(line => JSON.parse(line));
-  }
-
-  const original = fingerprint(testDatabase);
-  if (!original.some(([table, count]) => table === '__EFMigrationsHistory' && count > 0) ||
-      !original.some(([table, count]) => table === 'FoundationMarkers' && count > 0)) {
-    throw new Error('Aplique as migrações no Test antes da restauração.');
+    const lines = result.split(/\r?\n/).filter(Boolean);
+    if (archivePath && lines.pop() !== '0') throw new Error('Falha em pg_dump no snapshot exportado.');
+    return lines.map(line => JSON.parse(line));
   }
 
   const archive = exec(['mktemp', `${postgresData}/reconexao-test-restore.XXXXXXXXXX`], {
@@ -72,16 +73,23 @@ export function verifyTestRestore(docker) {
     throw new Error('Caminho inesperado para o arquivo temporário.');
   }
   let created = false;
+  let original;
   try {
-    exec(['pg_dump', ...connection, '--format=custom', '--dbname', testDatabase, '--file', archive],
-      { stage: 'pg_dump' });
+    original = fingerprint(testDatabase, archive);
+    if (!original.some(([table, count]) => table === '__EFMigrationsHistory' && count > 0) ||
+        !original.some(([table, count]) => table === 'FoundationMarkers' && count > 0)) {
+      throw new Error('Aplique as migrações no Test antes da restauração.');
+    }
     exec(['createdb', ...connection, '--template=template0', restoreDatabase], { stage: 'criação do banco temporário' });
     created = true;
     exec(['pg_restore', ...connection, '--single-transaction', '--exit-on-error', '--dbname', restoreDatabase, archive],
       { stage: 'pg_restore' });
     const restored = fingerprint(restoreDatabase);
     if (JSON.stringify(original) !== JSON.stringify(restored)) {
-      throw new Error('O conteúdo restaurado divergiu do banco Test de origem.');
+      const tables = rows => rows.filter(([name]) => !name.startsWith('sequence:'));
+      if (JSON.stringify(tables(original)) !== JSON.stringify(tables(restored)))
+        throw new Error('O conteúdo restaurado divergiu do snapshot de origem.');
+      throw new Error('Sequências divergentes. Repetir sem consumidores de sequências concorrentes no Test.');
     }
   } finally {
     try {

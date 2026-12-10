@@ -278,6 +278,23 @@ public sealed partial class EntryPolicyTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.OK, (await Post(owner, "/api/admin/classes", new { id, name = "FICTICIO turma", capacity = 2 })).StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await Post(owner, route, new { email = remaining })).StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await Post(owner, "/api/admin/classes", new { id, name = "FICTICIO turma", capacity = 1 })).StatusCode);
+        var roster = await owner.GetFromJsonAsync<JsonElement>($"/api/admin/classes/{id}/enrollments?page=0");
+        Assert.Equal(new[] { winner, remaining }.Order(), roster.GetProperty("items").EnumerateArray()
+            .Select(row => row.GetProperty("email").GetString()).Order());
+        Assert.False(roster.GetProperty("hasNext").GetBoolean());
+        using var invalidPage = await owner.GetAsync($"/api/admin/classes/{id}/enrollments?page=-1");
+        Assert.Equal(HttpStatusCode.BadRequest, invalidPage.StatusCode);
+        var classes = await owner.GetFromJsonAsync<JsonElement>("/api/admin/classes");
+        Assert.Equal(2, classes.EnumerateArray().Single(row => row.GetProperty("id").GetGuid() == id).GetProperty("enrolled").GetInt32());
+        using var learner = Client();
+        await Login(learner, student);
+        await Initial(owner, clock.Now.AddMinutes(-1));
+        using var grant = await Post(owner, "/api/admin/learning/access/manual", new {
+            requestId = Guid.NewGuid(), email = student.Email, reason = "Fixture turma"
+        });
+        Assert.Equal(HttpStatusCode.OK, grant.StatusCode);
+        var mine = await learner.GetFromJsonAsync<JsonElement>("/api/student/classes");
+        Assert.Contains(mine.EnumerateArray(), row => row.GetProperty("id").GetGuid() == id);
     }
 
     [Fact]

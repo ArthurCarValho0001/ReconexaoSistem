@@ -1,15 +1,13 @@
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { submitLogin } from './realLogin';
 
 const password: string = JSON.parse(readFileSync(fileURLToPath(new URL('../../../local-data/auth-test.json', import.meta.url)), 'utf8')).password;
 
 async function login(page: Page, email: string, suffix = '') {
   await page.goto('/' + suffix);
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
+  await submitLogin(page, email, password);
 }
 
 test('retorno forjado não vincula conta nem expõe área administrativa ao aluno', async ({ page }) => {
@@ -30,7 +28,7 @@ test('admin exige conferência explícita do formulário e aviso de revogação 
   await page.setViewportSize({ width: 390, height: 844 });
   await login(page, 'admin@example.test');
   await page.getByRole('button', { name: 'Google Forms', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Google Forms - prova local', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Google Forms — prova local', exact: true })).toBeVisible();
   await expect(page.getByText('Integração Google não habilitada neste ambiente.')).toBeVisible();
   const checks = page.locator('.google-panel input[type=checkbox]');
   await expect(checks).toHaveCount(2);

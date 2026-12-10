@@ -16,15 +16,18 @@ type Props = { admin: boolean; onSessionExpired: () => void };
 export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
   const { data, error, reload } = useLearning<Catalog>(admin ? '/api/admin/catalog' : '/api/student/catalog', onSessionExpired);
   const [editor, setEditor] = useState<Editor>();
+  const [saved, setSaved] = useState(false);
+  const edit = (next: Editor) => { setSaved(false); setEditor(next); };
   if (!data) return <LoadMessage error={error} reload={reload} />;
   return <>
     {admin && <div className="learning-actions">
-      <button type="button" onClick={() => setEditor({ mode: 'modules' })}>Novo módulo</button>
-      <button type="button" disabled={!data.modules.length} onClick={() => setEditor({ mode: 'lessons' })}>Nova aula</button>
-      <button type="button" disabled={!data.modules.length} onClick={() => setEditor({ mode: 'materials' })}>Novo material</button>
+      <button type="button" onClick={() => edit({ mode: 'modules' })}>Novo módulo</button>
+      <button type="button" disabled={!data.modules.length} onClick={() => edit({ mode: 'lessons' })}>Nova aula</button>
+      <button type="button" disabled={!data.modules.length} onClick={() => edit({ mode: 'materials' })}>Novo material</button>
     </div>}
     {editor && <CatalogEditor key={editor.mode + (editor.id ?? '')} catalog={data} editor={editor} onSessionExpired={onSessionExpired}
-      onCancel={() => setEditor(undefined)} onSave={() => { setEditor(undefined); reload(); }} />}
+      onCancel={() => setEditor(undefined)} onSave={() => { setEditor(undefined); setSaved(true); reload(); }} />}
+    {saved && <p role="status">Registro salvo.</p>}
     {data.modules.length === 0 && <p>Nenhum módulo disponível.</p>}
     {data.modules.map(module => <article className="panel learning-item" key={module.id}>
       <p className="eyebrow">Reconexão {module.level === 1 ? 'I' : 'II'}{admin && (module.published ? ' · Publicado' : ' · Rascunho')}</p>
@@ -32,7 +35,7 @@ export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
       <p className="learning-text">{module.description}</p>
       {(data.exercises ?? []).filter(item => item.moduleId === module.id).map(item =>
         <CatalogExercise key={item.registrationId} item={item} admin={admin} onSessionExpired={onSessionExpired} />)}
-      {admin && <button type="button" onClick={() => setEditor({ mode: 'modules', id: module.id })}>Editar módulo</button>}
+      {admin && <button type="button" onClick={() => edit({ mode: 'modules', id: module.id })}>Editar módulo</button>}
       <ul className="learning-list">
         {data.lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => <li key={lesson.id}>
           <h3>{lesson.title}</h3>
@@ -41,7 +44,7 @@ export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
             <CatalogExercise key={item.registrationId} item={item} admin={admin} onSessionExpired={onSessionExpired} />)}
           {admin && <><p>{lesson.archived ? 'Arquivada' : lesson.published ? 'Publicada' : 'Rascunho'}</p>
             <div className="learning-actions">
-              <button type="button" onClick={() => setEditor({ mode: 'lessons', id: lesson.id })}>Editar aula</button>
+              <button type="button" onClick={() => edit({ mode: 'lessons', id: lesson.id })}>Editar aula</button>
             </div>
             {data.localVideoEnabled && (lesson.videoId ? <><p>ID do MP4 local {lesson.videoId}</p><PrivateFileUpload kind="MP4" id={lesson.videoId} onSessionExpired={onSessionExpired} /></>
               : <LocalVideoRegistration lessonId={lesson.id} onSaved={reload} onSessionExpired={onSessionExpired} />)}
@@ -51,7 +54,7 @@ export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
         {data.materials.filter(material => material.moduleId === module.id).map(material => <li key={material.id}>
           <span>{material.ebook ? 'E-book' : 'Material de apoio'} · {material.title}</span>
           {admin ? <div><p>{material.published ? 'Publicado' : 'Rascunho'} · ID do arquivo {material.id}</p>
-            <button type="button" onClick={() => setEditor({ mode: 'materials', id: material.id })}>Editar material</button>
+            <button type="button" onClick={() => edit({ mode: 'materials', id: material.id })}>Editar material</button>
             {data.materialUploadEnabled && !material.published && <PrivateFileUpload kind="PDF" id={material.id} onSessionExpired={onSessionExpired} />}</div>
             : <div><a href={`/api/student/catalog/materials/${encodeURIComponent(material.id)}/download`}>Baixar PDF</a></div>}
         </li>)}

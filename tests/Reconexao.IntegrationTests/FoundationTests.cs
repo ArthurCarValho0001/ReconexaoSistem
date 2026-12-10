@@ -2,6 +2,8 @@ using System.Net;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using Reconexao.Api;
@@ -23,6 +25,71 @@ public sealed class FoundationTests : IAsyncLifetime
     }
 
     public Task DisposeAsync() => Task.CompletedTask;
+
+    [Fact]
+    public async Task AppliedPointAwardOwnerMigrationValidatesEveryLedgerRow()
+    {
+        await using var db = CreateDb(_connection);
+        Assert.Contains("20261208220000_PointAwardOwner", await db.Database.GetAppliedMigrationsAsync());
+
+        var ownerConstraint = await db.Database.SqlQueryRaw<bool>("""
+            SELECT EXISTS (
+                SELECT 1 FROM pg_constraint
+                WHERE conrelid = 'public."PointAwards"'::regclass
+                  AND confrelid = 'public."AspNetUsers"'::regclass
+                  AND conname = 'FK_PointAwards_AspNetUsers_UserId'
+                  AND contype = 'f' AND convalidated AND confdeltype = 'r'
+            ) AS "Value"
+            """).SingleAsync();
+        Assert.True(ownerConstraint, "O Postgres deve validar a FK de titularidade com ON DELETE RESTRICT.");
+
+        var orphanCount = await db.Database.SqlQueryRaw<long>("""
+            SELECT count(*) AS "Value"
+            FROM public."PointAwards" AS award
+            WHERE NOT EXISTS (
+                SELECT 1 FROM public."AspNetUsers" AS owner WHERE owner."Id" = award."UserId"
+            )
+            """).SingleAsync();
+        Assert.Equal(0L, orphanCount);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task PointAwardOwnerMigrationPreservesExistingRows(bool orphan)
+    {
+        await using var db = CreateDb(_connection);
+        await using var transaction = await db.Database.BeginTransactionAsync();
+        await db.Database.ExecuteSqlRawAsync("""
+            SET LOCAL search_path TO pg_temp;
+            CREATE TEMP TABLE "AspNetUsers" ("Id" text PRIMARY KEY);
+            CREATE TEMP TABLE "PointAwards" ("Id" integer PRIMARY KEY, "UserId" text NOT NULL, "Points" integer NOT NULL);
+            INSERT INTO "AspNetUsers" VALUES ('student-a');
+            INSERT INTO "PointAwards" VALUES (1, 'student-a', 10);
+            """);
+        if (orphan) await db.Database.ExecuteSqlRawAsync("""INSERT INTO "PointAwards" VALUES (2, 'missing', 10)""");
+        const string history = """SELECT jsonb_agg(to_jsonb(p) ORDER BY p."Id")::text AS "Value" FROM "PointAwards" p""";
+        var before = await db.Database.SqlQueryRaw<string>(history).SingleAsync();
+        var operations = new Reconexao.Api.Migrations.PointAwardOwner().UpOperations;
+        var command = Assert.Single(db.GetService<IMigrationsSqlGenerator>().Generate(operations));
+        await transaction.CreateSavepointAsync("before_fk");
+        if (orphan)
+        {
+            var error = await Assert.ThrowsAsync<PostgresException>(() => db.Database.ExecuteSqlRawAsync(command.CommandText));
+            Assert.Equal(PostgresErrorCodes.ForeignKeyViolation, error.SqlState);
+            await transaction.RollbackToSavepointAsync("before_fk");
+        }
+        else
+        {
+            await db.Database.ExecuteSqlRawAsync(command.CommandText);
+            await transaction.CreateSavepointAsync("valid_history");
+            var error = await Assert.ThrowsAsync<PostgresException>(() =>
+                db.Database.ExecuteSqlRawAsync("""DELETE FROM "AspNetUsers" WHERE "Id" = 'student-a'"""));
+            Assert.Equal(PostgresErrorCodes.RestrictViolation, error.SqlState);
+            await transaction.RollbackToSavepointAsync("valid_history");
+        }
+        Assert.Equal(before, await db.Database.SqlQueryRaw<string>(history).SingleAsync());
+    }
 
     [Theory]
     [InlineData("Host=127.0.0.1;Port=55432;Database=reconexao_dev;Username=reconexao_dev_app")]

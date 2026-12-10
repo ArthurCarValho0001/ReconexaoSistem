@@ -9,20 +9,24 @@ public sealed record GoogleSyncResult(string Status, int Imported, int Revised, 
 public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vault, IGoogleTransport google, IConfiguration config)
 {
     private static readonly TimeZoneInfo Brasilia = TimeZoneInfo.FindSystemTimeZoneById("America/Sao_Paulo");
-    public static bool Verified(JsonElement snapshot) => snapshot.TryGetProperty("settings", out var settings) && GoogleTransport.String(settings, "emailCollectionType") == "VERIFIED";
+    public static bool Verified(JsonElement snapshot) => snapshot.ValueKind == JsonValueKind.Object &&
+        snapshot.TryGetProperty("settings", out var settings) && GoogleTransport.String(settings, "emailCollectionType") == "VERIFIED";
     public static bool Supported(JsonElement snapshot, bool five)
     {
-        if (!snapshot.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array) return false;
+        if (snapshot.ValueKind != JsonValueKind.Object || !snapshot.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array) return false;
         var questions = items.EnumerateArray().ToArray();
         if (questions.Length == 0 || (five && questions.Length != 5)) return false;
         foreach (var item in questions)
         {
-            if (!item.TryGetProperty("questionItem", out var qi) || !qi.TryGetProperty("question", out var q) ||
+            if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("questionItem", out var qi) ||
+                qi.ValueKind != JsonValueKind.Object || !qi.TryGetProperty("question", out var q) ||
                 string.IsNullOrWhiteSpace(GoogleTransport.String(q, "questionId")) ||
                 (five && (!q.TryGetProperty("required", out var required) || required.ValueKind != JsonValueKind.True))) return false;
             if (q.TryGetProperty("fileUploadQuestion", out _) || q.TryGetProperty("rowQuestion", out _)) return false;
-            if (q.TryGetProperty("choiceQuestion", out var choice) && choice.TryGetProperty("options", out var options) &&
-                options.EnumerateArray().Any(x => x.TryGetProperty("goToAction", out _) || x.TryGetProperty("goToSectionId", out _))) return false;
+            if (q.TryGetProperty("choiceQuestion", out var choice) &&
+                (choice.ValueKind != JsonValueKind.Object || !choice.TryGetProperty("options", out var options) ||
+                 options.ValueKind != JsonValueKind.Array || options.EnumerateArray().Any(x => x.ValueKind != JsonValueKind.Object ||
+                     x.TryGetProperty("goToAction", out _) || x.TryGetProperty("goToSectionId", out _)))) return false;
         }
         return true;
     }
@@ -87,16 +91,22 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
         if (GoogleTransport.String(snapshot, "formId") != formId) throw new GoogleIntegrationException("resource_mismatch");
         return snapshot;
     }
+    private Task<GoogleFormRegistration?> LockRegistration(Guid id, CancellationToken cancellation) =>
+        db.Set<GoogleFormRegistration>()
+            .FromSqlInterpolated($"SELECT * FROM \"GoogleFormRegistration\" WHERE \"Id\" = {id} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellation);
+
     public async Task<GoogleSyncResult> Sync(Guid id, CancellationToken cancellation)
     {
         if (!GoogleIntegration.Enabled(config)) throw new GoogleIntegrationException("not_configured");
         string? failure = null;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
+        var form = await LockRegistration(id, cancellation);
+        if (form is null) return new("not_found", 0, 0, 0, 0);
+        if (form.Status != "active") return new(form.Status, 0, 0, 0, 0);
+        await transaction.CreateSavepointAsync("before_import", cancellation);
         try
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-            var form = await db.Set<GoogleFormRegistration>().FromSqlInterpolated($"SELECT * FROM \"GoogleFormRegistration\" WHERE \"Id\" = {id} FOR UPDATE").SingleOrDefaultAsync(cancellation);
-            if (form is null) return new("not_found", 0, 0, 0, 0);
-            if (form.Status != "active") return new(form.Status, 0, 0, 0, 0);
             var snapshot = await ReadSnapshot(form.FormId, cancellation);
             if (!Verified(snapshot) || !Supported(snapshot, form.Kind is "proof" or "day") || SnapshotHash(snapshot) != form.SnapshotHash)
             {
@@ -104,12 +114,13 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                 GoogleIntegration.Audit(db, "form_quarantined"); await db.SaveChangesAsync(cancellation); await transaction.CommitAsync(cancellation);
                 return new(form.Status, 0, 0, 0, 0);
             }
-            var full = form.LastCompleteScanAt is null || form.LastCompleteScanAt < DateTimeOffset.UtcNow.AddDays(-1);
-            var filter = !full && form.Watermark is not null ? "timestamp >= " + form.Watermark.Value.AddMinutes(-2).UtcDateTime.ToString("O") : null;
+            var latestSubmission = DateTimeOffset.UtcNow.AddMinutes(2);
+            var maxTimestamp = form.Watermark <= latestSubmission ? form.Watermark : null;
+            var full = maxTimestamp is null || form.LastCompleteScanAt is null || form.LastCompleteScanAt < DateTimeOffset.UtcNow.AddDays(-1);
+            var filter = !full && maxTimestamp.HasValue ? "timestamp >= " + maxTimestamp.Value.AddMinutes(-2).UtcDateTime.ToString("O") : null;
             string? pageToken = null;
             var seenTokens = new HashSet<string>(StringComparer.Ordinal);
             var imported = 0; var revised = 0; var unchanged = 0; var pending = 0;
-            var maxTimestamp = form.Watermark;
             for (var page = 0; ; page++)
             {
                 if (page >= 1000) throw new GoogleIntegrationException("scan_limit_reached");
@@ -117,6 +128,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                 if (filter is not null) path += "&filter=" + Uri.EscapeDataString(filter);
                 if (pageToken is not null) path += "&pageToken=" + Uri.EscapeDataString(pageToken);
                 var result = await AuthorizedGet(path, cancellation);
+                ValidatePage(result);
                 if (result.TryGetProperty("responses", out var responses))
                 {
                     foreach (var response in responses.EnumerateArray())
@@ -127,6 +139,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                             !DateTimeOffset.TryParse(GoogleTransport.String(response, "lastSubmittedTime"), out var submitted)) throw new GoogleIntegrationException("response_invalid");
                         created = created.ToUniversalTime(); submitted = submitted.ToUniversalTime();
                         if (submitted < created) throw new GoogleIntegrationException("response_invalid");
+                        if (submitted <= latestSubmission && (maxTimestamp is null || submitted > maxTimestamp)) maxTimestamp = submitted;
                         var hash = ResponseHash(response);
                         var existing = await db.Set<GoogleImportedResponse>().SingleOrDefaultAsync(x => x.RegistrationId == id && x.ResponseId == responseId, cancellation);
                         var firstObservation = existing is null;
@@ -178,7 +191,6 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                             db.Add(revision); await db.SaveChangesAsync(cancellation);
                             if (firstObservation) await GoogleActivityPolicy.RecordFirstCompletion(db, form, existing, revision, cancellation);
                         }
-                        if (maxTimestamp is null || submitted > maxTimestamp) maxTimestamp = submitted;
                     }
                 }
                 await db.SaveChangesAsync(cancellation);
@@ -195,13 +207,14 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
             GoogleIntegration.Audit(db, "form_sync_completed"); await db.SaveChangesAsync(cancellation); await transaction.CommitAsync(cancellation);
             return new("synced", imported, revised, unchanged, pending);
         }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
         catch (GoogleIntegrationException exception) { failure = exception.Code; }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or FormatException or System.Security.Cryptography.CryptographicException)
         { failure = "provider_unavailable"; }
         var observedOwner = db.ChangeTracker.Entries<GoogleOwnerAuthorization>().Select(x => (DateTimeOffset?)x.Entity.AuthorizedAt).SingleOrDefault();
+        await transaction.RollbackToSavepointAsync("before_import", CancellationToken.None);
         db.ChangeTracker.Clear();
-        await using var failureTransaction = await db.Database.BeginTransactionAsync(CancellationToken.None);
-        var failed = await db.Set<GoogleFormRegistration>().SingleOrDefaultAsync(x => x.Id == id, CancellationToken.None);
+        var failed = await LockRegistration(id, CancellationToken.None);
         if (failed is not null)
         {
             failed.LastError = failure; failed.NextSyncAt = DateTimeOffset.UtcNow.AddMinutes(5);
@@ -214,9 +227,19 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
             }
             GoogleIntegration.Audit(db, "form_sync_failed"); await db.SaveChangesAsync(CancellationToken.None);
         }
-        await failureTransaction.CommitAsync(CancellationToken.None);
+        await transaction.CommitAsync(CancellationToken.None);
         return new(failure!, 0, 0, 0, 0);
     }
+    internal static void ValidatePage(JsonElement page)
+    {
+        if (page.ValueKind != JsonValueKind.Object ||
+            (page.TryGetProperty("nextPageToken", out var token) && token.ValueKind != JsonValueKind.String))
+            throw new GoogleIntegrationException("response_invalid");
+        if (page.TryGetProperty("responses", out var rows) &&
+            (rows.ValueKind != JsonValueKind.Array || rows.EnumerateArray().Any(row => row.ValueKind != JsonValueKind.Object)))
+            throw new GoogleIntegrationException("response_invalid");
+    }
+
     private async Task<(string State, string? User)> Association(GoogleFormRegistration form, JsonElement snapshot, JsonElement response, DateTimeOffset created, DateTimeOffset submitted, CancellationToken cancellation)
     {
         if (created < form.RegisteredAt || submitted < form.RegisteredAt) return ("before_registration", null);
@@ -227,13 +250,15 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
         if (link is null || link.Issuer != GoogleIntegration.Issuer) return ("unlinked", null);
         if (created < link.LinkedAt || submitted < link.LinkedAt) return ("before_link", null);
         if (!SameInitialSubmission(response)) return ("edited_policy_pending", null);
-        if (!response.TryGetProperty("answers", out var answers)) return ("incomplete", null);
+        if (!response.TryGetProperty("answers", out var answers) || answers.ValueKind != JsonValueKind.Object) return ("incomplete", null);
         foreach (var item in snapshot.GetProperty("items").EnumerateArray())
         {
             var question = item.GetProperty("questionItem").GetProperty("question");
             if (!question.TryGetProperty("required", out var required) || required.ValueKind != JsonValueKind.True) continue;
             var id = GoogleTransport.String(question, "questionId");
-            if (!answers.TryGetProperty(id, out var answer) || !answer.TryGetProperty("textAnswers", out var text) || !text.TryGetProperty("answers", out var values) ||
+            if (!answers.TryGetProperty(id, out var answer) || answer.ValueKind != JsonValueKind.Object ||
+                !answer.TryGetProperty("textAnswers", out var text) || text.ValueKind != JsonValueKind.Object ||
+                !text.TryGetProperty("answers", out var values) || values.ValueKind != JsonValueKind.Array ||
                 !values.EnumerateArray().Any(x => !string.IsNullOrWhiteSpace(GoogleTransport.String(x, "value")))) return ("incomplete", null);
         }
         if (form.Kind == "day" && DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(submitted, Brasilia).DateTime) != form.DayDate) return ("outside_day", null);

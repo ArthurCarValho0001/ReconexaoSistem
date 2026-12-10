@@ -56,12 +56,21 @@ public interface IGoogleTransport
 
 public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTransport
 {
+    internal const int MaxResponseBytes = 8 * 1024 * 1024;
     private readonly SemaphoreSlim keyLock = new(1, 1);
     private JsonElement cachedKeys;
     private DateTimeOffset keysExpireAt;
     private DateTimeOffset keysFetchedAt;
     public const string BodyScope = "https://www.googleapis.com/auth/forms.body.readonly";
     public const string ResponsesScope = "https://www.googleapis.com/auth/forms.responses.readonly";
+
+    private async Task<HttpResponseMessage> Send(HttpRequestMessage request, CancellationToken cancellation)
+    {
+        using var client = factory.CreateClient("Google");
+        try { return await client.SendAsync(request, cancellation); }
+        catch (HttpRequestException exception) when (exception.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded)
+        { throw new GoogleIntegrationException("response_too_large"); }
+    }
 
     public async Task<GoogleCandidate> Exchange(GoogleClient client, string code, string verifier, string nonce, string purpose, CancellationToken cancellation)
     {
@@ -111,7 +120,7 @@ public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTranspo
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, "https://forms.googleapis.com" + path);
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            using var response = await factory.CreateClient("Google").SendAsync(request, cancellation);
+            using var response = await Send(request, cancellation);
             if ((response.StatusCode == HttpStatusCode.TooManyRequests || (int)response.StatusCode >= 500) && retry < 3)
             {
                 await Task.Delay(TimeSpan.FromMilliseconds((1 << retry) * 1000 + Random.Shared.Next(250)), cancellation);
@@ -124,13 +133,16 @@ public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTranspo
 
     public async Task Revoke(string token, CancellationToken cancellation)
     {
-        using var response = await factory.CreateClient("Google").PostAsync("https://oauth2.googleapis.com/revoke", new FormUrlEncodedContent(new Dictionary<string, string> { ["token"] = token }), cancellation);
+        using var request = new HttpRequestMessage(HttpMethod.Post, "https://oauth2.googleapis.com/revoke")
+            { Content = new FormUrlEncodedContent(new Dictionary<string, string> { ["token"] = token }) };
+        using var response = await Send(request, cancellation);
         await EnsureSuccess(response, cancellation);
     }
 
     private async Task<JsonElement> Post(string uri, Dictionary<string, string> values, CancellationToken cancellation)
     {
-        using var response = await factory.CreateClient("Google").PostAsync(uri, new FormUrlEncodedContent(values), cancellation);
+        using var request = new HttpRequestMessage(HttpMethod.Post, uri) { Content = new FormUrlEncodedContent(values) };
+        using var response = await Send(request, cancellation);
         await EnsureSuccess(response, cancellation);
         return await Read(response, cancellation);
     }
@@ -154,13 +166,14 @@ public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTranspo
     }
     private static async Task<JsonElement> Read(HttpResponseMessage response, CancellationToken cancellation)
     {
-        if (response.Content.Headers.ContentLength > 8 * 1024 * 1024) throw new GoogleIntegrationException("response_too_large");
+        if (response.Content.Headers.ContentLength > MaxResponseBytes) throw new GoogleIntegrationException("response_too_large");
         var content = await response.Content.ReadAsByteArrayAsync(cancellation);
-        if (content.Length > 8 * 1024 * 1024) throw new GoogleIntegrationException("response_too_large");
+        if (content.Length > MaxResponseBytes) throw new GoogleIntegrationException("response_too_large");
         using var document = JsonDocument.Parse(content);
         return document.RootElement.Clone();
     }
-    public static string String(JsonElement json, string property) => json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
+    public static string String(JsonElement json, string property) => json.ValueKind == JsonValueKind.Object &&
+        json.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : "";
 
     private async Task<(string Subject, string Email)> ValidateToken(string token, string audience, string nonce, CancellationToken cancellation)
     {
@@ -198,7 +211,8 @@ public sealed class GoogleTransport(IHttpClientFactory factory) : IGoogleTranspo
             var now = DateTimeOffset.UtcNow;
             var known = cachedKeys.ValueKind == JsonValueKind.Object && cachedKeys.GetProperty("keys").EnumerateArray().Any(x => String(x, "kid") == kid);
             if (now < keysExpireAt && (known || now < keysFetchedAt.AddSeconds(30))) return cachedKeys;
-            using var response = await factory.CreateClient("Google").GetAsync("https://www.googleapis.com/oauth2/v3/certs", cancellation);
+            using var request = new HttpRequestMessage(HttpMethod.Get, "https://www.googleapis.com/oauth2/v3/certs");
+            using var response = await Send(request, cancellation);
             await EnsureSuccess(response, cancellation);
             cachedKeys = await Read(response, cancellation);
             keysFetchedAt = now;

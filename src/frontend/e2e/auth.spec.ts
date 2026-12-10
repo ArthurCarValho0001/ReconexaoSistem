@@ -2,16 +2,14 @@ import { test, expect, type Page } from '@playwright/test';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { submitLogin } from './realLogin';
 
 const data = fileURLToPath(new URL('../../../local-data/', import.meta.url));
 const password: string = JSON.parse(readFileSync(path.join(data, 'auth-test.json'), 'utf8')).password;
 
 async function login(page: Page, email: string) {
   await page.goto('/');
-  await page.getByLabel('E-mail', { exact: true }).fill(email);
-  await page.getByLabel('Senha', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Entrar', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Sua conta', exact: true })).toBeVisible();
+  await submitLogin(page, email, password);
 }
 
 test('aluno entra, nova sessão revoga a anterior e logout encerra', async ({ page, browser }) => {
@@ -185,4 +183,32 @@ test('favicon explícito responde SVG e mantém a marca R', async ({ page }) => 
   expect(response.headers()['content-type']).toContain('image/svg+xml');
   expect(await response.text()).toContain('>R</text>');
   expect(missingIcons).toEqual([]);
+});
+
+test('admin percorre os painéis com a API real e reencontra o aluno após recarga', async ({ page }) => {
+  const errors: string[] = [];
+  page.on('pageerror', err => errors.push(err.name));
+  await login(page, 'admin@example.test');
+  await page.getByRole('heading', { name: 'Relatos dos alunos', exact: true }).waitFor();
+  const panels = [
+    ['Indicadores', '/api/admin/dashboard'], ['Alunos', '/api/admin/students'],
+    ['Conteúdos', '/api/admin/catalog'], ['Reuniões e avisos', '/api/admin/events'],
+    ['Turmas', '/api/admin/classes'], ['Comunidade', '/api/admin/community'],
+    ['Acesso', '/api/admin/renewal-price'], ['Ranking', '/api/admin/ranking'],
+    ['Google Forms', '/api/admin/google/forms/status'],
+  ];
+  for (const [title, endpoint] of panels) {
+    const response = page.waitForResponse(r => new URL(r.url()).pathname === endpoint);
+    await page.getByRole('navigation').getByRole('button', { name: title, exact: true }).click();
+    expect((await response).status(), endpoint).toBe(endpoint === '/api/admin/google/forms/status' ? 503 : 200);
+    await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
+  }
+  await page.reload();
+  await page.getByRole('button', { name: 'Alunos', exact: true }).click();
+  await page.getByLabel('Buscar por e-mail').fill('aluno.a@example.test');
+  const filtered = page.waitForResponse(r => new URL(r.url()).searchParams.get('search') === 'aluno.a@example.test');
+  await page.getByRole('button', { name: 'Buscar alunos' }).click();
+  expect((await filtered).status()).toBe(200);
+  await expect(page.getByRole('heading', { name: 'aluno.a@example.test' })).toBeVisible();
+  expect(errors).toEqual([]);
 });

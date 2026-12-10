@@ -1606,6 +1606,12 @@ namespace Reconexao.Api.Migrations
 
             modelBuilder.Entity("Reconexao.Api.PointAward", b =>
                 {
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("Reconexao.Api.GoogleActivityCompletion", null)
                         .WithOne()
                         .HasForeignKey("Reconexao.Api.PointAward", "CompletionId")
