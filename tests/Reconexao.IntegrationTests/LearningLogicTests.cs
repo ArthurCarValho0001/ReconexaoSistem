@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Reconexao.Api;
 using Xunit;
 
@@ -5,6 +6,18 @@ namespace Reconexao.IntegrationTests;
 
 public sealed class LearningLogicTests
 {
+    [Fact]
+    public void LedgerRequiresAnExistingOwnerAndTheMigrationMatchesTheModel()
+    {
+        using var db = new FoundationDbContext(new DbContextOptionsBuilder<FoundationDbContext>()
+            .UseNpgsql("Database=reconexao_test", options => options.SetPostgresVersion(18, 0)).Options);
+        var award = db.Model.FindEntityType(typeof(PointAward))!;
+        var owner = Assert.Single(award.GetForeignKeys(), key => key.PrincipalEntityType.ClrType == typeof(AppUser));
+        Assert.Equal(nameof(PointAward.UserId), Assert.Single(owner.Properties).Name);
+        Assert.Equal(DeleteBehavior.Restrict, owner.DeleteBehavior);
+        Assert.False(db.Database.HasPendingModelChanges());
+    }
+
     [Fact]
     public async Task PrivateVideoStorageRejectsInvalidAndOversizedFilesAndPreservesFirstUpload()
     {

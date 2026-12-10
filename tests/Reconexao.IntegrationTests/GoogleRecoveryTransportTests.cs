@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
 using Reconexao.Api;
 using Xunit;
 
@@ -6,6 +8,43 @@ namespace Reconexao.IntegrationTests;
 
 public sealed class GoogleRecoveryTransportTests
 {
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task GoogleClientRejectsOversizedResponseDuringBuffering(bool declaresLength)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.AddGoogleIntegration();
+        builder.Services.AddHttpClient("Google").ConfigurePrimaryHttpMessageHandler(() => new OversizedResponseHandler(declaresLength));
+        await using var app = builder.Build();
+        var transport = app.Services.GetRequiredService<IGoogleTransport>();
+        var error = await Assert.ThrowsAsync<GoogleIntegrationException>(() =>
+            transport.Get("/v1/forms/FICTICIO", "FICTICIO", CancellationToken.None));
+        Assert.Equal("response_too_large", error.Code);
+    }
+
+    private sealed class OversizedResponseHandler(bool declaresLength) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            var response = new HttpResponseMessage(HttpStatusCode.OK) { Content = new OversizedContent() };
+            if (declaresLength) response.Content.Headers.ContentLength = 8 * 1024 * 1024 + 1;
+            return Task.FromResult(response);
+        }
+    }
+
+    private sealed class OversizedContent : HttpContent
+    {
+        protected override bool TryComputeLength(out long length) { length = 0; return false; }
+
+        protected override async Task SerializeToStreamAsync(Stream stream, TransportContext? context)
+        {
+            var chunk = new byte[64 * 1024];
+            for (var i = 0; i < 128; i++) await stream.WriteAsync(chunk);
+            stream.WriteByte(0);
+        }
+    }
+
     [Theory]
     [InlineData(429, "quota_exceeded", 4)]
     [InlineData(503, "provider_unavailable", 4)]

@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.AspNetCore.DataProtection;
@@ -52,6 +54,25 @@ public sealed class ActivationRouteTests
             builder.UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=55433;Database=reconexao_test;Username=reconexao_test_app");
             builder.ConfigureLogging(logging => logging.ClearProviders());
         }
+    }
+
+    [Fact]
+    public async Task EveryEndpointOutsideThePublicContractRequiresAuthorization()
+    {
+        await using var factory = new Factory();
+        using var client = factory.CreateClient();
+        var publicRoutes = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "GET /health/live", "GET /health/ready", "GET /api/foundation", "GET /api/auth/csrf", "POST /api/auth/login",
+            "POST /api/auth/forgot-password", "POST /api/auth/reset-password", "POST /api/auth/activate",
+            "GET /api/google/link/callback", "GET /api/admin/google/forms/callback"
+        };
+        var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
+        var actualPublic = endpoints.Where(endpoint => endpoint.Metadata.GetMetadata<IAuthorizeData>() is null ||
+                endpoint.Metadata.GetMetadata<IAllowAnonymous>() is not null)
+            .SelectMany(endpoint => endpoint.Metadata.GetRequiredMetadata<HttpMethodMetadata>().HttpMethods
+                .Select(method => method + " " + endpoint.RoutePattern.RawText)).ToHashSet();
+        Assert.Equal(publicRoutes.Order(), actualPublic.Order());
     }
 
     [Fact]

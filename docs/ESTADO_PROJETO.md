@@ -1,5 +1,9 @@
 # Estado do projeto para retomada
 
+## Auditoria da main em 8 e 9 de dezembro de 2026
+
+Base conferida no GitHub em `0ed3009`. A branch local de auditoria corrige a recuperação transacional do Forms, o limite de resposta HTTP e a integridade do titular dos pontos. A homologação com PostgreSQL, o reteste C14 e a demonstração persistente continuam pendentes. [Inventário, testes e limitações](evidencias/AUDITORIA_MAIN_2026_12_08.md)
+
 R29: último login conhecido e contas sem data no dashboard administrativo.
 Home com aviso de vigência e acesso à renovação. Nove cenários de UI passaram
 com API simulada; ver [resultados](evidencias/DAY_VIGENCIA_AGENDA.md).

@@ -1,5 +1,13 @@
 # Modelo lógico proposto, não DDL aprovado
 
+A migração `20261208220000_PointAwardOwner` vincula `PointAwards.UserId` a `AspNetUsers.Id` com exclusão restrita. A aplicação da chave valida também os registros anteriores. Para o pré-voo em Test, a consulta abaixo deve retornar zero. Se houver registros órfãos, preservar o histórico e investigar a origem antes de aplicar a migração.
+
+```sql
+SELECT count(*) FROM "PointAwards" p
+LEFT JOIN "AspNetUsers" u ON u."Id" = p."UserId"
+WHERE u."Id" IS NULL;
+```
+
 | Entidade | Finalidade / integridade |
 |---|---|
 | Usuario, Perfil | Identidade local e autorização; e-mail normalizado/validado |

@@ -1,9 +1,39 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Route } from '@playwright/test';
 import path from 'node:path';
 
 const id = '11111111-1111-4111-8111-111111111111';
 
+const diagnostics = new WeakMap<Page, { errors: string[]; expected: Set<string> }>();
+test.beforeEach(async ({ page }) => {
+  const errors: string[] = [];
+  const expected = new Set<string>();
+  diagnostics.set(page, { errors, expected });
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('requestfailed', request => errors.push('Falha de rede: ' + new URL(request.url()).pathname));
+  page.on('console', message => {
+    if (message.type() === 'error') errors.push(message.location().url + ' ' + message.text());
+  });
+});
+
+function expectedRejection(page: Page, route: Route, status: 403 | 409, code: string) {
+  const reason = status === 403 ? 'Forbidden' : 'Conflict';
+  diagnostics.get(page)!.expected.add(`${route.request().url()} Failed to load resource: the server responded with a status of ${status} (${reason})`);
+  return route.fulfill({ status, json: { status: code } });
+}
+
+test.afterEach(async ({ page }) => {
+  const { errors, expected } = diagnostics.get(page)!;
+  expect(errors.filter(error => !expected.has(error))).toEqual([]);
+});
+
 async function fixture(page: Page, role: 'admin' | 'aluno', fragment = '') {
+  const context = page.context();
+  await context.route('**/api/admin/notifications', route => route.fulfill({ json: { adapterAvailable: true, counts: [], retries: [] } }));
+  await context.route('**/api/admin/renewal-price', route => route.fulfill({ json: { cents: null } }));
+  await context.route('**/api/admin/learning/access/expirations?*', route => route.fulfill({ json: { items: [], hasMore: false } }));
+  await context.route('**/api/student/learning/access', route => route.fulfill({ json: {
+    activeUntil: null, latestEnd: null, initialCompleted: true, highestLevel: 0, renewalPriceCents: null, warning: null,
+  } }));
   await page.route('**/api/foundation', route => route.fulfill({ json: { status: 'ready' } }));
   await page.route('**/api/auth/session', route => route.fulfill({ json: { id, email: role + '@example.test', role } }));
   await page.route('**/api/auth/csrf', route => route.fulfill({ json: { token: 'FICTICIO_TEST_ONLY' } }));
@@ -12,6 +42,7 @@ async function fixture(page: Page, role: 'admin' | 'aluno', fragment = '') {
   await page.route('**/api/pontos/meus', route => route.fulfill({ json: { balance: 10, target: 200, recent: [] } }));
   if (process.env.RECONEXAO_UI_DIST === '1') {
     const origin = 'https://reconexao.example.test';
+    await page.route(origin + '/favicon.svg', route => route.fulfill({ path: path.resolve('dist/favicon.svg') }));
     await page.route(origin + '/', route => route.fulfill({ path: path.resolve('dist/index.html') }));
     await page.route(origin + '/assets/*', route => {
       const name = path.posix.basename(new URL(route.request().url()).pathname);
@@ -166,7 +197,7 @@ test('admin ajusta a janela da gravação sem cadastrar outro vídeo', async ({ 
 });
 
 test('aluno abre a comunidade e recebe orientação quando o acesso venceu', async ({ page }) => {
-  await page.route('**/api/student/community/open', route => route.fulfill({ status: 403, json: { status: 'access_required' } }));
+  await page.route('**/api/student/community/open', route => expectedRejection(page, route, 403, 'access_required'));
   await fixture(page, 'aluno');
   await page.getByRole('button', { name: 'Comunidade' }).click();
   await page.getByRole('button', { name: 'Abrir grupo no WhatsApp' }).click();
@@ -245,7 +276,7 @@ test('admin cadastra módulo com token CSRF e confirma que aparece como rascunho
 
 test('admin vê conflito de última vaga e continua com os dados da turma', async ({ page }) => {
   await page.route('**/api/admin/classes', route => route.fulfill({ json: [{ id, name: 'Turma fictícia', capacity: 1, enrolled: 1 }] }));
-  await page.route(`**/api/admin/classes/${id}/allocate`, route => route.fulfill({ status: 409, json: { status: 'class_full' } }));
+  await page.route(`**/api/admin/classes/${id}/allocate`, route => expectedRejection(page, route, 409, 'class_full'));
   await fixture(page, 'admin');
   await page.getByRole('button', { name: 'Turmas', exact: true }).click();
   await page.getByRole('button', { name: 'Alocar aluno' }).click();
@@ -258,7 +289,7 @@ test('admin vê conflito de última vaga e continua com os dados da turma', asyn
 
 test('aluno vê bloqueio comercial e encontra regularização sem menu de ranking', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.route('**/api/student/catalog', route => route.fulfill({ status: 403, json: { status: 'access_required' } }));
+  await page.route('**/api/student/catalog', route => expectedRejection(page, route, 403, 'access_required'));
   await page.route('**/api/student/learning/access', route => route.fulfill({ json: {
     activeUntil: null, latestEnd: '2026-12-04T15:00:00Z', initialCompleted: true, highestLevel: 0,
     renewalPriceCents: 8990, warning: 'expired',

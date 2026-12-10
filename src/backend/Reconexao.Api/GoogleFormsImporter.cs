@@ -87,16 +87,22 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
         if (GoogleTransport.String(snapshot, "formId") != formId) throw new GoogleIntegrationException("resource_mismatch");
         return snapshot;
     }
+    private Task<GoogleFormRegistration?> LockRegistration(Guid id, CancellationToken cancellation) =>
+        db.Set<GoogleFormRegistration>()
+            .FromSqlInterpolated($"SELECT * FROM \"GoogleFormRegistration\" WHERE \"Id\" = {id} FOR UPDATE")
+            .SingleOrDefaultAsync(cancellation);
+
     public async Task<GoogleSyncResult> Sync(Guid id, CancellationToken cancellation)
     {
         if (!GoogleIntegration.Enabled(config)) throw new GoogleIntegrationException("not_configured");
         string? failure = null;
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
+        var form = await LockRegistration(id, cancellation);
+        if (form is null) return new("not_found", 0, 0, 0, 0);
+        if (form.Status != "active") return new(form.Status, 0, 0, 0, 0);
+        await transaction.CreateSavepointAsync("before_import", cancellation);
         try
         {
-            await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
-            var form = await db.Set<GoogleFormRegistration>().FromSqlInterpolated($"SELECT * FROM \"GoogleFormRegistration\" WHERE \"Id\" = {id} FOR UPDATE").SingleOrDefaultAsync(cancellation);
-            if (form is null) return new("not_found", 0, 0, 0, 0);
-            if (form.Status != "active") return new(form.Status, 0, 0, 0, 0);
             var snapshot = await ReadSnapshot(form.FormId, cancellation);
             if (!Verified(snapshot) || !Supported(snapshot, form.Kind is "proof" or "day") || SnapshotHash(snapshot) != form.SnapshotHash)
             {
@@ -195,13 +201,14 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
             GoogleIntegration.Audit(db, "form_sync_completed"); await db.SaveChangesAsync(cancellation); await transaction.CommitAsync(cancellation);
             return new("synced", imported, revised, unchanged, pending);
         }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested) { throw; }
         catch (GoogleIntegrationException exception) { failure = exception.Code; }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException or JsonException or FormatException or System.Security.Cryptography.CryptographicException)
         { failure = "provider_unavailable"; }
         var observedOwner = db.ChangeTracker.Entries<GoogleOwnerAuthorization>().Select(x => (DateTimeOffset?)x.Entity.AuthorizedAt).SingleOrDefault();
+        await transaction.RollbackToSavepointAsync("before_import", CancellationToken.None);
         db.ChangeTracker.Clear();
-        await using var failureTransaction = await db.Database.BeginTransactionAsync(CancellationToken.None);
-        var failed = await db.Set<GoogleFormRegistration>().SingleOrDefaultAsync(x => x.Id == id, CancellationToken.None);
+        var failed = await LockRegistration(id, CancellationToken.None);
         if (failed is not null)
         {
             failed.LastError = failure; failed.NextSyncAt = DateTimeOffset.UtcNow.AddMinutes(5);
@@ -214,7 +221,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
             }
             GoogleIntegration.Audit(db, "form_sync_failed"); await db.SaveChangesAsync(CancellationToken.None);
         }
-        await failureTransaction.CommitAsync(CancellationToken.None);
+        await transaction.CommitAsync(CancellationToken.None);
         return new(failure!, 0, 0, 0, 0);
     }
     private async Task<(string State, string? User)> Association(GoogleFormRegistration form, JsonElement snapshot, JsonElement response, DateTimeOffset created, DateTimeOffset submitted, CancellationToken cancellation)
