@@ -76,11 +76,13 @@ function RenewalPricePanel({ onSessionExpired }: Props) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
-    const value = input.trim().replace(',', '.');
+    // Aceita 1234,56, 1234.56 e o agrupamento brasileiro 1.234,56; 1.234 sem vírgula segue ambíguo e é recusado.
+    const trimmed = input.trim();
+    const value = (/^\d{1,3}(\.\d{3})+,\d{1,2}$/.test(trimmed) ? trimmed.replaceAll('.', '') : trimmed).replace(',', '.');
     const [reais, fraction = ''] = value.split('.');
     const cents = /^\d+(\.\d{1,2})?$/.test(value) ? Number(reais + fraction.padEnd(2, '0')) : 0;
     if (!Number.isSafeInteger(cents) || cents <= 0) {
-      setFeedback({ message: '', error: 'Informe um valor positivo com até duas casas decimais.' }); return;
+      setFeedback({ message: '', error: 'Informe um valor positivo com até duas casas decimais, por exemplo 1.234,56.' }); return;
     }
     setBusy(true); setFeedback({ message: '', error: '' });
     try {

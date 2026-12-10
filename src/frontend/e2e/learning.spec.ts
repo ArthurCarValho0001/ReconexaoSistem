@@ -346,4 +346,12 @@ test('preço de renovação preserva os centavos do campo até a consulta', asyn
   await expect(page.getByText('Preço de renovação salvo.')).toBeVisible();
   expect(cents).toBe(9007199254740990);
   await expect(page.getByText(/Valor atual: R\$\s*90\.071\.992\.547\.409,90/)).toBeVisible();
+  await page.getByLabel('Novo valor em reais').fill('1.234,56');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByText(/Valor atual: R\$\s*1\.234,56/)).toBeVisible();
+  expect(cents).toBe(123456);
+  await page.getByLabel('Novo valor em reais').fill('1.234');
+  await page.getByRole('button', { name: 'Salvar preço' }).click();
+  await expect(page.getByRole('alert')).toContainText('até duas casas decimais');
+  expect(cents).toBe(123456);
 });
