@@ -109,7 +109,7 @@ function apiEnv(kind = 'dev') {
     Google__Enabled: 'false',
     ASPNETCORE_ENVIRONMENT: kind === 'test' ? 'Test' : 'Development',
     ConnectionStrings__Database: databaseConnection(kind),
-    ASPNETCORE_URLS: 'https://localhost:5001',
+    ASPNETCORE_URLS: process.env.RECONEXAO_API_URL ?? 'https://localhost:5001',
     ASPNETCORE_Kestrel__Certificates__Default__Path: path.join(data, 'https.pem'),
     ASPNETCORE_Kestrel__Certificates__Default__KeyPath: path.join(data, 'https.key'),
     Auth__KeysPath: path.join(data, `keys-${kind}`),

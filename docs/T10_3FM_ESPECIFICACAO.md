@@ -54,3 +54,7 @@ Critérios: cálculo determinístico e reproduzível; cinco dimensões e quatro 
 
 ## 9. Limites
 P08 parcialmente resolvida quanto à metodologia; conteúdo, mapeamento final, vetores finais e prova real permanecem pendentes. R33 parcialmente resolvido. C23/C24 não recebem aceite nesta documentação. Nenhuma mudança em código, banco, credenciais ou formulários nesta publicação. Demais pendências permanecem independentes.
+
+## D32 — atualização do instrumento
+
+A missão de 13/12/2026 substitui, para novos instrumentos, os trechos desta especificação que exigem edição, rascunho e preenchimento no Google. Motor nativo, parâmetros protegidos e histórico versionado seguem [FORMULARIOS_NATIVOS](FORMULARIOS_NATIVOS.md). D31 permanece para cálculo, arredondamento, faixas e empates. Resultado geral é acrescentado pela missão. Conteúdo oficial/matriz/vetores finais continuam pendentes; nenhuma configuração sintética vale como instrumento oficial ou aceite metodológico. O trabalho Google do PR #12 continua preservado e requer integração revisada.

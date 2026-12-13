@@ -155,3 +155,7 @@ local não resolve essas pendências nem autoriza produção com dados reais.
 
 ### P08 — decisão parcial em 13/12/2026
 Arthur aprovou a metodologia D31 e autorizou sua publicação documental. Aguardam-se as 40 perguntas e alternativas; coordenação prepara matriz, agregação, devolutivas específicas e vetores finais. C23/C24 continuam sem aceite. Ver [especificação](T10_3FM_ESPECIFICACAO.md).
+
+## D32 — pendências preservadas
+
+A missão de 13/12 autoriza editor e preenchimento nativos, substituindo a obrigação operacional Google de novos formulários. A espera pelo conteúdo oficial não bloqueia motor/editor 3FM. Continuam pendentes instrumento oficial, matriz semântica e agregação definitiva, vetores finais e homologação C23/C24. A normalização de conjunto geral e itens de pilar atende à infraestrutura solicitada, sem afirmar homologação metodológica final. Retenção/exclusão de dados pessoais continua pendente. Integração com PR #12 deve reconciliar migrations/checks/contratos antes de merge. Desativação definitiva Google aguarda conferência de histórico e homologação; nenhuma revogação/exclusão autorizada.

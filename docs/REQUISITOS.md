@@ -54,3 +54,7 @@ separada por ambiente. Metas de desempenho/recuperação/compatibilidade ainda s
 ## Complemento aprovado em 31/10/2026
 
 Avisos por e-mail e na plataforma 60 dias antes e no vencimento; preço da renovação configurável pelo admin e apresentado antes de pagar. Ver D24–D26 e P19–P22.
+
+## Atualização D32 — 13/12/2026
+
+Novos formulários usam gerenciador nativo para criação, rascunho, publicação imutável, versões, arquivamento, simulação e preenchimento com salvamento/retomada no servidor. D32 substitui a exigência Google exclusiva em R14/R20 e complementa R15–R21/R28/R33. Inicial/acompanhamento/Day/3FM/exercícios preservam políticas existentes; respostas Google continuam importadas e históricas. Pontos, conclusões e resultados são transacionais e únicos entre origens. Admin consulta/exporta com auditoria; aluno só consulta resultado próprio quando autorizado. Especificação e critérios: [FORMULARIOS_NATIVOS](FORMULARIOS_NATIVOS.md). Estado de implementação e provas não é inferido desta aprovação.

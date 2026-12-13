@@ -72,3 +72,7 @@ permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do proj
 
 Ver [evidência desta rodada](evidencias/CATALOGO_OPERACAO_E_PAGAMENTOS.md)
 e [evidência do ledger de Forms](evidencias/LEDGER_FORMS_E_NAVEGACAO.md).
+
+## D32 — transição nativa em andamento
+
+Gerenciador nativo autorizado na missão de 13/12/2026. Não exige mais Google Forms para novos questionários nem espera pelas perguntas oficiais para construir infraestrutura 3FM. C23/C24 continuam sem aceite e dependem de homologação do instrumento/matriz/vetores finais. A [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md) distingue baseline, código e validação final. Não reinterpretar referências históricas acima como estado atual da nova entrega.

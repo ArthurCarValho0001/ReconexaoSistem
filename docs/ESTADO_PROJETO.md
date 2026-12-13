@@ -476,3 +476,7 @@ Política Restricted do PowerShell e confiança global de certificados foram pre
 Após recriar o banco dev, uma conexão antiga do pool pode retornar 503 na primeira
 consulta; UI permite repetir. E2E de sucesso aguarda prontidão real com limite de 15s,
 e passou também imediatamente após nova recriação. Falha inicial e reteste registrados.
+
+## Formulários nativos — missão D32 de 13/12/2026
+
+Em desenvolvimento na branch isolada `feat/native-forms-platform`, base main `1fb907f`. A dependência Google exclusiva é substituída para novos instrumentos; integração/histórico existentes preservados. Baseline atual passou 206/206 no PostgreSQL Test. Implementação, provas e riscos concorrentes do PR #12 estão na [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md); requisitos consolidados em [FORMULARIOS_NATIVOS](FORMULARIOS_NATIVOS.md). Sem aceite ou produção.

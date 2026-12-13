@@ -304,3 +304,7 @@ Nenhuma entrega de integração vira ACEITA se apenas o adapter fake funciona. C
 - Dependências: T12 aprovada; autorizacao de publicacao.
 - Trabalho: Preparar release e plano revisavel de deploy/migrations/rollback, publicar so mediante autorizacao especifica. Transferir controle de contas, codigo e documentacao, validar operacao em producao com smoke test sem dados indevidos. Registrar aceite e inicio das corretivas. Não contratar manutencao ou serviço pago por conta propria.
 - Saída: C27/C28 e checklist de handover; status de cada limitacao e responsavel documentados.
+
+## Entrega D32 — gerenciador nativo
+
+Entrega única transversal autorizada por Arthur em 13/12/2026: motor/editor/preenchimento/versionamento de formulários, integração das categorias, 3FM e coexistência Google. Executar incrementos internos sem reabrir aprovações técnicas ordinárias. Base main `1fb907f`; branch `feat/native-forms-platform`. [Especificação e critérios](FORMULARIOS_NATIVOS.md), [evidência atual](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md). Baseline 206/206 real; validação final e aceite continuam separados.

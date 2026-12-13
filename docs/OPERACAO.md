@@ -55,3 +55,7 @@ acesso com os papéis da aplicação e rollback da publicação antes de aceitar
 ## Validade e renovação
 
 Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloquear conteúdos e manter caminho de renovação. Checkout deve distinguir compra inicial/renovação e validar confirmação idempotente. Agendar avisos persistentes 60 dias antes e no vencimento por e-mail e plataforma, com retry, reconciliação e alertas. Não depender de visita do aluno para enviar. Guardar preço do pedido e períodos anteriores. P19–P22 bloqueiam os comportamentos ainda indefinidos.
+
+## D32 — atualização de operação
+
+Novos instrumentos nativos funcionam sem OAuth Google; manter chaves Auth/Data Protection persistentes para ler os dados protegidos. Não remover vault Google, tokens ou dados legados. Backup do Dev antes de migration; validar primeiro `node scripts/verify-native-migrations.mjs` no cluster Test descartável. Desabilitar módulo nativo deve interromper operação sem apagar histórico. Exportação CSV exige administrador e auditoria, sem conteúdo das respostas nos logs. Retenção e descarte de dados sensíveis aguardam decisão própria.

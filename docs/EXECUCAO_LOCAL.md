@@ -502,3 +502,23 @@ sessão, o texto permanece. Não testar com dados reais enquanto P11 estiver pen
 Política Unicode e cursor em CONTRATOS_API; resultados/delegações em
 [T03_RELATOS](evidencias/T03_RELATOS.md). Aceita por Arthur em 01/11/2026,
 sem produção ou início T04.
+
+## D32 — formulários nativos em worktree isolado
+
+Para preservar a demonstração existente, o launcher e Vite aceitam `RECONEXAO_API_URL`. No worktree desta entrega, use:
+
+```powershell
+$env:RECONEXAO_API_URL = 'https://localhost:5011'
+node scripts/local.mjs api-test
+# Em outro terminal, com a mesma variável:
+npm.cmd --prefix src/frontend run dev -- --port 5183
+```
+
+Não execute uma segunda API na porta 5001 nem encerre processos de outro checkout. Migração Test primeiro; ensaio adicional de instalação limpa e atualização representativa (bancos temporários dentro do cluster Test, nunca Dev):
+
+```powershell
+dotnet build Reconexao.slnx --no-restore -m:1
+node scripts/verify-native-migrations.mjs
+```
+
+O ensaio cria bancos com prefixo `reconexao_native_` e UUID, preserva o banco `reconexao_test`, compara histórico fictício legado e remove somente os bancos temporários que criou. Não redefine contas nem pontos persistentes. Depois da validação, Dev exige backup e o procedimento de migration aditiva existente. Configurações/credenciais locais são ignoradas; nunca copiar OAuth/vault real para fixtures.

@@ -144,3 +144,7 @@ Formulário em memória preserva erros de envio e limpa apenas após confirmaç�
 logout/perda de sessão desmonta conteúdo, consultas antigas são abortadas/descartadas.
 P03/P11 não foram resolvidas. Sem serviço externo, armazenamento de rascunho ou logs
 de conteúdo. Contratos, contagem Unicode e resultados em CONTRATOS_API/evidência T03.
+
+## D32 — motor nativo de formulários
+
+A [especificação consolidada](FORMULARIOS_NATIVOS.md) substitui a operação exclusiva Google por editor e preenchimento no monólito existente, sem novo fornecedor ou stack. Snapshot imutável por versão, rascunho por aluno/versão e resultado final preservado. A conclusão existente recebe fonte alternativa nativa em relação exclusiva com a fonte Google; ledger continua único. Autoria nativa vem da sessão, sem Google OAuth. Coexistência não remove importador, vault, vínculos ou registros legados. Reutilizar cálculo D31 do trabalho concorrente PR #12 sem integrar sua branch automaticamente. Aplicação de migrations e habilitação operacional definitiva dependem das provas registradas na evidência.

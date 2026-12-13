@@ -45,3 +45,7 @@ código; capacidade e consumo não são ilimitados.
 R$ 4.200; até 35 dias corridos após confirmação; 60 dias de corretivas após aceite em
 produção; melhorias e serviços posteriores por acordo. Não há alteração de preço/prazo
 por este kit nem data-limite calculada. Datas/pagamento não bloqueiam preparação técnica.
+
+## Ampliação expressa D32 — 13/12/2026
+
+Incluído gerenciador nativo reutilizável de Inicial, Acompanhamento, Day, 3FM e exercícios, conforme [especificação consolidada](FORMULARIOS_NATIVOS.md). Substitui a dependência operacional exclusiva do Google citada acima; integração/histórico Google preservados. Sem imagens, lógica condicional, categorias arbitrárias, temas individuais ou expressões livres. D31 permite o motor 3FM enquanto instrumento/matriz/vetores reais aguardam homologação; essa pendência não impede infraestrutura e editor. Não inclui Reconexão III, merge ou produção.

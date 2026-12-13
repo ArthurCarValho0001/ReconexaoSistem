@@ -94,3 +94,7 @@ Todos os admins podem consultar relatos/respostas/resultados. Outros alunos não
 Relato não tem consulta do próprio aluno após envio, não tem pontuação nem resposta admin.
 Critério de contagem de 1.000 caracteres (ex.: emojis) deve ser coerente no cliente/servidor
 e documentado como decisão técnica, sem reduzir silenciosamente o limite aprovado.
+
+## Prevalência D32 — formulários nativos (13/12/2026)
+
+A criação/preenchimento exclusivamente Google acima passa a ser histórico nos pontos substituídos por D32. Novos instrumentos admitem origem nativa autenticada sem vínculo Google, com conteúdo administrável e regras protegidas. Uma atividade lógica e um ledger compartilhados impedem duplicação entre origens/versões; nenhum ponto histórico é recalculado. Rascunho não é conclusão, simulação não pontua e resposta final não muda. D29 mantém restrição de leitura bruta final pelo aluno; resultado próprio 3FM é autorizado. Inicial, 30 dias locais do acompanhamento, Day por data e acesso ao conteúdo preservam suas regras. Arquivamento nativo preserva histórico e impede novos envios. A matriz metodológica final, retenção e demais pendências não são resolvidas implicitamente. Ver [especificação](FORMULARIOS_NATIVOS.md).
