@@ -31,7 +31,7 @@ public static class Points
             {
                 table.HasCheckConstraint("CK_PointAward_Value", "\"Points\" = 10");
                 table.HasCheckConstraint("CK_PointAward_Source", """
-                    ("Kind" IN ('initial', 'followup', 'common', 'day') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
+                    ("Kind" IN ('initial', 'followup', 'common', 'day', 'threefm') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
                     OR ("Kind" = 'live' AND "CompletionId" IS NULL AND "MeetingId" IS NOT NULL AND "VideoId" IS NULL)
                     OR ("Kind" = 'community' AND "EventKey" = 'whatsapp' AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
                     OR ("Kind" IN ('lesson', 'recording') AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NOT NULL)
@@ -100,6 +100,17 @@ public static class Points
             """, cancellation);
     }
 
+    internal static async Task AwardNativeFormCompletion(FoundationDbContext db, GoogleActivityCompletion completion, DateOnly? day, CancellationToken ct)
+    {
+        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("O lançamento exige transação.");
+        var key = completion.Kind == "day" ? day!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : completion.ActivityId;
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            INSERT INTO "PointAwards" ("UserId", "Kind", "EventKey", "CompletionId", "Points", "GrantedAt")
+            VALUES ({completion.UserId}, {completion.Kind}, {key}, {completion.Id}, {AwardValue}, {completion.AcceptedAt})
+            ON CONFLICT ("UserId", "Kind", "EventKey") DO NOTHING
+            """, ct);
+    }
+
     public static void MapPoints(this WebApplication app)
     {
         app.MapGet("/api/pontos/meus", Summary).RequireAuthorization(policy => policy.RequireRole("aluno"));
@@ -125,6 +136,7 @@ public static class Points
                 label = award.Kind switch
                 {
                     "initial" => "Questionário inicial",
+                    "threefm" => "3FM com Propósito",
                     "followup" => "Acompanhamento",
                     "day" => "Reconexão Day",
                     "live" => "Acesso ao link de uma reunião",

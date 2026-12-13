@@ -79,3 +79,11 @@ são leituras sobre o ledger.
   Reversão da compra inicial suspende apenas seu direito vinculado.
 - Preços têm histórico apensado por admin. Nenhuma migração preenche preços,
   pagamentos, direitos, aulas ou créditos históricos.
+
+## D32 — formulários nativos
+
+Novas tabelas: `NativeFormVersion` (atividade/tipo, versão, revisão concorrente, estado, snapshot JSON tipado com questões/alternativas/metodologia, disponibilidade, vínculo ao catálogo, autoria); `NativeSubmission` (aluno/versão únicos, revisão, respostas protegidas, resultado protegido e instante definitivo); `NativeFormAudit` (ator, ação, versão e instante sem copiar conteúdo sensível). Perguntas e respostas individuais usam IDs estáveis no snapshot e dicionário protegido; validação de tipos/completude no backend. Não há editor SQL ou de expressões.
+
+A migração `20261213214608_NativeFormsPlatform` é incremental: a conclusão existente `GoogleActivityCompletion` mantém sua identidade e recebe `NativeSubmissionId`. `RegistrationId`/`RevisionId` ficam opcionais somente quando a origem é nativa; check exige origem exclusiva, FKs Restrict e índices únicos. Atividade/tipo e ledger continuam compartilhados; tipos incluem `threefm`, sem preencher créditos históricos. Submissão final, resultado, conclusão e pontos compartilham transação. Publicações e respostas finais recebem triggers de imutabilidade. O downgrade técnico não deve ser usado em base com histórico; o procedimento operacional é desativar o módulo e preservar dados.
+
+A instalação limpa e atualização de base anterior com usuário, atividade Google, resposta, revisão, conclusão e ledger fictícios são verificadas por `scripts/verify-native-migrations.mjs`. O ensaio não aponta para o Dev. Resultados efetivos na [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).

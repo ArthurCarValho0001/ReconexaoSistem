@@ -15,7 +15,7 @@ async function login(page: Page, email: string) {
 test('aluno entra, nova sessão revoga a anterior e logout encerra', async ({ page, browser }) => {
   await login(page, 'aluno.a@example.test');
   await expect(page.getByText('Perfil: Aluno', { exact: true })).toBeVisible();
-  const other = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: 'https://localhost:5173' });
+  const other = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173' });
   try {
     const second = await other.newPage();
     await login(second, 'aluno.a@example.test');
@@ -43,7 +43,7 @@ test('admin usa perfil do servidor e credenciais inválidas são tratadas', asyn
 });
 
 test('recuperação local redefine senha, revoga sessão e rejeita reuso', async ({ page, browser }) => {
-  const authenticated = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: 'https://localhost:5173' });
+  const authenticated = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173' });
   try {
     const account = await authenticated.newPage();
     await login(account, 'aluno.b@example.test');

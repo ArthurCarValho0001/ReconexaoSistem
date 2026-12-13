@@ -33,6 +33,26 @@ app.Use(async (context, next) =>
     context.Response.Headers.XContentTypeOptions = "nosniff";
     await next();
 });
+app.Use(async (context, next) =>
+{
+    if (context.Request.Path.StartsWithSegments("/api/admin/native-forms") || context.Request.Path.StartsWithSegments("/api/student/native-forms"))
+    {
+        const int maximum = 512 * 1024;
+        if (context.Request.ContentLength > maximum) { context.Response.StatusCode = 413; return; }
+        if (HttpMethods.IsPost(context.Request.Method))
+        {
+            context.Request.EnableBuffering(30 * 1024, maximum);
+            try
+            {
+                var buffer = new byte[8192];
+                while (await context.Request.Body.ReadAsync(buffer, context.RequestAborted) > 0) { }
+                context.Request.Body.Position = 0;
+            }
+            catch (IOException) { context.Response.StatusCode = 413; return; }
+        }
+    }
+    await next();
+});
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseInitialEntryGate();
@@ -41,6 +61,7 @@ app.MapAuth();
 app.MapReports();
 app.MapGoogleIntegration();
 app.MapStudentEntry();
+app.MapNativeForms();
 app.MapPoints();
 app.MapAdminDashboard();
 app.MapAdminStudents();

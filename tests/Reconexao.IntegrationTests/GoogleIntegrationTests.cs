@@ -58,7 +58,7 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
             var forms = db.Set<GoogleFormRegistration>().Where(x => x.RegisteredBy == admin.Id).Select(x => x.Id);
             var activityIds = await db.Set<GoogleFormRegistration>().Where(x => x.RegisteredBy == admin.Id).Select(x => x.ActivityId).Distinct().ToListAsync();
             var responses = db.Set<GoogleImportedResponse>().Where(x => forms.Contains(x.RegistrationId)).Select(x => x.Id);
-            var completions = db.Set<GoogleActivityCompletion>().Where(x => forms.Contains(x.RegistrationId));
+            var completions = db.Set<GoogleActivityCompletion>().Where(x => x.RegistrationId.HasValue && forms.Contains(x.RegistrationId.Value));
             await db.Set<PointAward>().Where(x => completions.Any(fact => fact.Id == x.CompletionId)).ExecuteDeleteAsync();
             await completions.ExecuteDeleteAsync();
             await db.Set<GoogleResponseRevision>().Where(x => responses.Contains(x.ResponseId)).ExecuteDeleteAsync();
@@ -395,7 +395,7 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
         using (var scope = factory.Services.CreateScope())
         {
             var original = Assert.Single(await scope.ServiceProvider.GetRequiredService<FoundationDbContext>().Set<GoogleActivityCompletion>().ToListAsync());
-            originalId = original.Id; originalRevision = original.RevisionId;
+            originalId = original.Id; originalRevision = original.RevisionId ?? throw new InvalidOperationException("A conclusão Google exige revisão.");
         }
         var created = PrecisionTime(); var legacy = fake.ResponseAt("legacy-extra", googleEmail, created, created[..^1] + "977Z");
         var responseId = await SeedLegacy(id, legacy, "edited_policy_pending"); fake.Responses = [first, legacy]; await Sync(owner, id); await Sync(owner, id);

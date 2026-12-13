@@ -15,8 +15,9 @@ public sealed record EntryInitialDto(string ActivityId, Guid RegistrationId, int
 public sealed record EntryFollowUpDto(string ActivityId, Guid RegistrationId, int Version, bool Available, DateTimeOffset? AvailableAt, bool Completed, string? FormUrl, string? Reason);
 public sealed record EntryDayDto(DateOnly Date, bool Completed, IReadOnlyList<EntryInitialDto> Forms);
 public sealed record EntryExerciseDto(string ActivityId, Guid RegistrationId, int Version, bool Available, string? FormUrl, bool Completed);
+public sealed record EntryNativeInitialDto(Guid Id, string Title, bool Available);
 public sealed record StudentEntryDto(bool InitialCompleted, string Status, EntryInitialDto? Initial, IReadOnlyList<EntryFollowUpDto> FollowUps,
-    EntryDayDto? Day, IReadOnlyList<EntryExerciseDto> Exercises);
+    EntryDayDto? Day, IReadOnlyList<EntryExerciseDto> Exercises, EntryNativeInitialDto? NativeInitial = null);
 
 public static class EntryPolicy
 {
@@ -124,7 +125,15 @@ public static class EntryPolicy
                 }).ToArray();
             }
         }
-        return Results.Ok(new StudentEntryDto(initialFact is not null, initialFact is not null ? "completed" : initial is null ? "initial_not_configured" : "initial_required", initialDto, followUps, day, exercises));
+        EntryNativeInitialDto? nativeInitial = null;
+        if (initialFact is null && config.GetValue("NativeForms:Enabled", true))
+        {
+            var native = await db.Set<NativeFormVersion>().AsNoTracking().Where(x => x.Kind == "initial" && x.Status == "published")
+                .OrderByDescending(x => x.Version).FirstOrDefaultAsync(context.RequestAborted);
+            if (native is not null) nativeInitial = new(native.Id, NativeFormsModel.Content(native).Title,
+                (native.OpensAt is null || native.OpensAt <= clock.GetUtcNow()) && (native.ClosesAt is null || native.ClosesAt > clock.GetUtcNow()));
+        }
+        return Results.Ok(new StudentEntryDto(initialFact is not null, initialFact is not null ? "completed" : initial is null && nativeInitial is null ? "initial_not_configured" : "initial_required", initialDto, followUps, day, exercises, nativeInitial));
     }
 
     private static async Task<IResult> Open(Guid id, HttpContext context, FoundationDbContext db, IConfiguration config, TimeProvider clock)

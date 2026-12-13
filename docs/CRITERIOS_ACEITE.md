@@ -43,3 +43,7 @@ ambiente. Este arquivo não afirma que testes já foram realizados na aplicaçã
 Teste de limite numérico usa política definida de precisão/contagem; não depender apenas de
 arredondamento do frontend. E2E deve cobrir pelo menos fluxo aluno e admin com backend real.
 Integração Forms/pagamento fake só valida contrato/domínio, não prova o serviço real.
+
+## D32 — critérios adicionais de formulários nativos
+
+Aplicam-se os seis [critérios consolidados](FORMULARIOS_NATIVOS.md) e a [matriz de rastreabilidade](FORMULARIOS_NATIVOS_RASTREABILIDADE.md). A mudança não dá aceite automático a C09–C15/C23/C24/C25/C29; provas nativas e legadas devem ser distinguidas. Instrumento, matriz e vetores oficiais continuam condição de homologação metodológica, sem impedir o motor sintético isolado. Aceite pertence a Arthur.

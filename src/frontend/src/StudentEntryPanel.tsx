@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ReportsPanel } from './ReportsPanel';
 import { PointsPanel } from './PointsPanel';
+import { NativeStudentInstrument } from './NativeFormsPanel';
 
 type Session = { id: string; email: string; role: 'aluno' | 'admin' };
 type Form = { activityId: string; registrationId: string; version: number; available: boolean; formUrl: string | null };
 type FollowUp = Form & { availableAt: string | null; completed: boolean; reason?: string | null };
-type Entry = { initialCompleted: boolean; status: string; initial: Form | null; followUps: FollowUp[];
+type Entry = { nativeInitial?: { id: string; title: string; available: boolean } | null; initialCompleted: boolean; status: string; initial: Form | null; followUps: FollowUp[];
   day?: { date: string; completed: boolean; forms: Form[] } | null; exercises?: (Form & { completed: boolean })[] };
 
 const record = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null;
@@ -20,7 +21,8 @@ function validForm(value: unknown): boolean {
 function validEntry(value: unknown): value is Entry {
   if (!record(value) || typeof value.initialCompleted !== 'boolean' || !['initial_not_configured', 'initial_required', 'completed'].includes(String(value.status)) ||
     value.initialCompleted !== (value.status === 'completed') || (value.initial !== null && !validForm(value.initial)) || !Array.isArray(value.followUps)) return false;
-  if (value.status === 'initial_not_configured' && value.initial !== null || value.status === 'initial_required' && value.initial === null) return false;
+  if (value.status === 'initial_not_configured' && value.initial !== null || value.status === 'initial_required' && value.initial === null && value.nativeInitial == null) return false;
+  if (value.nativeInitial != null && (!record(value.nativeInitial) || typeof value.nativeInitial.id !== 'string' || typeof value.nativeInitial.title !== 'string' || typeof value.nativeInitial.available !== 'boolean')) return false;
   if (value.day != null && (!value.initialCompleted || !record(value.day) || typeof value.day.date !== 'string' ||
     !/^\d{4}-\d{2}-\d{2}$/.test(value.day.date) || typeof value.day.completed !== 'boolean' ||
     !Array.isArray(value.day.forms) || !value.day.forms.every(validForm))) return false;
@@ -34,6 +36,8 @@ function validEntry(value: unknown): value is Entry {
 export function StudentEntryPanel({ session, onSessionExpired }: { session: Session; onSessionExpired: () => void }) {
   const [entry, setEntry] = useState<Entry | null>(null);
   const [error, setError] = useState('');
+  const [nativeInitial, setNativeInitial] = useState<{ id: string; title: string; available: boolean } | null>(null);
+  const [openNative, setOpenNative] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
   const alive = useRef(true);
   const refreshing = useRef(false);
@@ -51,6 +55,7 @@ export function StudentEntryPanel({ session, onSessionExpired }: { session: Sess
       const data: unknown = await response.json();
       if (!validEntry(data)) throw new Error('entry_invalid');
       if (alive.current) { setEntry(data); setError(''); }
+      if (alive.current) setNativeInitial(data.initialCompleted ? null : data.nativeInitial ?? null);
     } catch {
       if (alive.current) { setEntry(null); setError('Não foi possível conferir a liberação. Tente novamente.'); }
     } finally { clearTimeout(timer); refreshing.current = false; }
@@ -84,6 +89,7 @@ export function StudentEntryPanel({ session, onSessionExpired }: { session: Sess
     } finally { clearTimeout(timer); if (alive.current) setOpening(false); }
   }
 
+  if (openNative) return <NativeStudentInstrument id={openNative} onSessionExpired={onSessionExpired} onBack={() => { setOpenNative(null); void refresh(); }} />;
   return <>
     {entry?.initialCompleted && <PointsPanel onSessionExpired={onSessionExpired} />}
     <section className="google-panel" aria-labelledby="entry-title">
@@ -92,8 +98,9 @@ export function StudentEntryPanel({ session, onSessionExpired }: { session: Sess
       {!entry && !error && <p role="status">Conferindo a liberação…</p>}
       {entry?.initialCompleted ? <p role="status">Inicial concluído. Relatos e acompanhamentos, quando disponíveis, aparecem abaixo.</p> : <>
         <p>Conclua o questionário inicial para acessar as demais funcionalidades. Conta, vínculo Google, ajuda e regularização de acesso continuam disponíveis.</p>
-        {entry?.status === 'initial_not_configured' && <p>O questionário inicial ainda não foi disponibilizado. Procure a administração.</p>}
-        {entry?.initial && <>
+        {!nativeInitial && entry?.status === 'initial_not_configured' && <p>O questionário inicial ainda não foi disponibilizado. Procure a administração.</p>}
+        {nativeInitial && <><p>{nativeInitial.title}</p><button type="button" disabled={!nativeInitial.available} onClick={() => setOpenNative(nativeInitial.id)}>Responder inicial no Reconexão</button>{!nativeInitial.available && <p>Aguarde a disponibilidade do questionário no Reconexão ou procure a administração.</p>}</>}
+        {!nativeInitial && entry?.initial && <>
           <p>Versão {entry.initial.version}.</p>
           <button type="button" disabled={opening || !entry.initial.available} onClick={() => { if (entry.initial) void open(entry.initial); }}>Abrir questionário inicial</button>
           {!entry.initial.available && <p>Confira o vínculo Google. A abertura será liberada quando o questionário estiver disponível.</p>}

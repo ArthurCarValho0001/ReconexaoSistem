@@ -262,3 +262,24 @@ Na comunidade, `GET /api/admin/community` consulta o convite e
 registra o primeiro clique quando existe um destino. As duas escritas exigem CSRF.
 
 A consulta administrativa `GET /api/admin/payments?email=...` inclui `requiresAccountReview` para compra inicial confirmada cujo e-mail já está cadastrado e cujo acesso ainda não foi concedido. `GET /api/admin/notifications` retorna `retries` com até 20 itens ordenados por próxima tentativa, contendo apenas `id`, `kind`, `attempts` e `nextAttemptAt`.
+
+## D32 — API de formulários nativos
+
+Autorização de sessão/perfil no backend, respostas `no-store`, CSRF em todos os POSTs e limite de corpo de 512 KiB. Ator/identidade e pontuação nunca vêm do payload. `NativeForms:Enabled=false` suspende o módulo sem apagar dados. Publicação sintética é recusada fora de Test e exige opção `NativeForms:AllowSyntheticPublication=true` no Test. Google OAuth não é requisito para estas rotas.
+
+| Método/rota | Contrato e efeito |
+|---|---|
+| GET `/api/admin/native-forms?page=0` | Admin, até 50 versões por página e `hasMore`; conteúdo original e revisão |
+| POST `/api/admin/native-forms` | Admin cria rascunho: `{activityId,kind,content,dayDate?,moduleId?,lessonId?,opensAt?,closesAt?}` |
+| GET `/api/admin/native-forms/{id}` | Admin consulta a versão original |
+| POST `/api/admin/native-forms/{id}/save` | Mesmo conteúdo mais `revision`; somente rascunho, atividade/tipo imutáveis |
+| POST `.../{id}/{publish,archive,duplicate,new-version,delete}` | `{revision}`; publicação validada; exclusão somente rascunho sem histórico, duplicação inicial orienta nova versão |
+| POST `.../{id}/simulate` | `{revision,answers}`; valida/calcula sem resposta oficial, conclusão ou pontos |
+| GET `.../{id}/responses?page=0` | Admin consulta até 50 respostas finais e resultados, `hasMore` |
+| GET `.../{id}/export` | Admin recebe CSV UTF-8 protegido contra fórmulas, ação auditada |
+| GET `/api/student/native-forms` | Aluno, metadados de instrumentos disponíveis/concluídos; pré-inicial somente categoria inicial |
+| GET `/api/student/native-forms/{id}` | Revalida elegibilidade; lê somente rascunho próprio, versão iniciada e metadados de conclusão; não retorna respostas brutas definitivas |
+| POST `.../{id}/{draft,submit}` | `{revision,answers:Record<string,string[]>}`; revisão do preenchimento, inicialmente zero; envio final atômico e replay idempotente |
+| GET `/api/student/native-forms/results` | Próprios resultados 3FM históricos; nunca respostas de outro aluno |
+
+`kind`: initial/followup/day/threefm/common. `content`: título, descrição, flag sintético, questões ordenadas e opcionais dimensões/devolutivas. Questão: `{id,title,type,required,options,min?,max?,dimension?,pillar?,weight,reverse}`. Opção: `{id,label,value?}`; valores e pesos só administrativos. Tipos short/long/single/multiple/boolean/scale. Respostas usam IDs de opções; booleano usa true/false textuais e escala usa decimal em formato invariável. Resultado e pontos são calculados exclusivamente no servidor. Respostas finais e versão publicada imutáveis; conflitos de revisão retornam 409. Calendário/janela/acesso são revalidados em cada operação. A consulta administrativa não autoriza edição das respostas.

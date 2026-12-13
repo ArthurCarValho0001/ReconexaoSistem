@@ -6,7 +6,7 @@ export default defineConfig({
   workers: 1,
   reporter: 'list',
   use: {
-    baseURL: 'https://localhost:5173',
+    baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173',
     channel: 'chrome',
     ignoreHTTPSErrors: true,
     screenshot: 'only-on-failure',

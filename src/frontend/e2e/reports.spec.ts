@@ -133,7 +133,7 @@ test('rotas privadas e CSRF negados; sessão revogada remove formulário e rascu
   expect((await page.request.get('/api/relatos')).status()).toBe(405);
   expect((await page.request.post('/api/relatos', { data: { text: 'Fixture sem CSRF' } })).status()).toBe(400);
   await page.getByLabel('Seu relato', { exact: true }).fill(`Rascunho fictício ${randomUUID()}`);
-  const second = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: 'https://localhost:5173' });
+  const second = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173' });
   try {
     await login(await second.newPage());
     await page.getByRole('button', { name: 'Enviar relato', exact: true }).click();

@@ -33,7 +33,7 @@ internal static class EntryTestFixtures
     {
         var ids = users.ToArray(); var forms = registrations.ToArray();
         var activities = await db.Set<GoogleFormRegistration>().Where(x => forms.Contains(x.Id)).Select(x => x.ActivityId).Distinct().ToListAsync();
-        var completions = db.Set<GoogleActivityCompletion>().Where(x => ids.Contains(x.UserId) || forms.Contains(x.RegistrationId));
+        var completions = db.Set<GoogleActivityCompletion>().Where(x => ids.Contains(x.UserId) || x.RegistrationId.HasValue && forms.Contains(x.RegistrationId.Value));
         await db.Set<PointAward>().Where(x => completions.Any(fact => fact.Id == x.CompletionId)).ExecuteDeleteAsync();
         await completions.ExecuteDeleteAsync();
         var responses = db.Set<GoogleImportedResponse>().Where(x => forms.Contains(x.RegistrationId)).Select(x => x.Id);

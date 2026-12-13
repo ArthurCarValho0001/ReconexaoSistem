@@ -13,6 +13,7 @@ public sealed class FoundationDbContext(DbContextOptions<FoundationDbContext> op
     {
         base.OnModelCreating(modelBuilder);
         modelBuilder.ConfigureGoogle();
+        NativeFormsModel.Configure(modelBuilder);
         modelBuilder.ConfigurePoints();
         LearningAccess.Configure(modelBuilder);
         Community.Configure(modelBuilder);

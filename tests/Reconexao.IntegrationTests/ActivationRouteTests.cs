@@ -17,6 +17,17 @@ namespace Reconexao.IntegrationTests;
 
 public sealed class ActivationRouteTests
 {
+    private static readonly HashSet<string> NativeRoutes =
+    [
+        "GET /api/admin/native-forms", "POST /api/admin/native-forms", "GET /api/admin/native-forms/{id:guid}",
+        "POST /api/admin/native-forms/{id:guid}/save", "POST /api/admin/native-forms/{id:guid}/publish",
+        "POST /api/admin/native-forms/{id:guid}/archive", "POST /api/admin/native-forms/{id:guid}/duplicate",
+        "POST /api/admin/native-forms/{id:guid}/new-version", "POST /api/admin/native-forms/{id:guid}/delete",
+        "POST /api/admin/native-forms/{id:guid}/simulate", "GET /api/admin/native-forms/{id:guid}/responses",
+        "GET /api/admin/native-forms/{id:guid}/export", "GET /api/student/native-forms",
+        "GET /api/student/native-forms/results", "GET /api/student/native-forms/{id:guid}",
+        "POST /api/student/native-forms/{id:guid}/draft", "POST /api/student/native-forms/{id:guid}/submit"
+    ];
     [Fact]
     public async Task MediaRespondsWithRequestedBytesAndRejectsUnsatisfiableRange()
     {
@@ -72,7 +83,8 @@ public sealed class ActivationRouteTests
         var dev = await Registered("Development");
         var test = await Registered("Test");
         var prod = await Registered("Production");
-        Assert.Equal(72, dev.Count);
+        Assert.Equal(72 + NativeRoutes.Count, dev.Count);
+        Assert.Equal(NativeRoutes.Order(), dev.Where(route => route.Contains("/native-forms")).Order());
         Assert.True(prod.IsSubsetOf(test) && test.IsSubsetOf(dev));
         Assert.Equal(["POST /api/admin/videos/{id:guid}/availability", "POST /api/admin/videos/{id:guid}/file"], dev.Except(test).Order());
         Assert.Equal(["POST /api/admin/catalog/materials/{id:guid}/file"], test.Except(prod));
@@ -118,7 +130,7 @@ public sealed class ActivationRouteTests
             }
             checks++;
         }
-        Assert.Equal(62, checks);
+        Assert.Equal(62 + NativeRoutes.Count, checks);
     }
 
     [Fact]
