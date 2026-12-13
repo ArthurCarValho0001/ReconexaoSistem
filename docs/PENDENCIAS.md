@@ -8,7 +8,7 @@ As recomendações abaixo aguardam decisão de Arthur e do cliente. P01 e P03–
 |---|---|---|
 | P02 | Encerramento da plataforma antes da garantia mínima e continuidade da comunidade. A escolha define o atendimento aos compradores. | Registrar o procedimento de continuidade antes da venda. |
 | P07 | Velocidade do player, múltiplos dispositivos e tolerância a interrupções alteram o crédito de trechos assistidos. | Aprovar exemplos de sessões e interrupções antes de ajustar a telemetria. |
-| P08 | Fórmula, faixas, empates, arredondamentos e textos determinam o resultado do 3FM. | Solicitar especificação versionada e pares oficiais de entrada e resultado para testar o editor e o cálculo. |
+| P08 | Parcialmente resolvida por D31: fórmula, faixas, empates, arredondamento e textos-base aprovados por Arthur. | Receber perguntas/alternativas e preparar matriz, agregação, devolutivas específicas e vetores finais conforme [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md). |
 | P09 | Gateway, meios de pagamento, vínculo a conta existente e estorno parcial alteram checkout, concessão e reversão. Conciliação automática exige prova de titularidade; análise administrativa exige um fluxo de atendimento. | Validar o contrato em sandbox e definir a prova de titularidade. Manter a indicação de revisão até aprovação. |
 | P10 e P12 | Fornecedores, região de armazenamento e limites de upload afetam custo, latência e distribuição privada. | Comparar propostas com um PDF e um vídeo representativos. Manter o limite local fora das condições comerciais. |
 | P11 | Prazos de retenção e pedidos de exclusão alteram relatos, respostas, logs e backups. | Aprovar prazos por categoria e como atender exclusões após restauração. |
@@ -57,7 +57,7 @@ propõe e Arthur decide. Não marcar pendência resolvida só porque existe um m
 | P05 | RESOLVIDA nesta versão por D29: sem consulta própria/edição, conclusão única por atividade, extras preservadas sem substituição/benefício duplicado | Não habilitar direitos fora da decisão | Implementar conclusão única sem pontos; acompanhamentos explicitamente distintos |
 | P06 | RESOLVIDA nesta entrega por D30: anteriores ao vínculo pendentes/admin, sem conciliação retroativa | Não bloqueia integração aprovada; conciliação excluída | Preservar B antiga sem associação; retomada/escala e eventual troca geral continuam limites/escopo futuro, não autorização implícita |
 | P07 | Reprodução acelerada, reconciliação entre dispositivos, tolerância de telemetria | T09 player | Definir política proporcional e limitações |
-| P08 | Fórmula oficial 3FM completa e parâmetros editáveis | T10 cálculo/editor | Cliente ainda vai enviar; não inventar |
+| P08 | Metodologia aprovada por D31; instrumento e matriz final pendentes | Publicação real e aceite T10 | Motor genérico/editor podem avançar com fixtures sintéticas; Arthur solicita perguntas/alternativas |
 | P09 | Provedor checkout e meios habilitados; conta já existente; renovação; estorno parcial | T07 real | Escolher/verificar sandbox; não transformar em assinatura |
 | P10 | Vídeo, e-mail, hospedagem e banco gerenciado | Integrações/publicação | Comparativo existe, nenhum contratado |
 | P11 | Retenção de relatos/respostas/logs/backups e pedidos de exclusão | Produção com dados reais | Proposta operacional e avaliação do cliente |
@@ -128,7 +128,7 @@ Nenhuma decisão de negócio foi resolvida nesta etapa. Dependências por módul
 | Turmas T06 | P13 realocação/cancelamento/múltiplas turmas | Alocação admin com capacidade transacional |
 | Comercial/acesso T07 | P09/P14, P19–P21 vigência/preço/reversões, P22 gate vencido | Modelar contratos sem escolher regras ou fornecedor |
 | E-mail/materiais T08 | P10/P12 e P22 operação dos avisos | Fila persistente e adapter local explícito |
-| 3FM T10 | P08 fórmula/vetores oficiais; retomada Google (limite operacional, não a P06 vigente) | Contratos/estados bloqueados, sem cálculo inventado |
+| 3FM T10 | P08 instrumento/matriz/vetores finais; retomada Google (limite operacional) | Motor e editor conforme D31; publicação real e aceite pendentes |
 | Painéis/UX T11 | P05 consulta própria, P15 métricas, P18 protótipo | Métricas aprovadas e saldo individual |
 | Homologação/produção T12/T13 | P02/P11/P16 e integrações reais; autorização de publicação | Plano de testes, restauração e handover |
 
@@ -152,3 +152,6 @@ P03 (gate inicial) e P11 (retenção/produção com dados reais) continuam pende
 T03 implementa envio autenticado e consulta administrativa conforme D16/D22, sem
 gate inicial, exclusão automática ou prazo de retenção inventados. Essa execução
 local não resolve essas pendências nem autoriza produção com dados reais.
+
+### P08 — decisão parcial em 13/12/2026
+Arthur aprovou a metodologia D31 e autorizou sua publicação documental. Aguardam-se as 40 perguntas e alternativas; coordenação prepara matriz, agregação, devolutivas específicas e vetores finais. C23/C24 continuam sem aceite. Ver [especificação](T10_3FM_ESPECIFICACAO.md).
