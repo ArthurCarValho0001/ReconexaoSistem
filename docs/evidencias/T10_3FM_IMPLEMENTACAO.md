@@ -81,7 +81,7 @@ perfil aluno e passa pelo gate inicial.
 
 ## 3. Migração
 
-`20261213194040_ThreeFmMethodology` (aditiva): tabelas `ThreeFmDrafts`, `ThreeFmVersions`, `ThreeFmResults`,
+`20261213194040_ThreeFmMethodology` (aditiva): tabelas `ThreeFmDraft`, `ThreeFmVersion`, `ThreeFmResult`,
 índices únicos, inclusão de `threefm` nas constraints de tipo de atividade, conclusão e origem de pontos,
 índice parcial que limita a uma atividade 3FM, função e triggers de imutabilidade.
 Nenhum registro existente é alterado ou removido. Aplicada somente no PostgreSQL **Test**.
