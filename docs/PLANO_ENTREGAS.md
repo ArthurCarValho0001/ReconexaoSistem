@@ -1,5 +1,7 @@
 # Linha de entregas
 
+13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
 Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)
 
 Em 09/12 a cópia isolada confirmou a regressão integrada de 205 casos e o reteste do Day. Permanecem pendentes os dois percursos administrativos no navegador, a restauração documentada, a instalação do Vite corrigido e a demonstração persistente. [Evidência da continuidade](evidencias/CONTINUIDADE_2026_12_09.md)

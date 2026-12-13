@@ -522,3 +522,26 @@ node scripts/verify-native-migrations.mjs
 ```
 
 O ensaio cria bancos com prefixo `reconexao_native_` e UUID, preserva o banco `reconexao_test`, compara histórico fictício legado e remove somente os bancos temporários que criou. Não redefine contas nem pontos persistentes. Depois da validação, Dev exige backup e o procedimento de migration aditiva existente. Configurações/credenciais locais são ignoradas; nunca copiar OAuth/vault real para fixtures.
+
+## Operação final D32
+
+Comandos explícitos, nunca no startup. Com esta API parada para backup/migration e as provas Test concluídas:
+
+```powershell
+node scripts/prepare-native-demo.mjs
+$env:RECONEXAO_API_URL = 'https://localhost:5011'
+node scripts/local.mjs api
+# Outro terminal:
+$env:RECONEXAO_API_URL = 'https://localhost:5011'
+npm.cmd --prefix src/frontend run dev -- --port 5183
+# Com a API Development acima confirmada, provisionar/reutilizar só rascunhos fictícios:
+node scripts/seed-native-demo.mjs
+```
+
+O seed HTTP exige a API Dev local5011 e as credenciais fictícias Dev ignoradas; não usar contra Test/Production. Não redefine senhas, não publica instrumento e não concede acesso/pontos. Admin: Formulários → abrir DEMONSTRAÇÃO SINTÉTICA → pré-visualizar/simular. Publicação sintética será recusada. Aluno: conferir gate e lista real. Instrumentos oficiais dependem do conteúdo do responsável.
+
+Ensaio E2E nativo isolado: mantenha Vite5183 com proxy5011 e pare somente a API desta branch que usa5011. Execute `node scripts/verify-native-e2e.mjs`. Ele cria banco próprio no cluster Test tmpfs, migra do zero, prepara contas sintéticas, inicia API5011, roda6 percursos e preserva capturas em `local-data/native-e2e/artifacts-*`. Depois encerra somente sua árvore de processo e remove somente o banco temporário criado. Isso evita interferência do índice do PR#12 no Test compartilhado. Retome `node scripts/local.mjs api` ao concluir.
+
+Transição Google: `Google:Enabled=true` mantém vínculo OIDC/histórico; `Google:FormsEnabled=false` pausa cadastro/sync Forms, sem revogação ou exclusão, e sem cancelar operação já iniciada. A flag padrão étrue. Não foi aplicada ao Dev Google existente; ativação definitiva aguarda homologação/conferência histórica. `NativeForms:Enabled` padrão true; sintético só publica em ambiente Test com `NativeForms:AllowSyntheticPublication=true`.
+
+Limites técnicos:100 questões,30 opções por pergunta,512KiB por escrita, texto curto500 e longo10000 caracteres; administração/respostas/resultados paginados50; CSV máximo10000 respostas, recusa excesso sem truncamento silencioso. Datas de disponibilidade são instantesUTC; Day usa dataBrasília. Os comandos preservam Dev e não substituem uma política de retenção.

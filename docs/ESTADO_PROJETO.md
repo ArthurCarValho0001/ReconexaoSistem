@@ -1,5 +1,7 @@
 # Estado do projeto para retomada
 
+13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
 Em 13/12 o .NET local foi atualizado para o SDK 10.0.405 com runtimes 10.0.16, que corrigem o CVE-2026-136581 da homologação. O `global.json` agora exige o SDK 10.0.405. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
 
 Em 13/12 a autorização Google da proprietária foi renovada em Dev. Os três formulários sincronizaram, e respostas, revisões, conclusões e pontos ficaram idênticos ao backup de 10/12, sem duplicação. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)

@@ -59,3 +59,7 @@ Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloque
 ## D32 — atualização de operação
 
 Novos instrumentos nativos funcionam sem OAuth Google; manter chaves Auth/Data Protection persistentes para ler os dados protegidos. Não remover vault Google, tokens ou dados legados. Backup do Dev antes de migration; validar primeiro `node scripts/verify-native-migrations.mjs` no cluster Test descartável. Desabilitar módulo nativo deve interromper operação sem apagar histórico. Exportação CSV exige administrador e auditoria, sem conteúdo das respostas nos logs. Retenção e descarte de dados sensíveis aguardam decisão própria.
+
+### Controle independente do Google Forms
+
+`Google:FormsEnabled` padrão true, subordinado a `Google:Enabled`. False bloqueia novos cadastros/start proprietário/sync e suspende buscas do worker Forms; não revoga tokens, não apaga dados e não desabilita OIDC do aluno ou GETs históricos. Pausa por configuração/reinício; operação em andamento pode terminar. Desativação definitiva somente após homologação. O teste `FormsCanPauseWithoutRevokingGoogleIdentityOrHidingImportedHistory` cobre catálogo/status e OIDC/operações pausadas; respostas históricas preservadas por revisão do código.
