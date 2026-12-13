@@ -87,6 +87,13 @@ comparação renderizada. A interface provisória da aplicação diverge de shel
 paleta, marca e componentes. P18 não encerrada; não importar regras antigas do
 protótipo. Adequação e revisão visual desktop/mobile continuam necessárias.
 
+### Autorização Google da proprietária em Dev — encerrada em 13/12/2026
+
+A autorização expirada desde 15/11 foi renovada por Arthur no navegador. Os três
+formulários sincronizaram sem erro e sem perda ou duplicação de respostas,
+revisões, conclusões ou pontos. Provas C10, C12, C13 e C15 com novos envios
+continuam pendentes. [Evidência](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md).
+
 ### Implementação local T04 — 02/11/2026 (sem resolução de negócio)
 
 Arthur confirmou recriação/invalidação dos clientes OAuth e as configurações manuais

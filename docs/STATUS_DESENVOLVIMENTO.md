@@ -1,5 +1,7 @@
 # Estado do desenvolvimento integral
 
+Em 13/12 Arthur reautorizou a conta Google proprietária em Dev, e os três formulários sincronizaram sem erro. Respostas, revisões e conclusões ficaram idênticas ao backup de 10/12, sem duplicação e sem pontos lançados. A pendência da autorização expirada está encerrada; as provas reais com novos envios seguem pendentes. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
+
 Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)
 
 Em 09/12 a cópia isolada confirmou a regressão integrada de 205 casos e o reteste do Day. Permanecem pendentes os dois percursos administrativos no navegador, a restauração documentada, a instalação do Vite corrigido e a demonstração persistente. [Evidência da continuidade](evidencias/CONTINUIDADE_2026_12_09.md)
@@ -21,7 +23,7 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C07 | Aceito anteriormente | Aceite histórico. ReportTests passou com validação Unicode e ausência de pontos. | Reports.cs / área de relatos / ReportTests.cs |
 | C08 | Aceito anteriormente | Aceite histórico. Consulta administrativa e paginação passaram em ReportTests. | Reports.cs / área de relatos / ReportTests.cs |
 | C09 | Parcial | Gate depende de conclusão importada. Regressão atual do retorno visual pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C10 | Parcial | Provas reais históricas da conta vinculada. Novas provas dependem de reautorização Google. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
+| C10 | Parcial | Provas reais históricas da conta vinculada. Reautorização Google concluída em 13/12; novas provas dependem de novo envio real. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
 | C11 | Parcial | Conclusão única e ledger idempotente implementados. Provas anteriores de reprocessamento preservadas. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
 | C12 | Parcial | Versão incompatível tratada na importação. Prova Google real e configuração 3FM pendentes. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
 | C13 | Parcial | Dia pelo horário de Brasília. Prova pelo link direto Google antes/depois da janela pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
@@ -60,7 +62,7 @@ permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do proj
    `task/reconexao-desenvolvimento-integral`, conferir o diff e versionar os
    incrementos preservados. O remoto estava público em 06/12/2026.
 3. Validar cadastro de exercícios, upload de PDFs, ativação e outbox em Test. Conectar os adaptadores externos após escolha do fornecedor. Ver [retomada de integração](evidencias/CATALOGO_ATIVACAO_FILA.md).
-4. Provar Google real com reautorização humana. Day continua com cinco
+4. Provar Google real com novos envios (reautorização humana concluída em 13/12). Day continua com cinco
    perguntas variáveis para a data de Brasília. Aplicam-se gate inicial, único
    acompanhamento quando cadastrado para a atividade e abertura após 30 dias
    de calendário. O prazo não é do Day e o Day não bloqueia por ausência.
