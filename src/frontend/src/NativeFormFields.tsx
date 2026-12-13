@@ -20,4 +20,3 @@ export function NativeFormFields({ questions, answers, onChange, disabled = fals
     </fieldset>;
   })}</div>;
 }
-

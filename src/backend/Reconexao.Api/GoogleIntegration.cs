@@ -15,6 +15,7 @@ public static class GoogleIntegration
     public static string User(HttpContext c) => c.User.FindFirstValue(ClaimTypes.NameIdentifier)!;
     private static string Session(HttpContext c) => Hash(c.User.FindFirstValue("session")!);
     public static bool Enabled(IConfiguration configuration) => configuration.GetValue<bool>("Google:Enabled");
+    public static bool FormsEnabled(IConfiguration configuration) => Enabled(configuration) && configuration.GetValue("Google:FormsEnabled", true);
 
     public static void AddGoogleIntegration(this WebApplicationBuilder builder)
     {
@@ -59,6 +60,9 @@ public static class GoogleIntegration
         {
             var http = context.HttpContext;
             if (!Enabled(http.RequestServices.GetRequiredService<IConfiguration>())) return Results.Problem(statusCode: 503, title: "Integração Google não configurada.");
+            if (HttpMethods.IsPost(http.Request.Method) && http.Request.Path.StartsWithSegments("/api/admin/google/forms") &&
+                http.Request.Path != "/api/admin/google/forms/revoke" && !FormsEnabled(http.RequestServices.GetRequiredService<IConfiguration>()))
+                return Results.Json(new { status = "google_forms_paused" }, statusCode: 503);
             if (http.Request.ContentLength > 16 * 1024) return Results.BadRequest();
             if (HttpMethods.IsPost(http.Request.Method))
             {

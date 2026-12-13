@@ -73,7 +73,7 @@ public static class EntryPolicy
         var latest = rows.GroupBy(x => x.ActivityId).Select(x => x.OrderByDescending(y => y.Version).First()).ToArray();
         var initial = latest.SingleOrDefault(x => x.Kind == "initial");
         var linked = await db.Set<GoogleIdentityLink>().AsNoTracking().AnyAsync(x => x.UserId == userId, context.RequestAborted);
-        var google = GoogleIntegration.Enabled(config);
+        var google = GoogleIntegration.FormsEnabled(config);
         var due = initialFact is not null ? FollowUpAvailableAt(initialFact.SubmittedAt) : null;
         EntryInitialDto? initialDto = null;
         if (initial is not null)
@@ -138,7 +138,7 @@ public static class EntryPolicy
 
     private static async Task<IResult> Open(Guid id, HttpContext context, FoundationDbContext db, IConfiguration config, TimeProvider clock)
     {
-        if (!GoogleIntegration.Enabled(config)) return Results.Json(new { status = "google_disabled" }, statusCode: 503);
+        if (!GoogleIntegration.FormsEnabled(config)) return Results.Json(new { status = "google_disabled" }, statusCode: 503);
         var form = await db.Set<GoogleFormRegistration>().AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.Status == "active", context.RequestAborted);
         if (form is null || form.Kind == "proof") return Results.NotFound();
         var latest = await db.Set<GoogleFormRegistration>().AsNoTracking().Where(x => x.ActivityId == form.ActivityId && x.Status == "active").MaxAsync(x => x.Version, context.RequestAborted);

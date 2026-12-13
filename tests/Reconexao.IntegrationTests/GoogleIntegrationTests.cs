@@ -699,6 +699,25 @@ public sealed class GoogleIntegrationTests : IAsyncLifetime
         return row.Id;
     }
 
+    [Fact]
+    public async Task FormsCanPauseWithoutRevokingGoogleIdentityOrHidingImportedHistory()
+    {
+        await using var paused = factory.WithWebHostBuilder(builder => builder.UseSetting("Google:FormsEnabled", "false"));
+        using var operatorClient = paused.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await Login(operatorClient, admin);
+        Assert.Equal(HttpStatusCode.OK, (await operatorClient.GetAsync("/api/admin/google/forms/catalog")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await operatorClient.GetAsync("/api/admin/google/forms/status")).StatusCode);
+        var start = await Post(operatorClient, "/api/admin/google/forms/start", new { });
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, start.StatusCode);
+        Assert.Equal("google_forms_paused", (await start.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await Post(operatorClient, "/api/admin/google/forms/catalog/" + Guid.NewGuid() + "/sync", new { })).StatusCode);
+        using var identityClient = paused.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+        await Login(identityClient, student);
+        Assert.Equal(HttpStatusCode.OK, (await identityClient.GetAsync("/api/google/link")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await Post(identityClient, "/api/google/link/start", new { })).StatusCode);
+        Assert.False(fake.Revoked);
+    }
+
     private sealed class Factory(string connection, string directory, GoogleFake fake, GoogleVault? existingVault = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)

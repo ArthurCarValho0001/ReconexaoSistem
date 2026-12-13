@@ -94,4 +94,3 @@ test('fixture controlada: administrador seleciona vínculos pelo título e apena
 test('fixture controlada: histórico próprio possui navegação entre páginas', async ({ page }) => {
   await fixture(page, 'aluno'); await page.route('**/api/student/native-forms/results', route => route.fulfill({ json: { items: [], hasMore: true } })); await page.route('**/api/student/native-forms/results?page=1', route => route.fulfill({ json: { items: [], hasMore: false } })); await page.getByRole('button', { name: 'Meus resultados 3FM' }).click(); await page.getByRole('button', { name: 'Próximos resultados' }).click(); await expect(page.getByText('Página 2', { exact: true })).toBeVisible(); await expect(page.getByRole('button', { name: 'Próximos resultados' })).toBeDisabled(); await page.getByRole('button', { name: 'Resultados anteriores' }).click(); await expect(page.getByText('Página 1', { exact: true })).toBeVisible();
 });
-

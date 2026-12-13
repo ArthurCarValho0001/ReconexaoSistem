@@ -99,6 +99,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
     public async Task<GoogleSyncResult> Sync(Guid id, CancellationToken cancellation)
     {
         if (!GoogleIntegration.Enabled(config)) throw new GoogleIntegrationException("not_configured");
+        if (!GoogleIntegration.FormsEnabled(config)) throw new GoogleIntegrationException("google_forms_paused");
         string? failure = null;
         await using var transaction = await db.Database.BeginTransactionAsync(cancellation);
         var form = await LockRegistration(id, cancellation);
@@ -325,8 +326,8 @@ public sealed class GoogleFormsWorker(IServiceScopeFactory scopes, IConfiguratio
                     var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
                     await db.Set<GoogleAttempt>().Where(x => x.ExpiresAt < DateTimeOffset.UtcNow && x.ProtectedData != "")
                         .ExecuteUpdateAsync(setters => setters.SetProperty(x => x.ProtectedData, "").SetProperty(x => x.Status, "expired"), stoppingToken);
-                    var ids = await db.Set<GoogleFormRegistration>().AsNoTracking().Where(x => x.Status == "active" && x.NextSyncAt <= DateTimeOffset.UtcNow)
-                        .OrderBy(x => x.NextSyncAt).Select(x => x.Id).Take(10).ToListAsync(stoppingToken);
+                    var ids = GoogleIntegration.FormsEnabled(config) ? await db.Set<GoogleFormRegistration>().AsNoTracking().Where(x => x.Status == "active" && x.NextSyncAt <= DateTimeOffset.UtcNow)
+                        .OrderBy(x => x.NextSyncAt).Select(x => x.Id).Take(10).ToListAsync(stoppingToken) : new List<Guid>();
                     foreach (var id in ids)
                     {
                         using var syncScope = scopes.CreateScope();

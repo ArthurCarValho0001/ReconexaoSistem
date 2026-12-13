@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, mkdirSync, openSync, closeSync } from 'node:fs';
+import { readFileSync, mkdirSync, openSync, closeSync, cpSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import https from 'node:https';
 import path from 'node:path';
@@ -46,6 +46,9 @@ try {
   console.log('API e PostgreSQL reais: banco temporário nativo limpo, sem alterar o Test compartilhado ou Dev.');
   const e2e = spawnSync(process.env.ComSpec ?? 'cmd.exe', ['/d','/s','/c','npm.cmd --prefix src/frontend run test:e2e -- --config playwright.native-real.config.ts'], { cwd: root, env: { ...process.env, RECONEXAO_NATIVE_URL: 'https://localhost:5183' }, stdio: 'inherit', windowsHide: true });
   process.exitCode = e2e.status ?? 1;
+  const artifacts = path.join(data, 'artifacts-' + Date.now());
+  cpSync(path.join(root, 'src/frontend/test-results'), artifacts, { recursive: true });
+  console.log('Capturas locais preservadas em ' + path.relative(root, artifacts));
 } finally {
   if (api && api.exitCode === null) {
     if (process.platform === 'win32') spawnSync('taskkill.exe', ['/PID', String(api.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
