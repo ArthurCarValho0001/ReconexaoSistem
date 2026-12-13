@@ -30,12 +30,12 @@ public static class Points
             entity.ToTable("PointAwards", table =>
             {
                 table.HasCheckConstraint("CK_PointAward_Value", "\"Points\" = 10");
-                table.HasCheckConstraint("CK_PointAward_Source", """
-                    ("Kind" IN ('initial', 'followup', 'common', 'day') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
-                    OR ("Kind" = 'live' AND "CompletionId" IS NULL AND "MeetingId" IS NOT NULL AND "VideoId" IS NULL)
-                    OR ("Kind" = 'community' AND "EventKey" = 'whatsapp' AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
-                    OR ("Kind" IN ('lesson', 'recording') AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NOT NULL)
-                    """);
+                // Quebras de linha explícitas: o modelo não depende do fim de linha do checkout (CRLF/LF).
+                table.HasCheckConstraint("CK_PointAward_Source", string.Join("\n",
+                    """("Kind" IN ('initial', 'followup', 'common', 'day', 'threefm') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)""",
+                    """OR ("Kind" = 'live' AND "CompletionId" IS NULL AND "MeetingId" IS NOT NULL AND "VideoId" IS NULL)""",
+                    """OR ("Kind" = 'community' AND "EventKey" = 'whatsapp' AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)""",
+                    """OR ("Kind" IN ('lesson', 'recording') AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NOT NULL)"""));
             });
             entity.Property(award => award.Kind).HasMaxLength(16);
             entity.Property(award => award.EventKey).HasMaxLength(100);
@@ -126,6 +126,7 @@ public static class Points
                 {
                     "initial" => "Questionário inicial",
                     "followup" => "Acompanhamento",
+                    "threefm" => "3FM com Propósito",
                     "day" => "Reconexão Day",
                     "live" => "Acesso ao link de uma reunião",
                     "community" => "Acesso à comunidade no WhatsApp",

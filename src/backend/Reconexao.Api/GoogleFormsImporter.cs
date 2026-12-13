@@ -107,6 +107,14 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
         await transaction.CreateSavepointAsync("before_import", cancellation);
         try
         {
+            // 3FM só é importado com metodologia publicada; as respostas permanecem no Google até a publicação.
+            ThreeFmVersion? methodology = null;
+            if (form.Kind == ThreeFm.Kind && (methodology = await ThreeFm.Published(db, form.Id, cancellation)) is null)
+            {
+                form.LastError = "methodology_unpublished"; form.NextSyncAt = DateTimeOffset.UtcNow.AddMinutes(5);
+                await db.SaveChangesAsync(cancellation); await transaction.CommitAsync(cancellation);
+                return new("methodology_unpublished", 0, 0, 0, 0);
+            }
             var snapshot = await ReadSnapshot(form.FormId, cancellation);
             if (!Verified(snapshot) || !Supported(snapshot, form.Kind is "proof" or "day") || SnapshotHash(snapshot) != form.SnapshotHash)
             {
@@ -151,14 +159,14 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                                     .Take(2).ToListAsync(cancellation);
                                 if (revisions.Count == 1 && revisions[0].ContentHash == hash)
                                 {
-                                    var reassessed = await Association(form, snapshot, response, created, submitted, cancellation);
+                                    var reassessed = await Association(form, snapshot, response, created, submitted, methodology, cancellation);
                                     if (reassessed.State == "associated")
                                     {
                                         existing.State = reassessed.State; existing.AssociatedUserId = reassessed.User;
                                         existing.ProcessedAt = DateTimeOffset.UtcNow;
                                         GoogleIntegration.Audit(db, "response_timestamp_precision_reassessed");
                                         await db.SaveChangesAsync(cancellation);
-                                        await GoogleActivityPolicy.RecordFirstCompletion(db, form, existing, revisions[0], cancellation);
+                                        await GoogleActivityPolicy.RecordFirstCompletion(db, form, existing, revisions[0], cancellation, response);
                                     }
                                 }
                             }
@@ -174,7 +182,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                             GoogleIntegration.Audit(db, "response_stale_revision_observed");
                             revised++; pending++; await db.SaveChangesAsync(cancellation); continue;
                         }
-                        var (state, user) = await Association(form, snapshot, response, created, submitted, cancellation);
+                        var (state, user) = await Association(form, snapshot, response, created, submitted, methodology, cancellation);
                         if (existing is not null) { state = "edited_policy_pending"; user = null; revised++; }
                         else
                         {
@@ -189,7 +197,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                         {
                             var revision = new GoogleResponseRevision { ResponseId = existing.Id, ContentHash = hash, ProtectedResponse = existing.ProtectedResponse, SubmittedAt = submitted, ObservedAt = DateTimeOffset.UtcNow };
                             db.Add(revision); await db.SaveChangesAsync(cancellation);
-                            if (firstObservation) await GoogleActivityPolicy.RecordFirstCompletion(db, form, existing, revision, cancellation);
+                            if (firstObservation) await GoogleActivityPolicy.RecordFirstCompletion(db, form, existing, revision, cancellation, response);
                         }
                     }
                 }
@@ -240,7 +248,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
             throw new GoogleIntegrationException("response_invalid");
     }
 
-    private async Task<(string State, string? User)> Association(GoogleFormRegistration form, JsonElement snapshot, JsonElement response, DateTimeOffset created, DateTimeOffset submitted, CancellationToken cancellation)
+    private async Task<(string State, string? User)> Association(GoogleFormRegistration form, JsonElement snapshot, JsonElement response, DateTimeOffset created, DateTimeOffset submitted, ThreeFmVersion? methodology, CancellationToken cancellation)
     {
         if (created < form.RegisteredAt || submitted < form.RegisteredAt) return ("before_registration", null);
         if (submitted > DateTimeOffset.UtcNow.AddMinutes(2)) return ("invalid_timestamp", null);
@@ -266,7 +274,7 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
         {
             var initial = await db.Set<GoogleActivityCompletion>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == link.UserId && x.Kind == "initial", cancellation);
             if (initial is null || submitted < initial.SubmittedAt) return ("before_initial", link.UserId);
-            if (form.Kind == "common" && !await db.Set<LearningGrant>().AnyAsync(grant =>
+            if (form.Kind is "common" or ThreeFm.Kind && !await db.Set<LearningGrant>().AnyAsync(grant =>
                 grant.StudentId == link.UserId && grant.StartsAt <= submitted && submitted < grant.EndsAt &&
                 (grant.RevokedAt == null || submitted < grant.RevokedAt), cancellation))
                 return ("access_required", link.UserId);
@@ -279,6 +287,13 @@ public sealed class GoogleFormsImporter(FoundationDbContext db, GoogleVault vaul
                 if (due is null) return ("calendar_time_resolution_required", link.UserId);
                 if (submitted < due) return ("followup_not_available", link.UserId);
             }
+        }
+        if (form.Kind == ThreeFm.Kind)
+        {
+            // Respostas fora da configuração publicada não concluem nem pontuam; ficam preservadas para consulta administrativa.
+            if (methodology is null) return ("methodology_unpublished", link.UserId);
+            try { ThreeFm.Evaluate(methodology, form, response); }
+            catch (ThreeFmAnswerException) { return ("threefm_answers_invalid", link.UserId); }
         }
         return ("associated", link.UserId);
     }

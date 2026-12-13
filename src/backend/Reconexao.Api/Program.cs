@@ -55,6 +55,7 @@ app.MapRenewalPricing();
 app.MapPurchasePayments();
 app.MapPurchaseActivation();
 app.MapNotifications();
+app.MapThreeFm();
 app.MapGet("/health/live", () => Results.Ok(new { status = "alive" })).WithMetadata(BeforeInitialAllowed.Instance);
 app.MapGet("/health/ready", async (FoundationDbContext db, CancellationToken cancellation) =>
 {

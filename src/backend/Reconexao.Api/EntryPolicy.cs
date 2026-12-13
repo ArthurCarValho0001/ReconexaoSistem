@@ -138,8 +138,10 @@ public static class EntryPolicy
         var completions = await db.Set<GoogleActivityCompletion>().AsNoTracking().Where(x => x.UserId == userId).ToListAsync(context.RequestAborted);
         var initial = completions.SingleOrDefault(x => x.Kind == "initial");
         if (form.Kind != "initial" && initial is null) return Results.Json(new { status = "initial_required" }, statusCode: 403);
-        if (form.Kind == "common" && !await LearningAccess.ActiveGrants(db, userId, clock.GetUtcNow()).AnyAsync(context.RequestAborted))
+        if (form.Kind is "common" or ThreeFm.Kind && !await LearningAccess.ActiveGrants(db, userId, clock.GetUtcNow()).AnyAsync(context.RequestAborted))
             return Results.Json(new { status = "access_required" }, statusCode: 403);
+        if (form.Kind == ThreeFm.Kind && await ThreeFm.Published(db, form.Id, context.RequestAborted) is null)
+            return Results.Json(new { status = "methodology_unpublished" }, statusCode: 403);
         if ((form.ModuleId.HasValue || form.LessonId.HasValue) &&
             !await ExercisePlacement.Visible(db, await LearningAccess.HighestLevel(db, userId, clock.GetUtcNow(), context.RequestAborted))
                 .AnyAsync(row => row.Id == id, context.RequestAborted)) return Results.NotFound();

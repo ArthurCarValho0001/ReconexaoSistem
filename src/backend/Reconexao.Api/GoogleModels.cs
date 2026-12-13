@@ -169,7 +169,8 @@ public static class GoogleModelConfiguration
             e.HasKey(x => x.ActivityId);
             e.HasAlternateKey(x => new { x.ActivityId, x.Kind });
             e.HasIndex(x => x.Kind).IsUnique().HasFilter("\"Kind\" = 'initial'");
-            e.ToTable(t => t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup')"));
+            e.HasIndex(x => x.Kind, "IX_GoogleActivityDefinition_ThreeFm").IsUnique().HasFilter("\"Kind\" = 'threefm'");
+            e.ToTable(t => t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup', 'threefm')"));
         });
         model.Entity<GoogleActivityCompletion>(e =>
         {
@@ -181,7 +182,7 @@ public static class GoogleModelConfiguration
             e.HasOne<GoogleActivityDefinition>().WithMany().HasForeignKey(x => new { x.ActivityId, x.Kind }).HasPrincipalKey(x => new { x.ActivityId, x.Kind }).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<GoogleFormRegistration>().WithMany().HasForeignKey(x => x.RegistrationId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<GoogleResponseRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
-            e.ToTable(t => t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup')"));
+            e.ToTable(t => t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup', 'threefm')"));
         });
     }
 }

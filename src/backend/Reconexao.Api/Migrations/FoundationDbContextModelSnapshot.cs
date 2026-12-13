@@ -17,7 +17,7 @@ namespace Reconexao.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -452,7 +452,7 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("GoogleActivityCompletion", t =>
                         {
-                            t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup')");
+                            t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup', 'threefm')");
                         });
                 });
 
@@ -471,9 +471,13 @@ namespace Reconexao.Api.Migrations
                         .IsUnique()
                         .HasFilter("\"Kind\" = 'initial'");
 
+                    b.HasIndex(new[] { "Kind" }, "IX_GoogleActivityDefinition_ThreeFm")
+                        .IsUnique()
+                        .HasFilter("\"Kind\" = 'threefm'");
+
                     b.ToTable("GoogleActivityDefinition", t =>
                         {
-                            t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup')");
+                            t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup', 'threefm')");
                         });
                 });
 
@@ -1145,7 +1149,7 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("PointAwards", null, t =>
                         {
-                            t.HasCheckConstraint("CK_PointAward_Source", "(\"Kind\" IN ('initial', 'followup', 'common', 'day') AND \"CompletionId\" IS NOT NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'live' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NOT NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'community' AND \"EventKey\" = 'whatsapp' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" IN ('lesson', 'recording') AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_PointAward_Source", "(\"Kind\" IN ('initial', 'followup', 'common', 'day', 'threefm') AND \"CompletionId\" IS NOT NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'live' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NOT NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'community' AND \"EventKey\" = 'whatsapp' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" IN ('lesson', 'recording') AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_PointAward_Value", "\"Points\" = 10");
                         });
@@ -1312,6 +1316,142 @@ namespace Reconexao.Api.Migrations
                     b.ToTable("RenewalPrice", t =>
                         {
                             t.HasCheckConstraint("CK_RenewalPrice_Positive", "\"Cents\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmDraft", b =>
+                {
+                    b.Property<Guid>("RegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DefinitionHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UpdatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("RegistrationId");
+
+                    b.HasIndex("UpdatedBy");
+
+                    b.ToTable("ThreeFmDraft");
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmResult", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ActivityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset>("CalculatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Calculation")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("CalculationHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<long>("CompletionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("RegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("RevisionId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("VersionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletionId")
+                        .IsUnique();
+
+                    b.HasIndex("RevisionId")
+                        .IsUnique();
+
+                    b.HasIndex("VersionId");
+
+                    b.HasIndex("RegistrationId", "Id");
+
+                    b.HasIndex("UserId", "ActivityId")
+                        .IsUnique();
+
+                    b.ToTable("ThreeFmResult");
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Definition")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("DefinitionHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FormSnapshotHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PublishedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("RegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("Synthetic")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PublishedBy");
+
+                    b.HasIndex("RegistrationId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("ThreeFmVersion", t =>
+                        {
+                            t.HasCheckConstraint("CK_ThreeFmVersion_Number", "\"Number\" > 0");
                         });
                 });
 
@@ -1606,12 +1746,6 @@ namespace Reconexao.Api.Migrations
 
             modelBuilder.Entity("Reconexao.Api.PointAward", b =>
                 {
-                    b.HasOne("Reconexao.Api.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Reconexao.Api.GoogleActivityCompletion", null)
                         .WithOne()
                         .HasForeignKey("Reconexao.Api.PointAward", "CompletionId")
@@ -1621,6 +1755,12 @@ namespace Reconexao.Api.Migrations
                         .WithMany()
                         .HasForeignKey("MeetingId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Reconexao.Api.LearningVideo", null)
                         .WithMany()
@@ -1661,6 +1801,69 @@ namespace Reconexao.Api.Migrations
                     b.HasOne("Reconexao.Api.AppUser", null)
                         .WithMany()
                         .HasForeignKey("SetBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmDraft", b =>
+                {
+                    b.HasOne("Reconexao.Api.GoogleFormRegistration", null)
+                        .WithOne()
+                        .HasForeignKey("Reconexao.Api.ThreeFmDraft", "RegistrationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UpdatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmResult", b =>
+                {
+                    b.HasOne("Reconexao.Api.GoogleActivityCompletion", null)
+                        .WithOne()
+                        .HasForeignKey("Reconexao.Api.ThreeFmResult", "CompletionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.GoogleFormRegistration", null)
+                        .WithMany()
+                        .HasForeignKey("RegistrationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.GoogleResponseRevision", null)
+                        .WithMany()
+                        .HasForeignKey("RevisionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.ThreeFmVersion", null)
+                        .WithMany()
+                        .HasForeignKey("VersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reconexao.Api.ThreeFmVersion", b =>
+                {
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("PublishedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.GoogleFormRegistration", null)
+                        .WithMany()
+                        .HasForeignKey("RegistrationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -24,6 +24,7 @@ public sealed class FoundationDbContext(DbContextOptions<FoundationDbContext> op
         LearningVideos.Configure(modelBuilder);
         RenewalPricing.Configure(modelBuilder);
         PurchasePayments.Configure(modelBuilder);
+        ThreeFm.Configure(modelBuilder);
         modelBuilder.Entity<AppUser>(entity =>
         {
             entity.Property(user => user.Role).HasMaxLength(10).IsRequired();

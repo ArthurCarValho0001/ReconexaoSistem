@@ -204,7 +204,7 @@ public static class GoogleIntegration
     private static async Task<IResult> Register(RegisterInput input, HttpContext c, FoundationDbContext db, GoogleFormsImporter importer)
     {
         if (!input.OperatorConfirmed || string.IsNullOrWhiteSpace(input.FormId) || input.FormId.Length > 200 || !input.FormId.All(x => char.IsAsciiLetterOrDigit(x) || x is '-' or '_') ||
-            string.IsNullOrWhiteSpace(input.ActivityId) || input.ActivityId.Length > 100 || input.Version < 1 || input.Kind is not ("proof" or "common" or "day" or "initial" or "followup") ||
+            string.IsNullOrWhiteSpace(input.ActivityId) || input.ActivityId.Length > 100 || input.Version < 1 || input.Kind is not ("proof" or "common" or "day" or "initial" or "followup" or ThreeFm.Kind) ||
             (input.Kind == "day" ? input.DayDate is null : input.DayDate is not null)) return Results.BadRequest(new { status = "configuration_incomplete" });
         await using var transaction = await db.Database.BeginTransactionAsync(c.RequestAborted);
         await db.Database.ExecuteSqlRawAsync("SELECT pg_advisory_xact_lock(72504002)");
@@ -218,8 +218,11 @@ public static class GoogleIntegration
         if ((definition is not null && definition.Kind != input.Kind) || await db.Set<GoogleFormRegistration>().AnyAsync(x => x.ActivityId == input.ActivityId && x.Kind != input.Kind)) return Results.Conflict(new { status = "activity_kind_conflict" });
         if (input.Kind == "initial" && (await db.Set<GoogleActivityDefinition>().AnyAsync(x => x.Kind == "initial" && x.ActivityId != input.ActivityId) ||
             await db.Set<GoogleFormRegistration>().AnyAsync(x => x.Kind == "initial" && x.ActivityId != input.ActivityId))) return Results.Conflict(new { status = "initial_activity_exists" });
+        if (input.Kind == ThreeFm.Kind && (await db.Set<GoogleActivityDefinition>().AnyAsync(x => x.Kind == ThreeFm.Kind && x.ActivityId != input.ActivityId) ||
+            await db.Set<GoogleFormRegistration>().AnyAsync(x => x.Kind == ThreeFm.Kind && x.ActivityId != input.ActivityId))) return Results.Conflict(new { status = "threefm_activity_exists" });
         var snapshot = await importer.ReadSnapshot(input.FormId, c.RequestAborted);
-        if (!GoogleFormsImporter.Verified(snapshot) || !GoogleFormsImporter.Supported(snapshot, input.Kind == "proof" || input.Kind == "day")) return Results.BadRequest(new { status = "form_configuration_invalid" });
+        if (!GoogleFormsImporter.Verified(snapshot) || !GoogleFormsImporter.Supported(snapshot, input.Kind == "proof" || input.Kind == "day") ||
+            input.Kind == ThreeFm.Kind && !ThreeFmEngine.InstrumentSupported(ThreeFmEngine.ReadInstrument(snapshot.GetRawText()))) return Results.BadRequest(new { status = "form_configuration_invalid" });
         var form = new GoogleFormRegistration
         {
             Id = Guid.NewGuid(), FormId = input.FormId, ActivityId = input.ActivityId, Version = input.Version, Kind = input.Kind, DayDate = input.DayDate,
