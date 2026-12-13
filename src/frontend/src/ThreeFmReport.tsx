@@ -118,12 +118,13 @@ export function ThreeFmResultBody({ result }: { result: ThreeFmResultView }) {
 export function ThreeFmReport({ onSessionExpired }: { onSessionExpired: () => void }) {
   const [state, setState] = useState<State | null>(null);
   const [error, setError] = useState('');
+  const [blocked, setBlocked] = useState('');
   const [opening, setOpening] = useState(false);
   const alive = useRef(true);
 
   const load = useCallback(async () => {
     const request = withTimeout();
-    setError('');
+    setError(''); setBlocked('');
     try {
       const response = await getJson('/api/student/3fm', request.signal);
       if (!alive.current) return;
@@ -131,7 +132,7 @@ export function ThreeFmReport({ onSessionExpired }: { onSessionExpired: () => vo
       if (response.status === 403) {
         const body = await response.json().catch(() => ({})) as { status?: string };
         setState(null);
-        setError(body.status === 'initial_required' ? 'Conclua o questionário inicial para acessar o 3FM com Propósito.' : 'O 3FM não está disponível para esta conta.');
+        setBlocked(body.status === 'initial_required' ? 'Conclua o questionário inicial para acessar o 3FM com Propósito.' : 'O 3FM não está disponível para esta conta.');
         return;
       }
       if (!response.ok) throw new Error('unavailable');
@@ -162,7 +163,7 @@ export function ThreeFmReport({ onSessionExpired }: { onSessionExpired: () => vo
     } finally { request.done(); if (alive.current) setOpening(false); }
   }
 
-  return <section className="panel tfm" aria-labelledby="tfm-title" aria-busy={!state && !error}>
+  return <section className="panel tfm" aria-labelledby="tfm-title" aria-busy={!state && !error && !blocked}>
     <div className="tfm-head">
       <div>
         <div className="eyebrow">Instrumento de autoconhecimento</div>
@@ -172,7 +173,8 @@ export function ThreeFmReport({ onSessionExpired }: { onSessionExpired: () => vo
     </div>
     <p className="small">Ferramenta educacional de autoconhecimento. Não é diagnóstico, avaliação clínica nem prova de aprovação ou reprovação.</p>
     {error && <div><p className="auth-error" role="alert">{error}</p><button type="button" onClick={() => { void load(); }}>Tentar novamente</button></div>}
-    {!state && !error && <p role="status">Carregando o 3FM…</p>}
+    {blocked && <p role="status">{blocked}</p>}
+    {!state && !error && !blocked && <p role="status">Carregando o 3FM…</p>}
     {state?.status === 'not_configured' && <p role="status">O 3FM com Propósito ainda não foi disponibilizado.</p>}
     {state?.status === 'unavailable' && <p role="status">O 3FM com Propósito está em preparação e ainda não pode ser respondido.</p>}
     {state?.status === 'processing' && <p role="status">Sua resposta foi recebida e o resultado está sendo processado. Atualize em alguns minutos.</p>}

@@ -63,7 +63,8 @@ test.describe('API real (Test)', () => {
   test('aluno B sem inicial não acessa o 3FM e não vê dados de A', async ({ page }) => {
     const problems = watch(page);
     await login(page, 'aluno.b@example.test');
-    await expect(page.getByText('Conclua o questionário inicial para acessar o 3FM com Propósito.')).toBeVisible();
+    await expect(page.getByRole('status').filter({ hasText: 'Conclua o questionário inicial para acessar o 3FM com Propósito.' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tentar novamente' })).toHaveCount(0);
     await expect(page.getByText('85,00%')).toHaveCount(0);
     expect((await page.request.get('/api/student/3fm')).status()).toBe(403);
     expect((await page.request.get('/api/admin/3fm/results')).status()).toBe(403);

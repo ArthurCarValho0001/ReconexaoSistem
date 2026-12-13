@@ -150,6 +150,7 @@ button.secondary:hover { background: #e8f3ec; }
 .tfm-band { display: grid; grid-template-columns: 90px 90px minmax(140px, 1fr); gap: 10px; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
 .tfm-band .tfm-wide { grid-column: 1 / -1; }
 .tfm-table-wrap { overflow-x: auto; margin: 10px 0; }
+.tfm-table-wrap td button { white-space: nowrap; }
 .tfm-table th[scope=row] { font-weight: 400; min-width: 200px; }
 .tfm-table td input[type=number] { width: 92px; }
 .tfm-options { display: flex; flex-wrap: wrap; gap: 6px 10px; }
