@@ -43,3 +43,8 @@ ambiente. Este arquivo não afirma que testes já foram realizados na aplicaçã
 Teste de limite numérico usa política definida de precisão/contagem; não depender apenas de
 arredondamento do frontend. E2E deve cobrir pelo menos fluxo aluno e admin com backend real.
 Integração Forms/pagamento fake só valida contrato/domínio, não prova o serviço real.
+
+C23/C24 (13/12/2026): a estrutura técnica passou com vetores sintéticos em PostgreSQL Test
+([evidência T10](evidencias/T10_3FM_IMPLEMENTACAO.md)). O aceite exige a configuração do instrumento definitivo, a
+comparação com os vetores finais aprovados e a prova Google real; fixtures sintéticas e mocks
+não contam como aceite.

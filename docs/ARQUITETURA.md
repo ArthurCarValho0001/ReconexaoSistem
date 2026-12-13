@@ -1,5 +1,15 @@
 # Arquitetura técnica aprovada na T00
 
+## T10 — 3FM com Propósito (13/12)
+
+Motor puro em `ThreeFmEngine.cs` (decimal, razões exatas, sem dependências) e módulo
+`ThreeFm.cs` com rascunho, versões e resultados. O cálculo roda dentro da transação de
+importação que grava a conclusão e o crédito, reaproveitando o lock da atividade e o ledger.
+Versões e resultados são protegidos por trigger contra UPDATE/DELETE; a versão guarda o hash
+do snapshot do formulário. Configuração sintética só é publicável em Test com opção explícita.
+Agregação dos pilares por vínculo de pergunta é proposta técnica pendente de decisão (P08).
+[Evidência](evidencias/T10_3FM_IMPLEMENTACAO.md).
+
 ## T04 — D27–D30 (05/11)
 
 Gate de entrada no servidor após autenticação/autorização, com permissões explícitas

@@ -136,7 +136,7 @@ depender do cookie principal Strict no retorno. Respostas privadas usam no-store
 | GET `/api/google/link` | Aluno | 200 `{linked,email,linkedAt}` próprios |
 | GET `/api/admin/google/forms/status` | Admin | 200 `{status,authorizedAt}`, sem tokens |
 | GET `/api/admin/google/forms/catalog` | Admin | 200 `{items:[{id,formId,activityId,version,kind,dayDate,status,lastSyncAt,lastCompleteScanAt,lastError}]}` |
-| POST `/api/admin/google/forms/catalog` | Admin + CSRF; `{formId,activityId,version,kind,dayDate,operatorConfirmed}` | 201 `{id,status}`; kind proof/common/day/initial/followup; day exige data e demais tipos não aceitam dayDate; inválido 400/duplicado ou conflito de tipo/inicial 409 |
+| POST `/api/admin/google/forms/catalog` | Admin + CSRF; `{formId,activityId,version,kind,dayDate,operatorConfirmed}` | 201 `{id,status}`; kind proof/common/day/initial/followup/threefm (no máximo uma atividade threefm, com 40 perguntas obrigatórias RADIO sem "Outro"); day exige data e demais tipos não aceitam dayDate; inválido 400/duplicado ou conflito de tipo/inicial 409 |
 | POST `/api/admin/google/forms/catalog/{id}/sync` | Admin + CSRF | 200 `{status,imported,revised,unchanged,pending}`; status pode ser falha/quarentena, 200 não prova sucesso |
 | GET `/api/admin/google/forms/catalog/{id}/responses?limit=20&after=...` | Admin; até 50 itens | 200 `{items:[{id,responseId,state,associatedUserId,author,createdAt,submittedAt,receivedAt,response}],nextCursor}`; IDs/cursor internos strings; author local ou null |
 | POST `/api/admin/google/forms/revoke` | Admin + CSRF; `{confirmProjectRevocation:true}` | 204 após revogar/apagar tokens; false 400; grant pode afetar outros clientes do mesmo projeto |
@@ -262,3 +262,22 @@ Na comunidade, `GET /api/admin/community` consulta o convite e
 registra o primeiro clique quando existe um destino. As duas escritas exigem CSRF.
 
 A consulta administrativa `GET /api/admin/payments?email=...` inclui `requiresAccountReview` para compra inicial confirmada cujo e-mail já está cadastrado e cujo acesso ainda não foi concedido. `GET /api/admin/notifications` retorna `retries` com até 20 itens ordenados por próxima tentativa, contendo apenas `id`, `kind`, `attempts` e `nextAttemptAt`.
+
+## 3FM com Propósito — T10
+
+Metodologia D31. Escritas exigem sessão e CSRF; admin exige perfil admin; a rota do aluno
+exige perfil aluno e passa pelo gate inicial (403 `initial_required`). O servidor calcula
+o resultado na importação; nada vindo do navegador define pontuação, versão ou titularidade.
+
+| Método/rota | Efeito |
+|---|---|
+| GET `/api/admin/3fm/forms` e `/forms/{id}` | Instrumentos 3FM, snapshot, rascunho e versões |
+| POST `/api/admin/3fm/forms/{id}/draft`, `/draft/discard`, `/draft/validate` | Salva (400 `definition_invalid`), descarta (204) e valida `{valid,hash,issues}` |
+| POST `/api/admin/3fm/forms/{id}/draft/simulate`, `/versions/{id}/simulate` | `{answers}` → cálculo; 409 `configuration_invalid`; 422 resposta incompleta/desconhecida |
+| POST `/api/admin/3fm/forms/{id}/publish` | `{draftHash,confirmPublication:true}` → 201; 400 `publication_confirmation_required`; 409 `form_not_active`, `draft_changed`, `configuration_invalid`, `synthetic_not_publishable` |
+| GET `/api/admin/3fm/versions/{id}` | Versão publicada imutável |
+| GET `/api/admin/3fm/results?registrationId&after&limit` e `/results/{id}` | Resultados; detalhe com numerador/denominador em texto, integridade e pontos |
+| GET `/api/student/3fm` | Só o próprio resultado: `completed`, `pending` (com motivo), `processing`, `unavailable`, `not_configured`; sem respostas brutas |
+
+Sem versão publicada, a sincronização devolve `methodology_unpublished` e a abertura do formulário
+é recusada (403). Detalhes em [T10](evidencias/T10_3FM_IMPLEMENTACAO.md).

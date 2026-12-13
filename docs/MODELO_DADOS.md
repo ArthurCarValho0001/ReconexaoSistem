@@ -79,3 +79,13 @@ são leituras sobre o ledger.
   Reversão da compra inicial suspende apenas seu direito vinculado.
 - Preços têm histórico apensado por admin. Nenhuma migração preenche preços,
   pagamentos, direitos, aulas ou créditos históricos.
+
+## 3FM — T10
+
+- `ThreeFmDrafts`: um rascunho por formulário, com definição JSON canônica, hash e autor.
+- `ThreeFmVersions`: número único por formulário, definição, hash, hash do snapshot do Form,
+  marca sintética, autor e instante. Imutável por trigger.
+- `ThreeFmResults`: um por conclusão, por revisão e por aluno/atividade; guarda versão, cálculo
+  com numeradores/denominadores e hash. Imutável por trigger.
+- Constraints de tipo de atividade, conclusão e origem de pontos incluem `threefm`; índice parcial
+  limita a uma atividade 3FM. Migração aditiva `ThreeFmMethodology`.

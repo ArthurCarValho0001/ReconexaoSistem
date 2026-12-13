@@ -1,5 +1,7 @@
 # Estado do desenvolvimento integral
 
+Em 13/12 a T10 implementou a estrutura técnica do 3FM com Propósito (motor D31, configuração versionada e imutável, importação Google, +10 pontos únicos, relatório do aluno e administração) e a testou somente com dados sintéticos no PostgreSQL Test: .NET 259/259, Playwright 55/55, nenhuma vulnerabilidade NuGet/npm. O instrumento definitivo e a matriz final não foram recebidos; nenhuma configuração real foi publicada e C23/C24 seguem sem aceite. [Evidência da T10](evidencias/T10_3FM_IMPLEMENTACAO.md)
+
 Em 13/12 o SDK .NET 10.0.405 e os runtimes 10.0.16 foram instalados a partir do canal oficial, e o `global.json` passou a fixar 10.0.405. A API passou a rodar em 10.0.16, com regressão 206/206, nenhum pacote vulnerável e Google Forms funcionando em Dev. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
 
 Em 13/12 Arthur reautorizou a conta Google proprietária em Dev, e os três formulários sincronizaram sem erro. Respostas, revisões e conclusões ficaram idênticas ao backup de 10/12, sem duplicação e sem pontos lançados. A pendência da autorização expirada está encerrada; as provas reais com novos envios seguem pendentes. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
@@ -38,8 +40,8 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C20 | Parcial | CatalogExerciseTests comprovou preservação de fatos e ledger após alterações de publicação e arquivo. Proteção do módulo com histórico segue em aberto. | LearningCatalog.cs, Points.cs / /api/student/catalog / CatalogExerciseTests.cs |
 | C21 | Implementado | Última vaga e limite de capacidade validados com transações concorrentes. P13 continua pendente. | LearningClasses.cs / /api/admin/classes, OperationsPanels.tsx / EntryPolicyTests.cs |
 | C22 | Parcial | PDF e MP4 privados com autorização administrativa e limites locais. Verificação isolada de concorrência, cancelamento e tamanho de MP4. Reprodução real, provedor e limites P10/P12 pendentes. | LearningVideos.cs, LearningCatalog.cs / /api/admin/videos, /api/student/videos, PrivateFileUpload.tsx / LearningLogicTests.cs, PrivateMaterialTests.cs |
-| C23 | Bloqueado | Cálculo 3FM depende dos vetores oficiais P08. | Especificação P08 pendente / Sem cálculo oficial disponível / Vetores oficiais pendentes |
-| C24 | Bloqueado | Editor e versionamento de resultado dependem da especificação oficial P08. | Especificação P08 pendente / Sem cálculo oficial disponível / Vetores oficiais pendentes |
+| C23 | Parcial | Motor D31 implementado e testado com vetores sintéticos da especificação (faixas, arredondamento, fronteiras e empates). Vetores finais, matriz oficial e prova Google pendentes (P08). | ThreeFmEngine.cs, ThreeFm.cs / /api/student/3fm, ThreeFmReport.tsx / ThreeFmEngineTests.cs, ThreeFmIntegrationTests.cs, threefm.spec.ts |
+| C24 | Parcial | Configuração validada, versões e resultados imutáveis (trigger), nova versão sem recálculo e parâmetros inválidos sem publicação, testados em PostgreSQL Test. Configuração real e prova Google pendentes (P08). | ThreeFm.cs, migração ThreeFmMethodology / /api/admin/3fm, ThreeFmAdmin.tsx / ThreeFmIntegrationTests.cs, threefm.spec.ts |
 | C25 | Parcial | Perfis e consultas T04 preservados. Prova integrada completa pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
 | C26 | Implementado | Extrato e ranking exercitados na regressão. P15 permanece pendente. | LearningAccess.cs, Points.cs, PointsRanking.cs / /api/admin/ranking, PointsPanel.tsx / EntryPolicyTests.cs, LearningLogicTests.cs |
 | C27 | Parcial | Player de arquivos locais só em Development. Prova de produção, auditoria de publicação e política de retenção pendentes. | Program.cs, Auth.cs / Rotas autenticadas e adaptadores locais / AuthTests.cs, NotificationTests.cs |
@@ -51,7 +53,7 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C33 | Bloqueado | Contagem de renovação antecipada/tardia e fronteiras P19. | RenewalPricing.cs, PurchasePayments.cs / /api/admin/renewal-price, OperationsPanels.tsx / PurchaseActivationTests.cs; P19 pendente |
 
 **Resumo:** 4 aceitos anteriormente, 6 implementados com prova integrada
-pendente, 20 parciais e 3 bloqueados. Aceite registrado
+pendente, 22 parciais e 1 bloqueado. Aceite registrado
 permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do projeto.
 
 ## Retomada
@@ -68,7 +70,8 @@ permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do proj
    perguntas variáveis para a data de Brasília. Aplicam-se gate inicial, único
    acompanhamento quando cadastrado para a atividade e abertura após 30 dias
    de calendário. O prazo não é do Day e o Day não bloqueia por ausência.
-   A especificação do 3FM segue pendente.
+   O 3FM tem metodologia (D31) e estrutura técnica (T10); falta o instrumento
+   definitivo, a matriz final e a prova real. Procedimento em [T10](evidencias/T10_3FM_IMPLEMENTACAO.md).
 
 Ver [evidência desta rodada](evidencias/CATALOGO_OPERACAO_E_PAGAMENTOS.md)
 e [evidência do ledger de Forms](evidencias/LEDGER_FORMS_E_NAVEGACAO.md).

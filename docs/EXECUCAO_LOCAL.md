@@ -149,6 +149,16 @@ em 13/12. Pacotes Identity, EF Core/Relational/Design, Mvc.Testing e `dotnet-ef`
 10.0.405 e a API carrega os runtimes 10.0.16. Quem clonar o projeto precisa do SDK
 10.0.405 instalado. [Evidência](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md).
 
+## 3FM e portas alternativas — T10 (13/12/2026)
+
+- `vite.config.ts` lê `RECONEXAO_API_PORT` (padrão 5001) e o Playwright lê `RECONEXAO_UI_URL`
+  (padrão `https://localhost:5173`). Assim uma API de Test em outra porta não interfere no Dev.
+- Publicar configuração sintética exige `ASPNETCORE_ENVIRONMENT=Test` e
+  `ThreeFm__AllowSyntheticPublication=true`. Nunca habilitar em Dev.
+- Versões e resultados 3FM só podem ser apagados com `SET LOCAL reconexao.threefm_test_cleanup = 'on'`
+  dentro de uma transação; a limpeza das fixtures já faz isso no Test.
+- Rode a limpeza das fixtures E2E antes do VSTest e a preparação antes do Playwright, como nas demais fixtures.
+
 ## Ambiente verificado em 31/10/2026
 
 Windows x64; SDK .NET 10.0.402 (`global.json`), ASP.NET runtime 10.0.13, Node 24.22.2,
