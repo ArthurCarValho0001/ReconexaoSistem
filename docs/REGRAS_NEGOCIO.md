@@ -71,8 +71,7 @@ não instante de processamento da fila: envio às 23h59 processado depois não p
 Cinco perguntas por dia; não respondido não bloqueia outras atividades. Edição/reenvio
 no Google não gera pontos extras; visibilidade de histórico próprio do Day é P05.
 
-3FM segue documento do cliente, com 40 perguntas/escala 0-4/cinco dimensões na referência
-antiga preservada até especificação oficial. Editar perguntas exige atualizar vínculos e
+3FM segue D31 e [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md): 40 perguntas, escala 0–4, cinco dimensões, quatro pilares e cálculo normalizado aprovado por Arthur. Instrumento, matriz e vetores finais pendentes. Editar perguntas exige atualizar vínculos e
 validar nova versão antes de publicar. Não alterar resultado antigo nem avaliar expressões
 arbitrárias. Nova tentativa após conclusão não foi aprovada. Retomada/rascunho depende
 do comportamento real do Google e deve ser testada; não prometer rascunho na API própria
