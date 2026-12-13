@@ -44,7 +44,7 @@ retroativa de respostas anteriores ao vínculo. Atraso/recorrência ficam penden
 | R30 | APROVADO | Descontos/condições administráveis preservam a compra contratada; detalhamento pendente |
 | R31 | APROVADO | Identidade visual azul-escuro/preto, logo R, responsivo e navegação simples; protótipo é referência |
 | R32 | APROVADO por D27 | Antes do inicial permitir conta, vínculo Google, inicial, ajuda, logout e regularização; bloquear demais funções aluno no servidor, preservando admin |
-| R33 | PENDENTE | Receber fórmula, questões, mapeamentos, faixas e vetores de teste oficiais do 3FM |
+| R33 | PARCIALMENTE RESOLVIDO por D31 | Metodologia aprovada por Arthur em [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md); receber 40 perguntas/alternativas e preparar matriz, agregação e vetores finais antes da publicação real |
 | R34 | PENDENTE | Retenção, exportação/exclusão, operação em encerramento e dados fora da plataforma |
 
 Não funcionais: autorização por recurso no servidor, segredos fora do frontend, eventos
