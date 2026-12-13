@@ -7,7 +7,7 @@ Entrega de 13/12/2026 para revisão independente do Claude Code. Estado IMPLEMEN
 - Base main auditada e reconferida: `1fb907f76425b36870aa7d611eff5275e8d86aed`.
 - Branch: `feat/native-forms-platform`.
 - SHA funcional final: `d626e3525415854225b62c7149d5d3321d17434d`. Commits seguintes apenas consolidam documentação e referências de publicação; o SHA atual da branch consta no head do PR.
-- PR: publicação em preparação; a URL será registrada abaixo após criação real.
+- PR publicado: https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13 (draft, base main; sem merge). Head na abertura: `ff73a895f871ed1207696cd654b94c2d466c233a`; este registro de URL é um commit documental posterior. O head final verificável está no PR.
 - Worktree: `C:/Users/Arthur/.codex/worktrees/native-forms-platform/ReconexaoSistem`.
 - Checkout principal com alterações locais e worktree Claude foram preservados. Não aplicar patches dos checkouts antigos nesta branch.
 - Commits funcionais: `be03d5e` especificação/auditoria/scripts; `a1f102e` motor/editor/categorias/tests; `d626e35` pausa operacional Forms/demonstração.
