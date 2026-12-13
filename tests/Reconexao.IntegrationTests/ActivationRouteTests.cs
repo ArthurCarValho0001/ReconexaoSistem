@@ -72,7 +72,10 @@ public sealed class ActivationRouteTests
         var dev = await Registered("Development");
         var test = await Registered("Test");
         var prod = await Registered("Production");
-        Assert.Equal(72, dev.Count);
+        Assert.Equal(84, dev.Count);
+        Assert.Equal(12, dev.Count(route => route.Contains("/3fm")));
+        Assert.Contains("GET /api/student/3fm", prod);
+        Assert.Contains("POST /api/admin/3fm/forms/{id:guid}/publish", prod);
         Assert.True(prod.IsSubsetOf(test) && test.IsSubsetOf(dev));
         Assert.Equal(["POST /api/admin/videos/{id:guid}/availability", "POST /api/admin/videos/{id:guid}/file"], dev.Except(test).Order());
         Assert.Equal(["POST /api/admin/catalog/materials/{id:guid}/file"], test.Except(prod));
@@ -118,7 +121,7 @@ public sealed class ActivationRouteTests
             }
             checks++;
         }
-        Assert.Equal(62, checks);
+        Assert.Equal(74, checks);
     }
 
     [Fact]
