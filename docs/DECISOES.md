@@ -53,3 +53,6 @@ Essa aprovação não resolve P02–P22, não aprova fornecedores e não inicia 
 Prevalência: nova instrução explícita registrada > decisões atuais > requisito consolidado;
 conflitos novos devem ser relatados. Material do cliente será referência literal dos cálculos,
 não autorização implícita para mudar acesso ou pontuação.
+
+## D31 — Metodologia 3FM aprovada em 13/12/2026
+Arthur aprovou o modelo de cálculo normalizado, pesos iniciais iguais, escala 0–4, cinco faixas, textos-base, arredondamento, empates, relatório e configuração versionada descritos em [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md). D31 prevalece sobre a espera pela fórmula externa em D14/D15, R33 e P08 no escopo explicitado. Arthur solicitará ao cliente as 40 perguntas e alternativas; a coordenação preparará a matriz e vetores finais. Não equivale a aceite C23/C24 ou confirmação independente do cliente. Preservar D27–D30 e os 10 pontos únicos.
