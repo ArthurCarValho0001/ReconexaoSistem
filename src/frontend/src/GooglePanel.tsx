@@ -37,6 +37,7 @@ const states: Record<string, string> = {
   incomplete: 'Incompleta', outside_day: 'Enviada fora do dia permitido', invalid_timestamp: 'Horário de envio inválido',
   unlinked: 'Sem vínculo confirmado', pending: 'Pendente', complete: 'Completa',
   before_initial: 'Enviada antes da conclusão válida do inicial', followup_not_available: 'Enviada antes da liberação do acompanhamento',
+  threefm_answers_invalid: 'Alternativas incompatíveis com a configuração 3FM publicada', methodology_unpublished: 'Aguardando publicação da configuração 3FM',
 };
 const describe = (state: string) => states[state] ?? state;
 
@@ -54,7 +55,7 @@ export function GooglePanel({ session, onSessionExpired }: { session: Session; o
   const [formId, setFormId] = useState('');
   const [activityId, setActivityId] = useState('');
   const [version, setVersion] = useState(1);
-  const [kind, setKind] = useState<'proof' | 'common' | 'initial' | 'followup' | 'day'>('proof');
+  const [kind, setKind] = useState<'proof' | 'common' | 'initial' | 'followup' | 'day' | 'threefm'>('proof');
   const [dayDate, setDayDate] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [revokeConfirmed, setRevokeConfirmed] = useState(false);
@@ -225,6 +226,7 @@ export function GooglePanel({ session, onSessionExpired }: { session: Session; o
           <option value="followup">Acompanhamento</option>
           <option value="common">Atividade comum</option>
           <option value="day">Reconexão Day</option>
+          <option value="threefm">3FM com Propósito</option>
         </select>
         {kind === 'day' && <>
           <label htmlFor="google-day-date">Data do Day em Brasília</label>
@@ -234,6 +236,7 @@ export function GooglePanel({ session, onSessionExpired }: { session: Session; o
         </>}
         {kind === 'common' && <ExerciseLocation value={placement} busy={busy} onSessionExpired={onSessionExpired}
           onChange={value => { setPlacement(value); setConfirmed(false); }} />}
+        {kind === 'threefm' && <p>Somente perguntas obrigatórias de escolha única, sem a opção “Outro”. As respostas só são importadas depois que a configuração 3FM for validada e publicada no menu 3FM com Propósito.</p>}
         {kind === 'initial' && <p>O inicial permite a entrada nas demais funcionalidades após uma conclusão válida.</p>}
         {kind === 'followup' && <p>Use uma atividade própria para cada acompanhamento. A liberação ocorre após 30 dias de calendário em Brasília desde o envio válido do inicial.</p>}
         <label htmlFor="google-form-id">ID do formulário na URL de edição</label>
@@ -255,7 +258,8 @@ export function GooglePanel({ session, onSessionExpired }: { session: Session; o
         <strong>{form.activityId} · versão {form.version}</strong><p>Estado: {describe(form.status)}.</p>
         {form.kind === 'day' && form.dayDate && <p>Data do Day em Brasília: <time dateTime={form.dayDate}>{form.dayDate.split('-').reverse().join('/')}</time></p>}
         {form.lastSyncAt && <p>Última consulta: {new Date(form.lastSyncAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} (Brasília).</p>}
-        {form.lastError && <p>Consulta pendente de recuperação. Confira a autorização e a configuração.</p>}
+        {form.lastError === 'methodology_unpublished' ? <p>Aguardando publicação da configuração 3FM; nenhuma resposta foi importada.</p>
+          : form.lastError && <p>Consulta pendente de recuperação. Confira a autorização e a configuração.</p>}
         {form.kind === 'common' && form.version < 2147483647 && !forms.some(other => other.activityId === form.activityId && other.version > form.version) &&
           <button type="button" disabled={busy} onClick={() => {
             setKind('common'); setFormId(''); setActivityId(form.activityId); setVersion(form.version + 1);

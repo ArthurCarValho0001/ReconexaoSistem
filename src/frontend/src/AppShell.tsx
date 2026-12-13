@@ -10,9 +10,11 @@ import { CommunityPanel } from './CommunityPanel';
 import { LearningCatalogPanel } from './LearningCatalogPanel';
 import { LearningEventsPanel } from './LearningEventsPanel';
 import { AccessPanel, ClassesPanel, HomeAccessWarning, RankingPanel } from './OperationsPanels';
+import { ThreeFmReport } from './ThreeFmReport';
+import { ThreeFmAdmin } from './ThreeFmAdmin';
 
 export type Session = { id: string; email: string; role: 'aluno' | 'admin' };
-type Page = 'home' | 'dashboard' | 'reports' | 'google' | 'catalog' | 'events' | 'classes' | 'access' | 'ranking' | 'community' | 'students';
+type Page = 'home' | 'dashboard' | 'reports' | 'google' | 'catalog' | 'events' | 'classes' | 'access' | 'ranking' | 'community' | 'students' | 'threefm';
 type MenuItem = [Page, string, IconName];
 
 // Somente páginas já implementadas entram no menu; as demais seções do protótipo chegam com suas entregas.
@@ -22,7 +24,8 @@ const eventsPage: MenuItem = ['events', 'Reuniões e avisos', 'grid'];
 const classesPage: MenuItem = ['classes', 'Turmas', 'grid'];
 const accessPage: MenuItem = ['access', 'Acesso', 'file'];
 const communityPage: MenuItem = ['community', 'Comunidade', 'grid'];
-const studentMenu: MenuItem[] = [['home', 'Visão geral', 'home'], catalogPage, eventsPage, classesPage, communityPage, accessPage, googlePage];
+const threeFmPage: MenuItem = ['threefm', '3FM com Propósito', 'file'];
+const studentMenu: MenuItem[] = [['home', 'Visão geral', 'home'], threeFmPage, catalogPage, eventsPage, classesPage, communityPage, accessPage, googlePage];
 const adminMenu: MenuItem[] = [
   ['reports', 'Relatos dos alunos', 'file'],
   ['dashboard', 'Indicadores', 'home'],
@@ -34,6 +37,7 @@ const adminMenu: MenuItem[] = [
   accessPage,
   ['ranking', 'Ranking', 'grid'],
   ['google', 'Google Forms', 'grid'],
+  threeFmPage,
 ];
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -73,6 +77,10 @@ export function AppShell({ session, busy, message, error, onLogout, onSessionExp
   else if (current[0] === 'students' && admin) content = <>
     <PageHead admin title="Alunos" />
     <AdminStudents onSessionExpired={onSessionExpired} onAccess={email => { setStudentEmail(email); setPage('access'); }} />
+  </>;
+  else if (current[0] === 'threefm') content = <>
+    <PageHead admin={admin} title="3FM com Propósito" />
+    {admin ? <ThreeFmAdmin onSessionExpired={onSessionExpired} /> : <ThreeFmReport onSessionExpired={onSessionExpired} />}
   </>;
   else if (current[0] === 'community') content = <>
     <PageHead admin={admin} title={current[1]} />

@@ -116,6 +116,50 @@ form button { justify-self: start; }
 .ranking-table th, .ranking-table td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
 .video-panel { margin: 12px 0; }
 .video-panel video { display: block; width: 100%; max-width: 760px; background: var(--navy); border-radius: 8px; }
+/* 3FM com Propósito */
+button.secondary { background: white; color: var(--teal); border-color: var(--border); }
+button.secondary:hover { background: #e8f3ec; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.tfm { border-top: 4px solid var(--navy); }
+.tfm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.tfm-head h3 { margin: 4px 0 8px; font: 26px/1.2 Georgia, serif; }
+.tfm-head .eyebrow { color: var(--teal); }
+.tfm-meta { color: var(--slate); }
+.tfm-overview { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; align-items: start; margin: 18px 0; }
+.tfm-radar { margin: 0; }
+.tfm-radar svg { width: 100%; max-width: 340px; height: auto; display: block; overflow: visible; }
+.tfm-grid { fill: none; stroke: var(--border); stroke-width: 1; }
+.tfm-axis { stroke: #c4d6cc; stroke-width: 1; }
+.tfm-area { fill: #246e6b33; stroke: var(--teal); stroke-width: 2.5; stroke-linejoin: round; }
+.tfm-dot { fill: var(--navy); }
+.tfm-label { font-size: 13px; font-weight: 700; fill: var(--navy); }
+.tfm-label-value { font-weight: 400; fill: var(--slate); }
+.tfm-bars { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 14px; }
+.tfm-bar-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 12px; align-items: center; margin-bottom: 6px; }
+.tfm-bar { height: 12px; background: #e6efe8; border-radius: 10px; overflow: hidden; }
+.tfm-bar span { display: block; height: 100%; border-radius: 10px; }
+.tfm-highlights { padding: 12px 14px; border-radius: 10px; background: var(--paper); }
+.tfm-highlights p { margin: 4px 0; }
+.tfm-issues { padding: 12px; border-radius: 10px; background: #fbeef0; color: #9c2537; margin: 10px 0; }
+.tfm-issues ul { margin: 6px 0 0; padding-inline-start: 20px; max-height: 240px; overflow: auto; }
+.tfm-admin details { margin: 14px 0; border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; }
+.tfm-admin details > summary { font-weight: 700; color: var(--teal); cursor: pointer; }
+.tfm-admin details.tfm-nested { margin: 8px 0; }
+.tfm-grid-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
+.tfm-grid-form label, .tfm-band label, .tfm-wide { display: grid; gap: 4px; }
+.tfm-band { display: grid; grid-template-columns: 90px 90px minmax(140px, 1fr); gap: 10px; border: 1px solid var(--border); border-radius: 10px; margin: 10px 0; }
+.tfm-band .tfm-wide { grid-column: 1 / -1; }
+.tfm-table-wrap { overflow-x: auto; margin: 10px 0; }
+.tfm-table th[scope=row] { font-weight: 400; min-width: 200px; }
+.tfm-table td input[type=number] { width: 92px; }
+.tfm-options { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.tfm-options label { display: grid; gap: 2px; font-size: 12px; min-width: 96px; }
+.tfm-sim { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin: 10px 0; font-size: 13px; }
+.tfm-sim label { display: grid; gap: 2px; }
+.tfm-publish { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); }
+.tfm-view { margin: 12px 0; padding: 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--paper); }
+@media (max-width: 860px) { .tfm-overview { grid-template-columns: 1fr; } .tfm-radar svg { margin: auto; } }
+@media (max-width: 520px) { .tfm-band { grid-template-columns: 1fr 1fr; } .tfm-head h3 { font-size: 22px; } }
 @media (max-width: 700px) { .events-grid { grid-template-columns: 1fr; } }
 @media (max-width: 1050px) { .shell { grid-template-columns: 215px minmax(0, 1fr); } }
 @media (max-width: 770px) {

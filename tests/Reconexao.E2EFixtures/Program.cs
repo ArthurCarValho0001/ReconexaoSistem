@@ -20,6 +20,7 @@ try
     if (form is not null && (form.ActivityId != activity || form.FormId != activity || form.Kind != "initial" || form.Version != 1)) throw new InvalidOperationException();
     if (args[0] == "cleanup")
     {
+        await ThreeFmE2EFixture.Cleanup(db);
         if (form is not null)
         {
             await db.Set<GoogleActivityCompletion>().Where(c => c.RegistrationId == registrationId).ExecuteDeleteAsync();
@@ -54,6 +55,7 @@ try
         db.Add(new GoogleActivityCompletion { UserId = student.Id, ActivityId = activity, Kind = "initial", RegistrationId = registrationId, RevisionId = revision.Id, SubmittedAt = submitted, AcceptedAt = DateTimeOffset.UtcNow });
         await db.SaveChangesAsync();
     }
+    await ThreeFmE2EFixture.Prepare(db, admin, student);
     await transaction.CommitAsync(); Console.WriteLine("Fixture inicial sintetica preparada somente no Test para regressao E2E; nao e prova Google nem seed dev.");
 }
 catch { Console.Error.WriteLine("Fixture Test nao executada; detalhes privados suprimidos."); Environment.ExitCode = 1; }
