@@ -1,5 +1,7 @@
 # Estado do desenvolvimento integral
 
+Em 13/12 o SDK .NET 10.0.405 e os runtimes 10.0.16 foram instalados a partir do canal oficial, e o `global.json` passou a fixar 10.0.405. A API passou a rodar em 10.0.16, com regressão 206/206, nenhum pacote vulnerável e Google Forms funcionando em Dev. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
+
 Em 13/12 Arthur reautorizou a conta Google proprietária em Dev, e os três formulários sincronizaram sem erro. Respostas, revisões e conclusões ficaram idênticas ao backup de 10/12, sem duplicação e sem pontos lançados. A pendência da autorização expirada está encerrada; as provas reais com novos envios seguem pendentes. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
 
 Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)

@@ -1,5 +1,7 @@
 # Estado do projeto para retomada
 
+Em 13/12 o .NET local foi atualizado para o SDK 10.0.405 com runtimes 10.0.16, que corrigem o CVE-2026-136581 da homologação. O `global.json` agora exige o SDK 10.0.405. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
+
 Em 13/12 a autorização Google da proprietária foi renovada em Dev. Os três formulários sincronizaram, e respostas, revisões, conclusões e pontos ficaram idênticos ao backup de 10/12, sem duplicação. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
 
 Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)

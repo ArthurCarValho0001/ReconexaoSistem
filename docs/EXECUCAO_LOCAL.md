@@ -140,6 +140,15 @@ normal com `api-test` e Google desabilitado. Eles não comprovam OAuth real. Tes
 Google reais. Evidência e interação manual pendente em
 [T04_IMPLEMENTACAO](evidencias/T04_IMPLEMENTACAO.md).
 
+## Ambiente atualizado em 13/12/2026
+
+SDK .NET 10.0.405 fixado em `global.json` (`rollForward: disable`), com .NET Runtime,
+ASP.NET Core e WindowsDesktop 10.0.16, a versão de segurança mais recente da série 10
+em 13/12. Pacotes Identity, EF Core/Relational/Design, Mvc.Testing e `dotnet-ef` em
+10.0.16. O SDK 10.0.402 e os runtimes 10.0.13 continuam instalados, mas o build usa
+10.0.405 e a API carrega os runtimes 10.0.16. Quem clonar o projeto precisa do SDK
+10.0.405 instalado. [Evidência](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md).
+
 ## Ambiente verificado em 31/10/2026
 
 Windows x64; SDK .NET 10.0.402 (`global.json`), ASP.NET runtime 10.0.13, Node 24.22.2,
