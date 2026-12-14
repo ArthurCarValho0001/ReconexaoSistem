@@ -1,5 +1,48 @@
 # Pendências por impacto
 
+## Consolidado em 14/12/2026 — o que falta para concluir o Reconexão I e II
+
+Situação: os formulários nativos (PRs #13 e #14) estão na main `c041c28`, VALIDADO_LOCAL e sem aceite formal. O PR #12 foi encerrado sem merge, como substituído. O Google Forms foi retirado (D33) e as pendências que dependiam dele deixam de existir; o Google Meet como link de reunião continua. [Evidência da homologação](evidencias/HOMOLOGACAO_FORMULARIOS_NATIVOS_2026_12_14.md) · [roteiro de testes](ROTEIRO_TESTE_FORMULARIOS_NATIVOS.md).
+
+### A. Pendências técnicas (não dependem de decisão; executáveis pela equipe)
+
+| # | Pendência | Critério | Observação |
+|---|---|---|---|
+| T1 | Proteger módulo/aula com histórico contra exclusão ou alteração que quebre conclusões e pontos | C20 | Hoje a preservação de fatos e ledger está comprovada; falta a proteção explícita do módulo |
+| T2 | Retestar vencimento do acesso e links já emitidos (material, vídeo, reunião) | C30 | Vigência no servidor já existe |
+| T3 | Ensaio de restauração em outro cluster/máquina | C28 | Restauração no próprio Test já passou em 10/12 |
+| T4 | Medir carga dos envios de formulários (lock global serializa gravações) e do catálogo | C29/P16 | Metas dependem de P16; a medição de linha de base pode ser feita já |
+| T5 | Integração contínua (build + testes) e proteção da branch main | — | O repositório não tem CI e a main está sem proteção |
+| T6 | Revisão de acessibilidade (teclado, leitor de tela, contraste) dos fluxos de aluno e admin | C29 | Parcialmente verificado |
+| T7 | Adequar a interface à referência visual e comparar desktop/celular | C29/P18 | Depende da confirmação do snapshot de referência (P18) |
+| T8 | Pipeline de publicação, ambiente de homologação hospedado, backups e monitoramento | C27/C28 | Depende do fornecedor de hospedagem/banco (P10) e de autorização de deploy |
+| T9 | Adaptadores reais de e-mail, gateway e vídeo, após a escolha do fornecedor | C01–C03, C18, C19, C22, C31 | O código de domínio e a fila existem; faltam os conectores |
+| T10 | Configurar os instrumentos oficiais no editor (inicial, acompanhamentos, Days, exercícios, 3FM) e validar os vetores 3FM | C23/C24 | Trabalho técnico curto, que só pode começar após receber o conteúdo (P08) |
+
+### B. Decisões que dependem de Arthur ou do cliente
+
+| # | Decisão | Bloqueia |
+|---|---|---|
+| P08 | Enviar as 40 perguntas/alternativas oficiais do 3FM e validar matriz, agregação, devolutivas e vetores | Publicação do 3FM real, aceite C23/C24 |
+| — | Enviar o conteúdo oficial do questionário inicial, acompanhamento, Days e exercícios | Uso real dos formulários |
+| P09 | Gateway de pagamento, meios, vínculo com conta existente, estorno parcial | C01–C03, venda real |
+| P10/P12 | Fornecedores de vídeo, e-mail, hospedagem e banco; região; limites de upload | C18/C19/C22/C27/C31, produção |
+| P07 | Regras do player (velocidade, vários dispositivos, interrupções) para o crédito de vídeo | C18/C19 |
+| P19–P21 | Renovação (datas antecipada/tardia/29-02), validade do preço, estorno de renovação | C32/C33 |
+| P22 | Rotas permitidas ao aluno vencido e tratamento de avisos atrasados | C30 e gate final |
+| P11 | Retenção e exclusão de relatos, respostas, logs e backups | Produção com dados reais |
+| P13 | Turmas: múltiplas turmas, realocação, cancelamento | Operações de turma |
+| P14 | Campos de oferta e descontos | Administração comercial |
+| P15 | Período e desempate do ranking; definição de presença/evasão | Indicadores |
+| P16 | Navegadores suportados, carga, perda admissível e tempo de recuperação | Aceite não funcional (T4) |
+| P17 | Responsável e identidade do primeiro administrador real | Primeiro uso real |
+| P18 | Confirmar o snapshot visual de referência | T7 |
+| P02 | Garantia mínima se a plataforma encerrar; continuidade da comunidade | Produção/venda |
+| P23/P24 | Recorrência/atraso do acompanhamento; horários inexistentes em mudança de fuso | Somente esses comportamentos futuros |
+| Aceite | Aceite formal dos critérios validados localmente e autorização de deploy em produção | Entrega ao cliente |
+
+Pendências históricas que deixaram de existir com D33: provas reais com novos envios no Google Forms (C10/C12/C13/C15 pelo provedor), autorização da proprietária Google, vínculo de identidade Google e conciliação de respostas anteriores ao vínculo (P06 aplicada apenas ao histórico arquivado).
+
 D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
 
 ## Decisões para homologação e operação
