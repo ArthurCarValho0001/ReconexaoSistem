@@ -184,6 +184,8 @@ public static class NativeForms
         {
             var pinned = await db.Set<NativeSubmission>().AnyAsync(x => x.UserId == user && x.FormVersionId == f.Id, ct);
             var reason = await Eligibility(db, f, user, clock.GetUtcNow(), pinned, ct);
+            // Exercícios/3FM fora do nível ou da vigência do aluno ficam ocultos, como no catálogo.
+            if (reason is "catalog_unavailable" or "access_required") continue;
             items.Add(new { f.Id, f.ActivityId, f.Kind, f.Version, f.Status, f.Revision, title = NativeFormsModel.Content(f).Title, f.DayDate, available = reason is null, reason, completed = reason is "activity_completed" or "day_completed" });
         }
         return Results.Ok(new { items, hasMore = rows.Count > 50 });
@@ -222,7 +224,7 @@ public static class NativeForms
         var content = NativeFormsModel.Content(form);
         var errors = NativeFormsValidation.Answers(content, input.Answers, final);
         if (errors.Count > 0) return Results.BadRequest(new { errors });
-        object? result = null;
+        object? result = null; var pointsAwarded = 0;
         if (final && form.Kind == "threefm") result = NativeFormsValidation.Calculate(content, input.Answers);
         var now = clock.GetUtcNow(); var protector = Protector(protection);
         if (submission is null) { submission = new NativeSubmission { Id = Guid.NewGuid(), FormVersionId = id, UserId = user, ProtectedAnswers = "", Revision = 0 }; db.Add(submission); }
@@ -233,10 +235,10 @@ public static class NativeForms
         {
             var completion = new ActivityCompletion { UserId = user, ActivityId = form.ActivityId, Kind = form.Kind, NativeSubmissionId = submission.Id, SubmittedAt = now, AcceptedAt = now };
             db.Add(completion); await db.SaveChangesAsync(ct);
-            await Points.AwardNativeFormCompletion(db, completion, form.DayDate, ct);
+            pointsAwarded = await Points.AwardNativeFormCompletion(db, completion, form.DayDate, ct);
         }
         await transaction.CommitAsync(ct);
-        return Results.Ok(new { status = final ? "completed" : "saved", submission.Revision, completed = final, result });
+        return Results.Ok(new { status = final ? "completed" : "saved", submission.Revision, completed = final, result, pointsAwarded });
     }
     private static async Task<IResult> ResultsStudent(HttpContext c, FoundationDbContext db, IDataProtectionProvider protection, int? page)
     {

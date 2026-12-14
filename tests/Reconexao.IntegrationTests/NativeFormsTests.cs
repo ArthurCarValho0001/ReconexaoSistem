@@ -273,6 +273,25 @@ public sealed class NativeFormsTests : IAsyncLifetime
             cleanupModules.Add(moduleId);
         }
     }
+    [Fact]
+    public async Task StudentListHidesOutOfLevelExercisesAndSubmitReportsAwardedPointsOnce()
+    {
+        // Homologação 14/12/2026: a lista do aluno expunha títulos de exercícios do Reconexão II ocultos no catálogo.
+        await Initial(); await Grant();
+        var levelTwo = await Post(owner, "/api/admin/catalog/modules", new { level = 2, title = "FICTICIO nivel II", description = "", position = 0, published = true });
+        Assert.Equal(HttpStatusCode.OK, levelTwo.StatusCode);
+        var moduleId = (await levelTwo.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid(); cleanupModules.Add(moduleId);
+        var hidden = await Action(await (await Post(owner, "/api/admin/native-forms", new NativeFormInput("native-level2-" + Guid.NewGuid().ToString("N"), "common", Content(), ModuleId: moduleId))).Content.ReadFromJsonAsync<JsonElement>(), "publish");
+        var visible = await Action(await Create("common"), "publish");
+        var list = (await learner.GetFromJsonAsync<JsonElement>("/api/student/native-forms")).GetProperty("items").EnumerateArray().Select(x => x.GetProperty("id").GetGuid()).ToList();
+        Assert.DoesNotContain(hidden.GetProperty("id").GetGuid(), list);
+        Assert.Contains(visible.GetProperty("id").GetGuid(), list);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Post(learner, Route(hidden) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
+        var first = await (await Post(learner, Route(visible) + "/submit", new NativeAnswerInput(0, Answers()))).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(10, first.GetProperty("pointsAwarded").GetInt32());
+        var replay = await (await Post(learner, Route(visible) + "/submit", new NativeAnswerInput(0, Answers()))).Content.ReadFromJsonAsync<JsonElement>();
+        Assert.False(replay.TryGetProperty("pointsAwarded", out var again) && again.GetInt32() > 0);
+    }
     private readonly List<Guid> cleanupModules = [];
     private sealed class Clock : TimeProvider { public DateTimeOffset Now { get; set; } = DateTimeOffset.UtcNow; public override DateTimeOffset GetUtcNow() => Now; }
     private sealed class Factory(string connection, string directory, Clock clock) : WebApplicationFactory<Program>

@@ -181,9 +181,9 @@ Autorização de sessão/perfil no backend, respostas `no-store`, CSRF em todos 
 | POST `.../{id}/simulate` | `{revision,answers}`; valida/calcula sem resposta oficial, conclusão ou pontos |
 | GET `.../{id}/responses?page=0` | Admin consulta até 50 respostas finais e resultados, `hasMore` |
 | GET `.../{id}/export` | Admin recebe CSV UTF-8 protegido contra fórmulas, ação auditada |
-| GET `/api/student/native-forms` | Aluno, metadados de instrumentos disponíveis/concluídos; pré-inicial somente categoria inicial |
+| GET `/api/student/native-forms` | Aluno, metadados de instrumentos disponíveis/concluídos; pré-inicial somente categoria inicial; exercícios/3FM fora do nível ou da vigência do aluno são omitidos, como no catálogo (homologação 14/12/2026) |
 | GET `/api/student/native-forms/{id}` | Revalida elegibilidade; lê somente rascunho próprio, versão iniciada e metadados de conclusão; não retorna respostas brutas definitivas |
-| POST `.../{id}/{draft,submit}` | `{revision,answers:Record<string,string[]>}`; revisão do preenchimento, inicialmente zero; envio final atômico e replay idempotente |
+| POST `.../{id}/{draft,submit}` | `{revision,answers:Record<string,string[]>}`; revisão do preenchimento, inicialmente zero; envio final atômico e replay idempotente; a resposta do envio inclui `pointsAwarded` (10 quando o lançamento ocorreu, 0 quando a chave já existia; ausente no replay) |
 | GET `/api/student/native-forms/results` | Próprios resultados 3FM históricos; nunca respostas de outro aluno |
 
 `kind`: initial/followup/day/threefm/common. `content`: título, descrição, flag sintético, questões ordenadas e opcionais dimensões/devolutivas. Questão: `{id,title,type,required,options,min?,max?,dimension?,pillar?,weight,reverse}`. Opção: `{id,label,value?}`; valores e pesos só administrativos. Tipos short/long/single/multiple/boolean/scale. Respostas usam IDs de opções; booleano usa true/false textuais e escala usa decimal em formato invariável. Resultado e pontos são calculados exclusivamente no servidor. Respostas finais e versão publicada imutáveis; conflitos de revisão retornam 409. Calendário/janela/acesso são revalidados em cada operação. A consulta administrativa não autoriza edição das respostas.
