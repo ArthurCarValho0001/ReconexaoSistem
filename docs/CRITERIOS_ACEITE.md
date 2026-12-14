@@ -49,3 +49,22 @@ Fixtures de API controlada não substituem os fluxos locais reais com servidor e
 Aplicam-se os seis [critérios consolidados](FORMULARIOS_NATIVOS.md) e a [matriz de rastreabilidade](FORMULARIOS_NATIVOS_RASTREABILIDADE.md). A mudança não dá aceite automático a C09–C15/C23/C24/C25/C29; provas nativas e legadas devem ser distinguidas. Instrumento, matriz e vetores oficiais continuam condição de homologação metodológica, sem impedir o motor sintético isolado. Aceite pertence a Arthur.
 
 D33 substitui os critérios específicos do provedor anterior pelos critérios nativos acima, preservando suas finalidades de identidade, completude, calendário, privacidade e idempotência. A integração externa retirada deve responder404, inclusive quando antigas flags são enviadas ao ambiente. Dados/migrações históricos não são apagados.
+
+## Registro de execução — homologação independente de 14/12/2026
+
+Commit: main `c041c28` (PRs #13 e #14). Ambiente: Chrome real com API e PostgreSQL reais, em banco temporário isolado no cluster Test; regressão em `reconexao_test`. Development sem escrita. Os resultados abaixo são técnicos/locais e **não** são aceite formal, que pertence a Arthur. [Evidência](evidencias/HOMOLOGACAO_FORMULARIOS_NATIVOS_2026_12_14.md).
+
+| ID | Resultado | Como foi verificado |
+|---|---|---|
+| C09 | PASSOU | Simulação e rascunho sem conclusão nem pontos; campos `points`/`result` injetados ignorados |
+| C10 | PASSOU | `userId` injetado ignorado; rascunho de B invisível para A; identidade só da sessão |
+| C11 | PASSOU | 12 envios simultâneos resultaram em 1 conclusão e +10; replay sem pontos; nova versão da atividade não pontua |
+| C12 | PASSOU | Edição de publicado 409; triggers bloqueiam UPDATE/DELETE por SQL; versão iniciada mantida após nova publicação |
+| C13 | PASSOU | Day com 4 perguntas recusado; Day só na data de Brasília; listado apenas no dia |
+| C14 | PASSOU (automatizado) | `DayAndFollowupEnforceCalendarAtServerAndDailyUniqueKey` |
+| C15 | PASSOU | Gate: catálogo, pontos e acompanhamento 403 antes do inicial; acompanhamento indisponível a 30 dias − 5 min e disponível a 31 dias |
+| C16 | PASSOU | 200 pontos liberaram módulo e exercício do Reconexão II no navegador |
+| C23 | NÃO EXECUTADO (oficial) | Só vetores sintéticos; cálculo conferido manualmente (95,12% / 81,82% / 77,78%). Aguarda P08 |
+| C24 | PARCIAL | Publicação inválida recusada (teste automatizado `ThreeFmNativePublishesValidConfigurationAndStoresOwnImmutableResult`) e resultado histórico imutável com instrumento sintético; instrumento oficial pendente |
+| C25 | PASSOU | Anônimo 401; aluno em rotas admin 403; aluno sem respostas brutas finais; histórico 3FM só próprio; CSV neutralizado |
+| C29 | PARCIAL | Desktop 1440 e celular 390/412 sem rolagem horizontal nos fluxos de formulários; revisão visual P18 e acessibilidade completa pendentes |
