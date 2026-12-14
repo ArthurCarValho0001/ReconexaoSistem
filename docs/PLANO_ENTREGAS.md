@@ -1,6 +1,6 @@
 # Linha de entregas
 
-D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção em implementação; testes anteriores não comprovam esta alteração.
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
 
 13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Publicado no [PR#13](https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13), draft para revisão. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
 

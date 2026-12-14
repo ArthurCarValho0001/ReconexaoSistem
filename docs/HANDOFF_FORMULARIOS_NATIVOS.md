@@ -163,3 +163,7 @@ A lista abaixo é gerada do diff real contra origin/main; inclui documentação 
 - `tests/Reconexao.IntegrationTests/NativeFormsThreeFmFixtures.cs`
 - `tests/Reconexao.IntegrationTests/NativeFormsValidationTests.cs`
 - `docs/HANDOFF_FORMULARIOS_NATIVOS.md` (este documento de fechamento)
+
+## Fechamento vigente D33 —14/12/2026
+
+Integração retirada no commitd35c03b: sem OAuth/worker/importador/transporte/rotas/menus/scripts externos; ActivityModels/ActivityData substituem os nomes ativos anteriores e preservam tabelas/históricos. EF sem alteração pendente: não há migration nova. Backend175/175, navegador geral44/44, nativo real6/6 e controles30/54/10 passaram. Dev revalidado com backup e preservação de histórico/senhas; interface atual5183 exclusivamente nativa. Ver evidência RETIRADA_FORMS_D33 para comandos, capturas, redução justificada de testes e revisões independentes. As instruções anteriores de coexistência/pausa/sync deste documento são históricas e não devem ser executadas. Manter chaves históricas para recuperação de arquivos, sem reativar integração.
