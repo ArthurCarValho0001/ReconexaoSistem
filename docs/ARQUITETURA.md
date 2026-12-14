@@ -1,5 +1,7 @@
 # Arquitetura técnica aprovada na T00
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
+
 ## T04 — D27–D30 (05/11)
 
 Gate de entrada no servidor após autenticação/autorização, com permissões explícitas
@@ -144,3 +146,11 @@ Formulário em memória preserva erros de envio e limpa apenas após confirmaç�
 logout/perda de sessão desmonta conteúdo, consultas antigas são abortadas/descartadas.
 P03/P11 não foram resolvidas. Sem serviço externo, armazenamento de rascunho ou logs
 de conteúdo. Contratos, contagem Unicode e resultados em CONTRATOS_API/evidência T03.
+
+## D32 — motor nativo de formulários
+
+A [especificação consolidada](FORMULARIOS_NATIVOS.md) substitui a operação exclusiva Google por editor e preenchimento no monólito existente, sem novo fornecedor ou stack. Snapshot imutável por versão, rascunho por aluno/versão e resultado final preservado. A conclusão existente recebe fonte alternativa nativa em relação exclusiva com a fonte Google; ledger continua único. Autoria nativa vem da sessão, sem Google OAuth. Coexistência não remove importador, vault, vínculos ou registros legados. Reutilizar cálculo D31 do trabalho concorrente PR #12 sem integrar sua branch automaticamente. Aplicação de migrations e habilitação operacional definitiva dependem das provas registradas na evidência.
+
+## Arquitetura vigente D33
+
+Monólito ASP.NET Core/.NET10, EF Core/PostgreSQL e React/TypeScript/Vite permanecem. Program registra somente autenticação local e notificações, sem cliente HTTP/OAuth/worker de formulários. NativeForms atende todas as categorias; EntryPolicy lê conclusão compartilhada, e LearningCatalog só anuncia NativeFormVersion. ActivityData fornece hash/auditoria locais. ActivityModels mantém integridade com dados arquivados; não é adaptador de integração. Provas externas de formulário deixam de ser dependência de aceite do motor nativo. Links de reuniões Meet/Zoom continuam independentes.

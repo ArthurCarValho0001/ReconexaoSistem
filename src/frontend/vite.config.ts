@@ -9,7 +9,7 @@ export default defineConfig(({ command }) => ({
       key: readFileSync(fileURLToPath(new URL('../../local-data/https.key', import.meta.url))),
     },
     proxy: { '/api': {
-      target: 'https://localhost:5001', secure: true,
+      target: process.env.RECONEXAO_API_URL ?? 'https://localhost:5001', secure: true,
       ca: readFileSync(fileURLToPath(new URL('../../local-data/https.pem', import.meta.url)), 'utf8'),
     } },
   } : undefined,

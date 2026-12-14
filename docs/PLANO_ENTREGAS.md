@@ -1,5 +1,9 @@
 # Linha de entregas
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
+
+13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Publicado no [PR#13](https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13), draft para revisão. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
 Em 10/12 a homologação integrada com API e PostgreSQL reais confirmou 206/206 no VSTest, 47/47 no Playwright real, 54/54 no controlado, o ensaio de restauração em Test, a migration PointAwardOwner com FKs validadas e os dois retestes administrativos. Três defeitos e um aviso de segurança NuGet foram corrigidos. Dev persistente migrado com backup prévio. [Evidência da homologação](evidencias/HOMOLOGACAO_CLAUDE_2026_12_10.md)
 
 Em 09/12 a cópia isolada confirmou a regressão integrada de 205 casos e o reteste do Day. Permanecem pendentes os dois percursos administrativos no navegador, a restauração documentada, a instalação do Vite corrigido e a demonstração persistente. [Evidência da continuidade](evidencias/CONTINUIDADE_2026_12_09.md)
@@ -44,7 +48,7 @@ sem prometer durações inventadas.
 | T01 | Fundacao executavel | T00 aprovada | [Abrir](../prompts/01_FUNDACAO.md) |
 | T02 | Autenticacao e sessoes | T01 | [Abrir](../prompts/02_AUTENTICACAO.md) |
 | T03 | Relatos completos | T02; confirmar P03 para gate final | [Abrir](../prompts/03_RELATOS.md) |
-| T04 | Forms: prova e contrato | T02; conta/configuracao Google para parte real | [Abrir](../prompts/04_FORMS_PROVA.md) |
+| T04 | ARQUIVO: integração externa retirada por D33 | Histórico preservado; não executar antigos roteiros | [Histórico](../prompts/04_FORMS_PROVA.md) |
 | T05 | Ledger e progressao | T02; contrato T04; P03 para gate final | [Abrir](../prompts/05_PONTOS.md) |
 | T06 | Conteudos, lives e turmas | T02/T05; T04 para vinculos de atividades | [Abrir](../prompts/06_CONTEUDOS_TURMAS.md) |
 | T07 | Compra, ativacao e reversao | T02/T05; gateway aprovado para parte real | [Abrir](../prompts/07_CHECKOUT.md) |
@@ -304,3 +308,7 @@ Nenhuma entrega de integração vira ACEITA se apenas o adapter fake funciona. C
 - Dependências: T12 aprovada; autorizacao de publicacao.
 - Trabalho: Preparar release e plano revisavel de deploy/migrations/rollback, publicar so mediante autorizacao especifica. Transferir controle de contas, codigo e documentacao, validar operacao em producao com smoke test sem dados indevidos. Registrar aceite e inicio das corretivas. Não contratar manutencao ou serviço pago por conta propria.
 - Saída: C27/C28 e checklist de handover; status de cada limitacao e responsavel documentados.
+
+## Entrega D32 — gerenciador nativo
+
+Entrega única transversal autorizada por Arthur em 13/12/2026: motor/editor/preenchimento/versionamento de formulários, integração das categorias, 3FM e coexistência Google. Executar incrementos internos sem reabrir aprovações técnicas ordinárias. Base main `1fb907f`; branch `feat/native-forms-platform`. [Especificação e critérios](FORMULARIOS_NATIVOS.md), [evidência atual](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md). Baseline 206/206 real; validação final e aceite continuam separados.

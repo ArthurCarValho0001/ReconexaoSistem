@@ -47,7 +47,7 @@ public sealed class ReportTests : IAsyncLifetime
         }
         var initialActivity = "report-initial-" + Guid.NewGuid().ToString("N");
         foreach (var student in _users.Where(x => x.Role == "aluno"))
-            _initialRegistrations.Add(await EntryTestFixtures.InitialCompletion(db, scope.ServiceProvider.GetRequiredService<GoogleVault>(), student.Id, _users[2].Id, initialActivity, DateTimeOffset.UtcNow.AddHours(-1)));
+            _initialRegistrations.Add(await EntryTestFixtures.InitialCompletion(db, student.Id, _users[2].Id, initialActivity, DateTimeOffset.UtcNow.AddHours(-1)));
     }
 
     public async Task DisposeAsync()

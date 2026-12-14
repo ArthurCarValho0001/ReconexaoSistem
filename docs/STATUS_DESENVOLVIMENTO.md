@@ -1,5 +1,9 @@
 # Estado do desenvolvimento integral
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
+
+13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Publicado no [PR#13](https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13), draft para revisão. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
 Em 13/12 o SDK .NET 10.0.405 e os runtimes 10.0.16 foram instalados a partir do canal oficial, e o `global.json` passou a fixar 10.0.405. A API passou a rodar em 10.0.16, com regressão 206/206, nenhum pacote vulnerável e Google Forms funcionando em Dev. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
 
 Em 13/12 Arthur reautorizou a conta Google proprietária em Dev, e os três formulários sincronizaram sem erro. Respostas, revisões e conclusões ficaram idênticas ao backup de 10/12, sem duplicação e sem pontos lançados. A pendência da autorização expirada está encerrada; as provas reais com novos envios seguem pendentes. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
@@ -24,13 +28,13 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C06 | Aceito anteriormente | Aceite histórico. AuthTests e ReportTests passaram para perfis e recursos privados. | Auth.cs / /api/auth, AuthPanel.tsx / AuthTests.cs, ReportTests.cs |
 | C07 | Aceito anteriormente | Aceite histórico. ReportTests passou com validação Unicode e ausência de pontos. | Reports.cs / área de relatos / ReportTests.cs |
 | C08 | Aceito anteriormente | Aceite histórico. Consulta administrativa e paginação passaram em ReportTests. | Reports.cs / área de relatos / ReportTests.cs |
-| C09 | Parcial | Gate depende de conclusão importada. Regressão atual do retorno visual pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C10 | Parcial | Provas reais históricas da conta vinculada. Reautorização Google concluída em 13/12; novas provas dependem de novo envio real. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C11 | Parcial | Conclusão única e ledger idempotente implementados. Provas anteriores de reprocessamento preservadas. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C12 | Parcial | Versão incompatível tratada na importação. Prova Google real e configuração 3FM pendentes. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C13 | Parcial | Dia pelo horário de Brasília. Prova pelo link direto Google antes/depois da janela pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C14 | VALIDADO_INTEGRACAO | Dois Forms no mesmo dia concederam uma pontuação. Focal 10/10 e regressão completa 205/205. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
-| C15 | Parcial | Gate e calendário preservados. Aceite do incremento P03–P06. Prova real de acompanhamento pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
+| C09 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C10 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C11 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C12 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C13 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C14 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
+| C15 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
 | C16 | Implementado | Testes de lógica cobrem 199/200 e vigência. Regressão integrada da abertura do catálogo II pendente. | LearningAccess.cs, Points.cs, PointsRanking.cs / /api/admin/ranking, PointsPanel.tsx / EntryPolicyTests.cs, LearningLogicTests.cs |
 | C17 | Implementado | Importação concorrente com PostgreSQL preservou um lançamento. Testes de clique e replay também passaram. | LearningAccess.cs, Points.cs, PointsRanking.cs / /api/admin/ranking, PointsPanel.tsx / EntryPolicyTests.cs, LearningLogicTests.cs |
 | C18 | Parcial | Gravação privada no TestServer confirmou 3.999/4.000 ms, replay e dez pontos. Falta reprodução pelo player com vídeo completo e provedor. | LearningVideos.cs, LearningCatalog.cs / /api/admin/videos, /api/student/videos, PrivateFileUpload.tsx / LearningLogicTests.cs, PrivateMaterialTests.cs |
@@ -38,9 +42,9 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C20 | Parcial | CatalogExerciseTests comprovou preservação de fatos e ledger após alterações de publicação e arquivo. Proteção do módulo com histórico segue em aberto. | LearningCatalog.cs, Points.cs / /api/student/catalog / CatalogExerciseTests.cs |
 | C21 | Implementado | Última vaga e limite de capacidade validados com transações concorrentes. P13 continua pendente. | LearningClasses.cs / /api/admin/classes, OperationsPanels.tsx / EntryPolicyTests.cs |
 | C22 | Parcial | PDF e MP4 privados com autorização administrativa e limites locais. Verificação isolada de concorrência, cancelamento e tamanho de MP4. Reprodução real, provedor e limites P10/P12 pendentes. | LearningVideos.cs, LearningCatalog.cs / /api/admin/videos, /api/student/videos, PrivateFileUpload.tsx / LearningLogicTests.cs, PrivateMaterialTests.cs |
-| C23 | Bloqueado | Cálculo 3FM depende dos vetores oficiais P08. | Especificação P08 pendente / Sem cálculo oficial disponível / Vetores oficiais pendentes |
-| C24 | Bloqueado | Editor e versionamento de resultado dependem da especificação oficial P08. | Especificação P08 pendente / Sem cálculo oficial disponível / Vetores oficiais pendentes |
-| C25 | Parcial | Perfis e consultas T04 preservados. Prova integrada completa pendente. | EntryPolicy.cs, GoogleFormsImporter.cs / GooglePanel.tsx, StudentEntryPanel.tsx / EntryPolicyTests.cs, GoogleIntegrationTests.cs |
+| C23 | Parcial / VALIDADO_LOCAL nativo | Motor decimal e relatório sintéticos testados; instrumento/matriz/vetores oficiais e homologação pendentes. | ThreeFmEngine.cs, NativeFormsValidation.cs, NativeThreeFmResult.tsx / NativeFormsThreeFmEngineTests e E2E nativo |
+| C24 | Parcial / VALIDADO_LOCAL nativo | Editor nativo completo e versões/resultados protegidos; sem publicação de instrumento oficial ou aceite. | NativeForms.cs, NativeFormsPanel.tsx / NativeFormsTests e native-forms.spec.ts |
+| C25 | Parcial / VALIDADO_LOCAL nativo | D33: testes locais reais passaram; sem aceite. Contrato exclusivamente nativo. | EntryPolicy/NativeForms/ActivityCompletion; testes175 e E2E6; evidência RETIRADA_FORMS_D33 |
 | C26 | Implementado | Extrato e ranking exercitados na regressão. P15 permanece pendente. | LearningAccess.cs, Points.cs, PointsRanking.cs / /api/admin/ranking, PointsPanel.tsx / EntryPolicyTests.cs, LearningLogicTests.cs |
 | C27 | Parcial | Player de arquivos locais só em Development. Prova de produção, auditoria de publicação e política de retenção pendentes. | Program.cs, Auth.cs / Rotas autenticadas e adaptadores locais / AuthTests.cs, NotificationTests.cs |
 | C28 | Parcial | Em 10/12 o ensaio passou no PostgreSQL Test com 38 tabelas e 13 sequências conferidas. Recuperação em outro cluster pendente. | scripts/verify-test-restore.mjs / Operação local / Ensaio real pendente |
@@ -50,9 +54,7 @@ O Chrome confirmou login de aluno e administrador, revogação de sessão do alu
 | C32 | Parcial | Oferta preservada em replay no Test. A correção dos centavos na interface passou em três larguras. Em 10/12 o valor salvo e relido no PostgreSQL manteve os centavos e o formato 1.234,56 passou a ser aceito. Gateway e P19 seguem pendentes. | RenewalPricing.cs, PurchasePayments.cs / /api/admin/renewal-price, OperationsPanels.tsx / PurchaseActivationTests.cs; P19 pendente |
 | C33 | Bloqueado | Contagem de renovação antecipada/tardia e fronteiras P19. | RenewalPricing.cs, PurchasePayments.cs / /api/admin/renewal-price, OperationsPanels.tsx / PurchaseActivationTests.cs; P19 pendente |
 
-**Resumo:** 4 aceitos anteriormente, 6 implementados com prova integrada
-pendente, 20 parciais e 3 bloqueados. Aceite registrado
-permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do projeto.
+Os aceites históricos permanecem distintos da validação D33. Os resultados anteriores não devem ser usados para declarar a integração retirada como vigente; consultar a evidência D33 para a revisão atual.
 
 ## Retomada
 
@@ -72,3 +74,7 @@ permanece em 4/33 (12,1%). A matriz mede critérios, não esforço total do proj
 
 Ver [evidência desta rodada](evidencias/CATALOGO_OPERACAO_E_PAGAMENTOS.md)
 e [evidência do ledger de Forms](evidencias/LEDGER_FORMS_E_NAVEGACAO.md).
+
+## D32 — transição nativa em andamento
+
+Gerenciador nativo autorizado na missão de 13/12/2026. Não exige mais Google Forms para novos questionários nem espera pelas perguntas oficiais para construir infraestrutura 3FM. C23/C24 continuam sem aceite e dependem de homologação do instrumento/matriz/vetores finais. A [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md) distingue baseline, código e validação final. Não reinterpretar referências históricas acima como estado atual da nova entrega.

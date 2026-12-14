@@ -17,7 +17,7 @@ namespace Reconexao.Api.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.13")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -423,10 +423,13 @@ namespace Reconexao.Api.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("RegistrationId")
+                    b.Property<Guid?>("NativeSubmissionId")
                         .HasColumnType("uuid");
 
-                    b.Property<long>("RevisionId")
+                    b.Property<Guid?>("RegistrationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("RevisionId")
                         .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("SubmittedAt")
@@ -437,6 +440,9 @@ namespace Reconexao.Api.Migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("NativeSubmissionId")
+                        .IsUnique();
 
                     b.HasIndex("RegistrationId");
 
@@ -452,7 +458,9 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("GoogleActivityCompletion", t =>
                         {
-                            t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup')");
+                            t.HasCheckConstraint("CK_Completion_Source", "(\"RegistrationId\" IS NOT NULL AND \"RevisionId\" IS NOT NULL AND \"NativeSubmissionId\" IS NULL) OR (\"RegistrationId\" IS NULL AND \"RevisionId\" IS NULL AND \"NativeSubmissionId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup', 'threefm')");
                         });
                 });
 
@@ -473,7 +481,7 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("GoogleActivityDefinition", t =>
                         {
-                            t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup')");
+                            t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup', 'threefm')");
                         });
                 });
 
@@ -987,6 +995,157 @@ namespace Reconexao.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Reconexao.Api.NativeFormAudit", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<string>("ActorId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FormVersionId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("FormVersionId", "CreatedAt");
+
+                    b.ToTable("NativeFormAudit");
+                });
+
+            modelBuilder.Entity("Reconexao.Api.NativeFormVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActivityId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTimeOffset?>("ClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CreatedBy")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly?>("DayDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<Guid?>("LessonId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ModuleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("OpensAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedBy");
+
+                    b.HasIndex("LessonId");
+
+                    b.HasIndex("ModuleId");
+
+                    b.HasIndex("ActivityId", "Kind");
+
+                    b.HasIndex("ActivityId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("NativeFormVersion", t =>
+                        {
+                            t.HasCheckConstraint("CK_NativeForm_Day", "(\"Kind\" = 'day') = (\"DayDate\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_NativeForm_Placement", "num_nonnulls(\"ModuleId\",\"LessonId\") <= 1 AND (\"Kind\" = 'common' OR num_nonnulls(\"ModuleId\",\"LessonId\") = 0)");
+
+                            t.HasCheckConstraint("CK_NativeForm_State", "\"Status\" IN ('draft','published','archived') AND \"Version\" > 0 AND \"Revision\" > 0");
+
+                            t.HasCheckConstraint("CK_NativeForm_Window", "\"OpensAt\" IS NULL OR \"ClosesAt\" IS NULL OR \"OpensAt\" < \"ClosesAt\"");
+                        });
+                });
+
+            modelBuilder.Entity("Reconexao.Api.NativeSubmission", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("FormVersionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProtectedAnswers")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ProtectedResult")
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FormVersionId");
+
+                    b.HasIndex("UserId", "FormVersionId")
+                        .IsUnique();
+
+                    b.ToTable("NativeSubmission");
+                });
+
             modelBuilder.Entity("Reconexao.Api.NotificationEmail", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1038,9 +1197,9 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("NotificationEmails", null, t =>
                         {
-                            t.HasCheckConstraint("CK_NotificationEmail_Source", "(\"Kind\" = 'activation' AND \"InvitationId\" IS NOT NULL AND \"StudentId\" IS NULL AND \"AccessEndsAt\" IS NULL)\nOR (\"Kind\" IN ('expires_soon', 'expired') AND \"InvitationId\" IS NULL AND \"StudentId\" IS NOT NULL AND \"AccessEndsAt\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_NotificationEmail_Source", "(\"Kind\" = 'activation' AND \"InvitationId\" IS NOT NULL AND \"StudentId\" IS NULL AND \"AccessEndsAt\" IS NULL)\r\nOR (\"Kind\" IN ('expires_soon', 'expired') AND \"InvitationId\" IS NULL AND \"StudentId\" IS NOT NULL AND \"AccessEndsAt\" IS NOT NULL)");
 
-                            t.HasCheckConstraint("CK_NotificationEmail_State", "\"Attempts\" >= 0 AND (\"Status\" IN ('pending', 'retry') AND \"CompletedAt\" IS NULL\nOR \"Status\" IN ('delivered', 'captured_local', 'cancelled') AND \"CompletedAt\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_NotificationEmail_State", "\"Attempts\" >= 0 AND (\"Status\" IN ('pending', 'retry') AND \"CompletedAt\" IS NULL\r\nOR \"Status\" IN ('delivered', 'captured_local', 'cancelled') AND \"CompletedAt\" IS NOT NULL)");
                         });
                 });
 
@@ -1145,7 +1304,7 @@ namespace Reconexao.Api.Migrations
 
                     b.ToTable("PointAwards", null, t =>
                         {
-                            t.HasCheckConstraint("CK_PointAward_Source", "(\"Kind\" IN ('initial', 'followup', 'common', 'day') AND \"CompletionId\" IS NOT NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'live' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NOT NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" = 'community' AND \"EventKey\" = 'whatsapp' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\nOR (\"Kind\" IN ('lesson', 'recording') AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NOT NULL)");
+                            t.HasCheckConstraint("CK_PointAward_Source", "(\"Kind\" IN ('initial', 'followup', 'common', 'day', 'threefm') AND \"CompletionId\" IS NOT NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\r\nOR (\"Kind\" = 'live' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NOT NULL AND \"VideoId\" IS NULL)\r\nOR (\"Kind\" = 'community' AND \"EventKey\" = 'whatsapp' AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NULL)\r\nOR (\"Kind\" IN ('lesson', 'recording') AND \"CompletionId\" IS NULL AND \"MeetingId\" IS NULL AND \"VideoId\" IS NOT NULL)");
 
                             t.HasCheckConstraint("CK_PointAward_Value", "\"Points\" = 10");
                         });
@@ -1448,17 +1607,20 @@ namespace Reconexao.Api.Migrations
 
             modelBuilder.Entity("Reconexao.Api.GoogleActivityCompletion", b =>
                 {
+                    b.HasOne("Reconexao.Api.NativeSubmission", null)
+                        .WithOne()
+                        .HasForeignKey("Reconexao.Api.GoogleActivityCompletion", "NativeSubmissionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("Reconexao.Api.GoogleFormRegistration", null)
                         .WithMany()
                         .HasForeignKey("RegistrationId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Reconexao.Api.GoogleResponseRevision", null)
                         .WithMany()
                         .HasForeignKey("RevisionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Reconexao.Api.AppUser", null)
                         .WithMany()
@@ -1595,6 +1757,62 @@ namespace Reconexao.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("Reconexao.Api.NativeFormAudit", b =>
+                {
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ActorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.NativeFormVersion", null)
+                        .WithMany()
+                        .HasForeignKey("FormVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reconexao.Api.NativeFormVersion", b =>
+                {
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedBy")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.CourseLesson", null)
+                        .WithMany()
+                        .HasForeignKey("LessonId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Reconexao.Api.CourseModule", null)
+                        .WithMany()
+                        .HasForeignKey("ModuleId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Reconexao.Api.GoogleActivityDefinition", null)
+                        .WithMany()
+                        .HasForeignKey("ActivityId", "Kind")
+                        .HasPrincipalKey("ActivityId", "Kind")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reconexao.Api.NativeSubmission", b =>
+                {
+                    b.HasOne("Reconexao.Api.NativeFormVersion", null)
+                        .WithMany()
+                        .HasForeignKey("FormVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Reconexao.Api.PaymentEvent", b =>
                 {
                     b.HasOne("Reconexao.Api.PurchaseOrder", null)
@@ -1606,12 +1824,6 @@ namespace Reconexao.Api.Migrations
 
             modelBuilder.Entity("Reconexao.Api.PointAward", b =>
                 {
-                    b.HasOne("Reconexao.Api.AppUser", null)
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("Reconexao.Api.GoogleActivityCompletion", null)
                         .WithOne()
                         .HasForeignKey("Reconexao.Api.PointAward", "CompletionId")
@@ -1621,6 +1833,12 @@ namespace Reconexao.Api.Migrations
                         .WithMany()
                         .HasForeignKey("MeetingId")
                         .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Reconexao.Api.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.HasOne("Reconexao.Api.LearningVideo", null)
                         .WithMany()

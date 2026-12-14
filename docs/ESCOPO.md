@@ -1,10 +1,6 @@
 # Escopo da primeira versão consolidada
 
-Decisões atuais 05/11, D27–D30: T04 inclui gate inicial no servidor, liberação
-do acompanhamento por 30 dias de calendário em Brasília e conclusão única por
-atividade sem pontos. Sem consulta própria/edição de respostas, substituição
-automática da válida ou conciliação retroativa nesta entrega. Atraso e recorrência
-posterior não aprovados; não gerar ciclos automaticamente. Preservar dados existentes.
+D33: operação de formulários exclusivamente nativa; preservar histórico e demais decisões aprovadas.
 
 ## Incluído por decisões atuais
 
@@ -13,10 +9,7 @@ login/recuperação/sessão única, compra única parcelável em checkout extern
 revogação e acesso manual. Conteúdos: módulos, aulas, upload de vídeo integrado,
 materiais/e-book, lives por links, gravações, avisos, Mediação de Conflito e turmas.
 
-Google Forms para exercícios e todos os questionários; importação de respostas,
-conclusão verificada e pontos idempotentes. Inicial obrigatório; acompanhamento de
-30 dias; Day por data; 3FM com resultados na plataforma e editor de vínculos/parâmetros
-limitado à fórmula oficial. Não há fórmula recebida neste kit.
+Gerenciador nativo para exercícios, Inicial, Acompanhamento, Day e3FM, com editor administrativo, versões imutáveis, autosave, simulação, resultados e pontuação transacional. Sem integração externa de formulários. Instrumento/matriz/vetores oficiais3FM pendentes de homologação.
 
 Ledger de pontos, progresso 40%, saldo individual, barra de 200, II sem nova compra,
 ranking só admin. Relatos opcionais com acesso administrativo. Dashboards e métricas
@@ -35,8 +28,7 @@ manutenção recorrente; produção audiovisual; migração em massa de acervo n
 
 ## Dependências não são entregas prontas
 
-Editor 3FM só pode ser finalizado após fórmula oficial e parâmetros permitidos.
-Forms só está pronto após prova de identidade, envio, importação e recuperação de falhas.
+Motor/editor3FM não dependem de perguntas oficiais para sua infraestrutura; publicação oficial depende do conteúdo e validação metodológica.
 Fornecedores pagos precisam de escolha/aprovação. Quantidade de aulas não é fixada no
 código; capacidade e consumo não são ilimitados.
 

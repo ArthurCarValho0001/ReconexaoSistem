@@ -15,7 +15,7 @@ async function login(page: Page, email: string) {
 test('aluno entra, nova sessão revoga a anterior e logout encerra', async ({ page, browser }) => {
   await login(page, 'aluno.a@example.test');
   await expect(page.getByText('Perfil: Aluno', { exact: true })).toBeVisible();
-  const other = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: 'https://localhost:5173' });
+  const other = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173' });
   try {
     const second = await other.newPage();
     await login(second, 'aluno.a@example.test');
@@ -43,7 +43,7 @@ test('admin usa perfil do servidor e credenciais inválidas são tratadas', asyn
 });
 
 test('recuperação local redefine senha, revoga sessão e rejeita reuso', async ({ page, browser }) => {
-  const authenticated = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: 'https://localhost:5173' });
+  const authenticated = await browser.newContext({ ignoreHTTPSErrors: true, baseURL: process.env.RECONEXAO_E2E_URL ?? 'https://localhost:5173' });
   try {
     const account = await authenticated.newPage();
     await login(account, 'aluno.b@example.test');
@@ -195,12 +195,12 @@ test('admin percorre os painéis com a API real e reencontra o aluno após recar
     ['Conteúdos', '/api/admin/catalog'], ['Reuniões e avisos', '/api/admin/events'],
     ['Turmas', '/api/admin/classes'], ['Comunidade', '/api/admin/community'],
     ['Acesso', '/api/admin/renewal-price'], ['Ranking', '/api/admin/ranking'],
-    ['Google Forms', '/api/admin/google/forms/status'],
+    ['Formulários', '/api/admin/native-forms'],
   ];
   for (const [title, endpoint] of panels) {
     const response = page.waitForResponse(r => new URL(r.url()).pathname === endpoint);
     await page.getByRole('navigation').getByRole('button', { name: title, exact: true }).click();
-    expect((await response).status(), endpoint).toBe(endpoint === '/api/admin/google/forms/status' ? 503 : 200);
+    expect((await response).status(), endpoint).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
   }
   await page.reload();
@@ -210,5 +210,8 @@ test('admin percorre os painéis com a API real e reencontra o aluno após recar
   await page.getByRole('button', { name: 'Buscar alunos' }).click();
   expect((await filtered).status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'aluno.a@example.test' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Google Forms', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Vínculo Google', exact: true })).toHaveCount(0);
+  expect((await page.request.get('/api/admin/google/forms/status')).status()).toBe(404);
   expect(errors).toEqual([]);
 });

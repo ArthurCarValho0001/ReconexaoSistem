@@ -1,8 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Reconexao.Api;
 using Xunit;
-
 namespace Reconexao.IntegrationTests;
 
 public sealed partial class EntryPolicyTests
@@ -12,63 +12,42 @@ public sealed partial class EntryPolicyTests
     [InlineData(true)]
     public async Task BoundExerciseUsesPublishedCatalogAndPreservesHistory(bool boundToLesson)
     {
-        using var owner = Client();
-        using var learner = Client();
-        await Login(owner, admin);
-        await Login(learner, student);
+        using var owner = Client(); using var learner = Client(); await Login(owner, admin); await Login(learner, student);
         await Initial(owner, clock.Now.AddMinutes(-1));
-        Assert.Equal(HttpStatusCode.OK, (await Post(owner, "/api/admin/learning/access/manual", new {
-            requestId = Guid.NewGuid(), email = student.Email, reason = "Fixture exercício"
-        })).StatusCode);
-        var moduleId = await AddModule(owner, 1, true);
-        Guid? lessonId = null;
-        async Task<HttpResponseMessage> SaveLesson(bool archived) => await Post(owner, "/api/admin/catalog/lessons", new {
-            id = lessonId, moduleId, title = "Fixture aula", position = 0, published = !archived, archived
-        });
-        if (boundToLesson)
-        {
-            using var created = await SaveLesson(false);
-            Assert.Equal(HttpStatusCode.OK, created.StatusCode);
-            lessonId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
-        }
-        var exercise = await Register(owner, "common", moduleId: boundToLesson ? null : moduleId, lessonId: lessonId);
+        Assert.Equal(HttpStatusCode.OK, (await Post(owner, "/api/admin/learning/access/manual", new { requestId = Guid.NewGuid(), email = student.Email, reason = "Fixture exercício" })).StatusCode);
+        var moduleId = await AddModule(owner, 1, true); Guid? lessonId = null;
+        async Task SaveModule(bool published) => Assert.Equal(HttpStatusCode.OK, (await Post(owner, "/api/admin/catalog/modules", new { id = moduleId, level = 1, title = "Fixture exercício", position = 0, published })).StatusCode);
+        async Task<HttpResponseMessage> SaveLesson(bool archived) => await Post(owner, "/api/admin/catalog/lessons", new { id = lessonId, moduleId, title = "Fixture aula", position = 0, published = !archived, archived });
+        if (boundToLesson) lessonId = (await (await SaveLesson(false)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        var content = new NativeContent("FICTICIO exercício", "Somente Test", true, [new NativeQuestion("q1", "FICTICIO", "short", true, [])]);
+        var create = await Post(owner, "/api/admin/native-forms", new NativeFormInput("native-bound-" + Guid.NewGuid().ToString("N"), "common", content, ModuleId: boundToLesson ? null : moduleId, LessonId: lessonId));
+        Assert.Equal(HttpStatusCode.Created, create.StatusCode); var form = await create.Content.ReadFromJsonAsync<JsonElement>(); var id = form.GetProperty("id").GetGuid();
+        Assert.Equal(HttpStatusCode.OK, (await Post(owner, $"/api/admin/native-forms/{id}/publish", new { revision = 1 })).StatusCode);
+        var route = $"/api/student/native-forms/{id}";
         var catalog = await learner.GetFromJsonAsync<JsonElement>("/api/student/catalog");
-        Assert.Contains(catalog.GetProperty("exercises").EnumerateArray(), item => item.GetProperty("registrationId").GetGuid() == exercise.Id);
-        Assert.Equal(HttpStatusCode.OK, (await learner.GetAsync($"/api/student/forms/{exercise.Id}/open")).StatusCode);
-        var submitted = DateTimeOffset.UtcNow;
-        Assert.Equal(HttpStatusCode.OK, (await Post(owner, "/api/admin/catalog/modules", new {
-            id = moduleId, level = 1, title = "Fixture exercício", position = 0, published = false
-        })).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await learner.GetAsync($"/api/student/forms/{exercise.Id}/open")).StatusCode);
-        google.Forms[exercise.Form].Responses = [Response("eligible", googleEmail, submitted)];
-        await Sync(owner, exercise.Id);
-        var fact = Assert.Single(await Facts(), item => item.ActivityId == exercise.Activity);
-        async Task<string> PointsHistory() => (await learner.GetFromJsonAsync<JsonElement>("/api/pontos/meus")).GetRawText();
-        var history = await PointsHistory();
-        foreach (var published in new[] { true, false, true })
+        Assert.Contains(catalog.GetProperty("nativeExercises").EnumerateArray(), item => item.GetProperty("id").GetGuid() == id);
+        await SaveModule(false);
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync(route)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Post(learner, route + "/submit", new NativeAnswerInput(0, new() { ["q1"] = ["FICTICIO"] }))).StatusCode);
+        await SaveModule(true);
+        Assert.Equal(HttpStatusCode.OK, (await Post(learner, route + "/submit", new NativeAnswerInput(0, new() { ["q1"] = ["FICTICIO"] }))).StatusCode);
+        var fact = Assert.Single(await Facts(), x => x.ActivityId == form.GetProperty("activityId").GetString());
+        var points = (await learner.GetFromJsonAsync<JsonElement>("/api/pontos/meus")).GetRawText();
+        foreach (var published in new[] { false, true, false, true })
         {
-            using var saved = await Post(owner, "/api/admin/catalog/modules", new {
-                id = moduleId, level = 1, title = "Fixture exercício", position = 0, published
-            });
-            Assert.Equal(HttpStatusCode.OK, saved.StatusCode);
-            await Sync(owner, exercise.Id);
-            var preserved = Assert.Single(await Facts(), item => item.ActivityId == exercise.Activity);
-            Assert.Equal((fact.Id, fact.RevisionId, fact.AcceptedAt), (preserved.Id, preserved.RevisionId, preserved.AcceptedAt));
-            Assert.Equal(history, await PointsHistory());
-            using var open = await learner.GetAsync($"/api/student/forms/{exercise.Id}/open");
-            Assert.Equal(published ? HttpStatusCode.Forbidden : HttpStatusCode.NotFound, open.StatusCode);
+            await SaveModule(published);
+            var preserved = Assert.Single(await Facts(), x => x.Id == fact.Id);
+            Assert.Equal((fact.NativeSubmissionId, fact.AcceptedAt), (preserved.NativeSubmissionId, preserved.AcceptedAt));
+            Assert.Equal(points, (await learner.GetFromJsonAsync<JsonElement>("/api/pontos/meus")).GetRawText());
+            var visible = await learner.GetFromJsonAsync<JsonElement>("/api/student/catalog");
+            Assert.Equal(published, visible.GetProperty("nativeExercises").EnumerateArray().Any(x => x.GetProperty("id").GetGuid() == id));
         }
-        if (boundToLesson)
+        if (boundToLesson) foreach (var archived in new[] { true, false })
         {
-            foreach (var archived in new[] { true, false })
-            {
-                using var changed = await SaveLesson(archived);
-                Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
-                var current = await learner.GetFromJsonAsync<JsonElement>("/api/student/catalog");
-                Assert.Equal(!archived, current.GetProperty("exercises").EnumerateArray().Any(row => row.GetProperty("registrationId").GetGuid() == exercise.Id));
-                Assert.Equal(history, await PointsHistory());
-                Assert.Contains(await Facts(), item => item.Id == fact.Id && item.RevisionId == fact.RevisionId);
-            }
+            Assert.Equal(HttpStatusCode.OK, (await SaveLesson(archived)).StatusCode);
+            var visible = await learner.GetFromJsonAsync<JsonElement>("/api/student/catalog");
+            Assert.Equal(!archived, visible.GetProperty("nativeExercises").EnumerateArray().Any(x => x.GetProperty("id").GetGuid() == id));
+            Assert.Equal(points, (await learner.GetFromJsonAsync<JsonElement>("/api/pontos/meus")).GetRawText());
         }
     }
 }

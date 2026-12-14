@@ -3,8 +3,6 @@ import { randomBytes } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { googleEnvironment } from './google-local.mjs';
-import { repairGoogleProofLink } from './google-dev-link-repair.mjs';
 import { verifyTestRestore } from './verify-test-restore.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -106,10 +104,9 @@ function setup() {
 }
 function apiEnv(kind = 'dev') {
   return {
-    Google__Enabled: 'false',
     ASPNETCORE_ENVIRONMENT: kind === 'test' ? 'Test' : 'Development',
     ConnectionStrings__Database: databaseConnection(kind),
-    ASPNETCORE_URLS: 'https://localhost:5001',
+    ASPNETCORE_URLS: process.env.RECONEXAO_API_URL ?? 'https://localhost:5001',
     ASPNETCORE_Kestrel__Certificates__Default__Path: path.join(data, 'https.pem'),
     ASPNETCORE_Kestrel__Certificates__Default__KeyPath: path.join(data, 'https.key'),
     Auth__KeysPath: path.join(data, `keys-${kind}`),
@@ -159,7 +156,6 @@ try {
     case 'test-db-up': compose('test', ['config', '--quiet']); compose('test', ['up', '-d', '--wait', 'db']); break;
     case 'test-db-discard': compose('test', ['down']); break;
     case 'verify-storage': verifyStorage(); break;
-    case 'verify-t04-dev': run(process.execPath, ['scripts/verify-t04-dev.mjs']); break;
     case 'verify-persistence': persistenceProof(); break;
     case 'verify-test-restore': verifyTestRestore(docker); break;
     case 'db-info': compose('dev', ['exec', '-T', 'db', 'psql', '-v', 'ON_ERROR_STOP=1', '-U', 'reconexao_dev_owner', '-d', 'reconexao_dev', '-c', 'SELECT version(); SHOW data_directory; SELECT count(*) FROM "FoundationMarkers";']); break;
@@ -171,8 +167,6 @@ try {
     case 'migrate': run('dotnet', ['ef', 'database', 'update', '--project', project], apiEnv()); break;
     case 'migrate-test': run('dotnet', ['ef', 'database', 'update', '--project', project], apiEnv('test')); break;
     case 'api': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], apiEnv()); break;
-    case 'api-google': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], { ...apiEnv(), ...googleEnvironment(root) }); break;
-    case 'repair-google-proof-link': await repairGoogleProofLink(root, docker, apiEnv()); break;
     case 'api-test': run('dotnet', ['run', '--no-build', '--no-launch-profile', '--project', project], apiEnv('test')); break;
     case 'test-entry-prepare': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'prepare'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;
     case 'test-entry-cleanup': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'cleanup'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;

@@ -55,3 +55,8 @@ acesso com os papéis da aplicação e rollback da publicação antes de aceitar
 ## Validade e renovação
 
 Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloquear conteúdos e manter caminho de renovação. Checkout deve distinguir compra inicial/renovação e validar confirmação idempotente. Agendar avisos persistentes 60 dias antes e no vencimento por e-mail e plataforma, com retry, reconciliação e alertas. Não depender de visita do aluno para enviar. Guardar preço do pedido e períodos anteriores. P19–P22 bloqueiam os comportamentos ainda indefinidos.
+
+
+## Formulários nativos
+
+Operação exclusivamente no Reconexão: sem OAuth, autorização de proprietário, sincronização ou credenciais de fornecedor de formulários. Manter as chaves Auth/Data Protection persistentes para respostas nativas e preservar o arquivo de dados anteriores/backsups. Dados legados não são removidos ou reprocessados. Migrações em Test antes de Dev, backup antes de atualizar Dev; nenhum descarte automático de histórico. Links de reuniões Meet/Zoom permanecem independentes.

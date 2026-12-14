@@ -3,12 +3,7 @@
 IDs R abaixo são novos; os RF/RN antigos estão mapeados em `DECISOES.md`.
 APROVADO não significa implementado. PENDENTE bloqueia só o trecho afetado.
 
-Atualização 05/11: D27–D30 prevalecem sobre propostas anteriores de P03–P06.
-R18 usa 30 dias de calendário em America/Sao_Paulo, preservando horário local do
-envio válido; não 720h. Gate pré-inicial permite só conta/vínculo/inicial/ajuda/
-logout/regularização ao aluno e mantém admin. R15–R17 preservam extras sem substituir
-conclusão válida; aluno sem consulta própria/edição nesta versão. Sem conciliação
-retroativa de respostas anteriores ao vínculo. Atraso/recorrência ficam pendentes.
+Autoridade atual: D33, operação exclusivamente nativa. D27/D28/D29 preservam gate, calendário e privacidade. Respostas e pontos anteriores permanecem históricos, sem reaproveitar autorias ausentes ou recalcular benefícios.
 
 | ID | Estado | Comportamento |
 |---|---|---|
@@ -25,13 +20,13 @@ retroativa de respostas anteriores ao vínculo. Atraso/recorrência ficam penden
 | R11 | APROVADO | Lives externas, gravações e avisos de alterações; clique registra acesso, não presença |
 | R12 | APROVADO | Turmas com vagas e alocação administrativa, sem exceder capacidade concorrente |
 | R13 | APROVADO | Comunidade somente link WhatsApp; retirada do grupo não é automática |
-| R14 | APROVADO | Admin cria perguntas no Google Forms e cadastra atividade/versão no Reconexão |
-| R15 | APROVADO | Conta Google verificada e vinculada; importar todas as respostas para consulta autorizada |
+| R14 | APROVADO | Admin cria, configura, publica e versiona os formulários no Reconexão |
+| R15 | APROVADO | Identidade pela sessão; respostas nativas persistidas no servidor para consulta autorizada, com dados anteriores preservados |
 | R16 | APROVADO | Conferir submissão no servidor, tipo, versão, elegibilidade e completude antes de pontuar |
 | R17 | APROVADO | Formulário com respostas tem nova versão para mudanças, sem pontuar de novo a mesma atividade |
 | R18 | APROVADO | Inicial obrigatório com gate D27; acompanhamento após 30 dias de calendário America/Sao_Paulo desde envio válido, preservando horário local. Atraso/recorrência continuam pendentes (P23); não usar 720h |
 | R19 | APROVADO | Day: cinco perguntas variáveis por data, envio só no dia de Brasília, 10 pontos; ausência não bloqueia |
-| R20 | APROVADO | 3FM respondido no Google, calculado/exibido no Reconexão; rascunho/retomada deve ser validado no fluxo Google |
+| R20 | APROVADO | 3FM criado, respondido e calculado no Reconexão; rascunho e retomada no servidor |
 | R21 | APROVADO | 3FM edita vínculos/parâmetros previstos na fórmula oficial; versão imutável dos resultados |
 | R22 | APROVADO | 3FM concede 10 pontos uma vez; não inventar número variável, fórmulas ou novas tentativas sem decisão |
 | R23 | APROVADO | Novos formulários comuns completos concedem 10 pontos uma vez por aluno/atividade |
@@ -43,7 +38,7 @@ retroativa de respostas anteriores ao vínculo. Atraso/recorrência ficam penden
 | R29 | APROVADO | Dashboards: totais, inatividade >=30 dias, entradas, status e progresso, sem fabricar presença/evasão |
 | R30 | APROVADO | Descontos/condições administráveis preservam a compra contratada; detalhamento pendente |
 | R31 | APROVADO | Identidade visual azul-escuro/preto, logo R, responsivo e navegação simples; protótipo é referência |
-| R32 | APROVADO por D27 | Antes do inicial permitir conta, vínculo Google, inicial, ajuda, logout e regularização; bloquear demais funções aluno no servidor, preservando admin |
+| R32 | APROVADO por D27 | Antes do inicial permitir conta, inicial, ajuda, logout e regularização; bloquear demais funções aluno no servidor, preservando admin |
 | R33 | PARCIALMENTE RESOLVIDO por D31 | Metodologia aprovada por Arthur em [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md); receber 40 perguntas/alternativas e preparar matriz, agregação e vetores finais antes da publicação real |
 | R34 | PENDENTE | Retenção, exportação/exclusão, operação em encerramento e dados fora da plataforma |
 
@@ -54,3 +49,6 @@ separada por ambiente. Metas de desempenho/recuperação/compatibilidade ainda s
 ## Complemento aprovado em 31/10/2026
 
 Avisos por e-mail e na plataforma 60 dias antes e no vencimento; preço da renovação configurável pelo admin e apresentado antes de pagar. Ver D24–D26 e P19–P22.
+
+
+D33 retira a integração externa de formulários e os comandos de OAuth/sincronização. Histórico não autoriza reativar essa dependência. Ver FORMULARIOS_NATIVOS.md.

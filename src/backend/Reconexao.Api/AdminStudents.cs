@@ -21,7 +21,7 @@ internal static class AdminStudents
                 user.Id, user.Email, user.LastLoginAt,
                 activeUntil = db.Set<LearningGrant>().Where(grant => grant.StudentId == user.Id && grant.StartsAt <= now &&
                     grant.RevokedAt == null && grant.EndsAt > now).Max(grant => (DateTimeOffset?)grant.EndsAt),
-                initialCompleted = db.Set<GoogleActivityCompletion>().Any(done => done.UserId == user.Id && done.Kind == "initial"),
+                initialCompleted = db.Set<ActivityCompletion>().Any(done => done.UserId == user.Id && done.Kind == "initial"),
                 points = db.Set<PointAward>().Where(award => award.UserId == user.Id).Sum(award => (long)award.Points),
                 classes = (from enrollment in db.Set<ClassEnrollment>()
                            join cohort in db.Set<LearningClass>() on enrollment.ClassId equals cohort.Id

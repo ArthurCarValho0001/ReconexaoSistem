@@ -119,13 +119,17 @@ internal static class LearningCatalog
         var materials = await materialsQuery.OrderBy(material => material.Title).ThenBy(material => material.Id)
             .Select(material => new { material.Id, material.ModuleId, material.Title, material.Ebook, material.Published })
             .ToListAsync(cancellation);
-        var exercises = await ExercisePlacement.Visible(db, studentLevel)
-            .OrderBy(form => form.ActivityId)
-            .Select(form => new { registrationId = form.Id, form.ActivityId, form.ModuleId, form.LessonId,
-                completed = db.Set<GoogleActivityCompletion>().Any(done => done.UserId == student && done.ActivityId == form.ActivityId) })
+        var nativeRows = await db.Set<NativeFormVersion>().AsNoTracking()
+            .Where(form => form.Kind == "common" && form.Status == "published" && (form.ModuleId != null || form.LessonId != null) &&
+                (form.OpensAt == null || form.OpensAt <= now) && (form.ClosesAt == null || form.ClosesAt > now) &&
+                !db.Set<NativeFormVersion>().Any(other => other.ActivityId == form.ActivityId && other.Status == "published" && other.Version > form.Version) &&
+                (studentLevel == null || db.Set<CourseModule>().Any(module => module.Id == form.ModuleId && module.Published && module.Level <= studentLevel) ||
+                 db.Set<CourseLesson>().Any(lesson => lesson.Id == form.LessonId && lesson.Published && !lesson.Archived && lesson.Module.Published && lesson.Module.Level <= studentLevel)))
+            .OrderBy(form => form.ActivityId).Select(form => new { form.Id, form.ActivityId, form.ModuleId, form.LessonId,
+                completed = db.Set<ActivityCompletion>().Any(done => done.UserId == student && done.ActivityId == form.ActivityId) })
             .ToListAsync(cancellation);
         await transaction.CommitAsync(cancellation);
-        return Results.Ok(new { modules, lessons, materials, exercises, localVideoEnabled, materialUploadEnabled });
+        return Results.Ok(new { modules, lessons, materials, nativeExercises = nativeRows, localVideoEnabled, materialUploadEnabled });
     }
 
     internal sealed record ModuleInput(Guid? Id, int Level, string? Title, string? Description, int Position, bool Published);

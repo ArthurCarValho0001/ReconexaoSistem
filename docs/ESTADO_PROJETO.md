@@ -1,5 +1,9 @@
 # Estado do projeto para retomada
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
+
+13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Publicado no [PR#13](https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13), draft para revisão. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
 Em 13/12 o .NET local foi atualizado para o SDK 10.0.405 com runtimes 10.0.16, que corrigem o CVE-2026-136581 da homologação. O `global.json` agora exige o SDK 10.0.405. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)
 
 Em 13/12 a autorização Google da proprietária foi renovada em Dev. Os três formulários sincronizaram, e respostas, revisões, conclusões e pontos ficaram idênticos ao backup de 10/12, sem duplicação. [Evidência da reautorização](evidencias/REAUTORIZACAO_GOOGLE_2026_12_13.md)
@@ -476,3 +480,7 @@ Política Restricted do PowerShell e confiança global de certificados foram pre
 Após recriar o banco dev, uma conexão antiga do pool pode retornar 503 na primeira
 consulta; UI permite repetir. E2E de sucesso aguarda prontidão real com limite de 15s,
 e passou também imediatamente após nova recriação. Falha inicial e reteste registrados.
+
+## Formulários nativos — missão D32 de 13/12/2026
+
+Em desenvolvimento na branch isolada `feat/native-forms-platform`, base main `1fb907f`. A dependência Google exclusiva é substituída para novos instrumentos; integração/histórico existentes preservados. Baseline atual passou 206/206 no PostgreSQL Test. Implementação, provas e riscos concorrentes do PR #12 estão na [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md); requisitos consolidados em [FORMULARIOS_NATIVOS](FORMULARIOS_NATIVOS.md). Sem aceite ou produção.

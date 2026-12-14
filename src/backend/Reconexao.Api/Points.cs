@@ -31,7 +31,7 @@ public static class Points
             {
                 table.HasCheckConstraint("CK_PointAward_Value", "\"Points\" = 10");
                 table.HasCheckConstraint("CK_PointAward_Source", """
-                    ("Kind" IN ('initial', 'followup', 'common', 'day') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
+                    ("Kind" IN ('initial', 'followup', 'common', 'day', 'threefm') AND "CompletionId" IS NOT NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
                     OR ("Kind" = 'live' AND "CompletionId" IS NULL AND "MeetingId" IS NOT NULL AND "VideoId" IS NULL)
                     OR ("Kind" = 'community' AND "EventKey" = 'whatsapp' AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NULL)
                     OR ("Kind" IN ('lesson', 'recording') AND "CompletionId" IS NULL AND "MeetingId" IS NULL AND "VideoId" IS NOT NULL)
@@ -40,7 +40,7 @@ public static class Points
             entity.Property(award => award.Kind).HasMaxLength(16);
             entity.Property(award => award.EventKey).HasMaxLength(100);
             entity.HasOne<AppUser>().WithMany().HasForeignKey(award => award.UserId).OnDelete(DeleteBehavior.Restrict);
-            entity.HasOne<GoogleActivityCompletion>().WithOne().HasForeignKey<PointAward>(award => award.CompletionId).OnDelete(DeleteBehavior.Restrict);
+            entity.HasOne<ActivityCompletion>().WithOne().HasForeignKey<PointAward>(award => award.CompletionId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<LearningMeeting>().WithMany().HasForeignKey(award => award.MeetingId).OnDelete(DeleteBehavior.Restrict);
             entity.HasOne<LearningVideo>().WithMany().HasForeignKey(award => award.VideoId).OnDelete(DeleteBehavior.Restrict);
             entity.HasIndex(award => new { award.UserId, award.Kind, award.EventKey }).IsUnique();
@@ -82,22 +82,15 @@ public static class Points
             """, cancellation);
     }
 
-    internal static async Task AwardNewFormCompletion(FoundationDbContext db, string userId, GoogleFormRegistration form, long revisionId, CancellationToken cancellation)
+    internal static async Task AwardNativeFormCompletion(FoundationDbContext db, ActivityCompletion completion, DateOnly? day, CancellationToken ct)
     {
-        if (db.Database.CurrentTransaction is null)
-            throw new InvalidOperationException("O lançamento exige a transação da conclusão.");
-
-        var key = form.Kind == "day"
-            ? (form.DayDate ?? throw new InvalidOperationException("O Day exige uma data.")).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)
-            : form.ActivityId;
-
+        if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("O lançamento exige transação.");
+        var key = completion.Kind == "day" ? day!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : completion.ActivityId;
         await db.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "PointAwards" ("UserId", "Kind", "EventKey", "CompletionId", "Points", "GrantedAt")
-            SELECT "UserId", "Kind", {key}, "Id", {AwardValue}, "AcceptedAt"
-            FROM "GoogleActivityCompletion"
-            WHERE "UserId" = {userId} AND "ActivityId" = {form.ActivityId} AND "RevisionId" = {revisionId}
+            VALUES ({completion.UserId}, {completion.Kind}, {key}, {completion.Id}, {AwardValue}, {completion.AcceptedAt})
             ON CONFLICT ("UserId", "Kind", "EventKey") DO NOTHING
-            """, cancellation);
+            """, ct);
     }
 
     public static void MapPoints(this WebApplication app)
@@ -125,6 +118,7 @@ public static class Points
                 label = award.Kind switch
                 {
                     "initial" => "Questionário inicial",
+                    "threefm" => "3FM com Propósito",
                     "followup" => "Acompanhamento",
                     "day" => "Reconexão Day",
                     "live" => "Acesso ao link de uma reunião",

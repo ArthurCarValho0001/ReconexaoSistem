@@ -2,10 +2,7 @@
 
 Comece por [LEIA_PRIMEIRO.md](LEIA_PRIMEIRO.md).
 
-Estado: fundação T01 implementada localmente, com API, frontend e PostgreSQL em Docker
-Compose. Execução e evidências em [EXECUCAO_LOCAL](docs/EXECUCAO_LOCAL.md).
-Não há funcionalidades de login ou dos módulos posteriores nesta etapa.
-O repositório público do protótipo é referência visual, não a aplicação de produção.
+Estado atual: plataforma Reconexão I e II com identidade local, catálogo, operação e gerenciador nativo de formulários. D33 retira a integração externa de formulários; dados históricos são preservados. Execução e evidências em [EXECUCAO_LOCAL](docs/EXECUCAO_LOCAL.md) e [estado atual](docs/ESTADO_PROJETO.md). Sem merge/deploy ou aceite implícito.
 
 ## Referências vigentes
 

@@ -1,5 +1,7 @@
 # Pendências por impacto
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção IMPLEMENTADA/VALIDADO_LOCAL em14/12: backend175/175, regressão navegador44/44, nativos reais6/6, controles30/54/10; builds e schema/histórico preservados. [Evidência D33](evidencias/RETIRADA_FORMS_D33.md).
+
 ## Decisões para homologação e operação
 
 As recomendações abaixo aguardam decisão de Arthur e do cliente. P01 e P03–P06 já têm decisão para o escopo registrado. A coluna de impacto indica onde uma escolha altera o produto.
@@ -155,3 +157,7 @@ local não resolve essas pendências nem autoriza produção com dados reais.
 
 ### P08 — decisão parcial em 13/12/2026
 Arthur aprovou a metodologia D31 e autorizou sua publicação documental. Aguardam-se as 40 perguntas e alternativas; coordenação prepara matriz, agregação, devolutivas específicas e vetores finais. C23/C24 continuam sem aceite. Ver [especificação](T10_3FM_ESPECIFICACAO.md).
+
+## D32 — pendências preservadas
+
+A missão de 13/12 autoriza editor e preenchimento nativos, substituindo a obrigação operacional Google de novos formulários. A espera pelo conteúdo oficial não bloqueia motor/editor 3FM. Continuam pendentes instrumento oficial, matriz semântica e agregação definitiva, vetores finais e homologação C23/C24. A normalização de conjunto geral e itens de pilar atende à infraestrutura solicitada, sem afirmar homologação metodológica final. Retenção/exclusão de dados pessoais continua pendente. Integração com PR #12 deve reconciliar migrations/checks/contratos antes de merge. Desativação definitiva Google aguarda conferência de histórico e homologação; nenhuma revogação/exclusão autorizada.
