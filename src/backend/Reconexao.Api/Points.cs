@@ -82,11 +82,12 @@ public static class Points
             """, cancellation);
     }
 
-    internal static async Task AwardNativeFormCompletion(FoundationDbContext db, ActivityCompletion completion, DateOnly? day, CancellationToken ct)
+    internal static async Task<int> AwardNativeFormCompletion(FoundationDbContext db, ActivityCompletion completion, DateOnly? day, CancellationToken ct)
     {
         if (db.Database.CurrentTransaction is null) throw new InvalidOperationException("O lançamento exige transação.");
         var key = completion.Kind == "day" ? day!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : completion.ActivityId;
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
+        // Retorna os pontos efetivamente lançados (0 quando a chave já existia).
+        return AwardValue * await db.Database.ExecuteSqlInterpolatedAsync($"""
             INSERT INTO "PointAwards" ("UserId", "Kind", "EventKey", "CompletionId", "Points", "GrantedAt")
             VALUES ({completion.UserId}, {completion.Kind}, {key}, {completion.Id}, {AwardValue}, {completion.AcceptedAt})
             ON CONFLICT ("UserId", "Kind", "EventKey") DO NOTHING

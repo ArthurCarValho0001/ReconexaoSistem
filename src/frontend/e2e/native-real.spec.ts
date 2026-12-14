@@ -102,6 +102,7 @@ test('editor, autosave, retomada, seis tipos, conclusão e consulta administrati
   await page.getByRole('button', { name: 'Revisar envio definitivo' }).click();
   await page.getByRole('button', { name: 'Confirmar envio definitivo', exact: true }).click();
   await expect(page.getByRole('status').filter({ hasText: 'Formulário concluído' })).toBeVisible();
+  await expect(page.getByText('Conclusão registrada: +10 pontos de progressão.', { exact: true })).toBeVisible();
   const balanceAfter = (await (await page.request.get('/api/pontos/meus')).json()).balance;
   expect(balanceAfter - balanceBefore).toBe(10);
   const replay = await post(page, `/api/student/native-forms/${form.id}/submit`, { revision: 0, answers: {} });

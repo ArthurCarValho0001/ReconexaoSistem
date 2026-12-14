@@ -30,3 +30,5 @@ Data: 13/12/2026. A matriz relaciona a missão, código e testes reais. Os resul
 Não há conteúdo oficial inventado, recálculo retroativo, reconciliação anterior ao vínculo, nova recorrência, Reconexão III, merge ou produção nesta entrega. Retenção de dados e metodologia final são pendências explícitas.
 
 D33 retira o provedor e seus testes exclusivos. Resultados acima da entrega D32 permanecem históricos; a validação específica da retirada consta em [RETIRADA_FORMS_D33](evidencias/RETIRADA_FORMS_D33.md). Nenhum adaptador externo deve ser reintroduzido ao integrar o PR#12.
+
+Homologação independente de 14/12/2026 (Claude Code): ver [evidência](evidencias/HOMOLOGACAO_FORMULARIOS_NATIVOS_2026_12_14.md), com defeitos H1–H6 corrigidos, regressão repetida e recomendação de encerrar o PR #12 como substituído.
