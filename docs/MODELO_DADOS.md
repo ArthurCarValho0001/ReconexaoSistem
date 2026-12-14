@@ -1,5 +1,7 @@
 # Modelo lógico proposto, não DDL aprovado
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção em implementação; testes anteriores não comprovam esta alteração.
+
 A migração `20261208220000_PointAwardOwner` vincula `PointAwards.UserId` a `AspNetUsers.Id` com exclusão restrita. A aplicação da chave valida também os registros anteriores. Para o pré-voo em Test, a consulta abaixo deve retornar zero. Se houver registros órfãos, preservar o histórico e investigar a origem antes de aplicar a migração.
 
 ```sql
@@ -11,7 +13,7 @@ WHERE u."Id" IS NULL;
 | Entidade | Finalidade / integridade |
 |---|---|
 | Usuario, Perfil | Identidade local e autorização; e-mail normalizado/validado |
-| IdentidadeGoogle | Identificador estável do provedor e vínculo verificado; não só string de e-mail |
+| Identidades anteriores (arquivo) | Dados históricos sem provedor ativo ou autenticação externa |
 | Sessao | Sessão ativa/revogação concorrente; novas requisições verificam estado |
 | Compra, EventoPagamento | Pedido externo, modalidade única, IDs de transação/notificação únicos |
 | DireitoAcesso | Compra ou concessão manual, ativação, garantia mínima, início/fim de validade de dois anos, suspensão e origem; não expira em seis meses |
@@ -20,7 +22,7 @@ WHERE u."Id" IS NULL;
 | Video, Upload, Progresso | Fornecedor/processamento e intervalos efetivamente assistidos |
 | Live, Gravacao | Clique separado da gravação, cancelamento e janela de disponibilidade |
 | Atividade | Identidade lógica e tipo (comum/inicial/30dias/3FM/Day), associação a aula/módulo/data |
-| FormularioVersao | Google form ID, snapshot de questões/alternativas, estrutura e versão |
+| NativeFormVersion | Snapshot nativo de questões/alternativas, estrutura, configuração, disponibilidade e versão |
 | Submissao, Resposta | Aluno, ID de resposta externo, instante de envio confiável, versão e estado |
 | Configuracao3FM, Resultado3FM | Mapeamentos/parâmetros oficiais versionados; resultado imutável por versão |
 | EventoPontuacao | Ledger por aluno/tipo/recurso; constraint única; origem auditável |
@@ -87,3 +89,7 @@ Novas tabelas: `NativeFormVersion` (atividade/tipo, versão, revisão concorrent
 A migração `20261213214608_NativeFormsPlatform` é incremental: a conclusão existente `GoogleActivityCompletion` mantém sua identidade e recebe `NativeSubmissionId`. `RegistrationId`/`RevisionId` ficam opcionais somente quando a origem é nativa; check exige origem exclusiva, FKs Restrict e índices únicos. Atividade/tipo e ledger continuam compartilhados; tipos incluem `threefm`, sem preencher créditos históricos. Submissão final, resultado, conclusão e pontos compartilham transação. Publicações e respostas finais recebem triggers de imutabilidade. O downgrade técnico não deve ser usado em base com histórico; o procedimento operacional é desativar o módulo e preservar dados.
 
 A instalação limpa e atualização de base anterior com usuário, atividade Google, resposta, revisão, conclusão e ledger fictícios são verificadas por `scripts/verify-native-migrations.mjs`. O ensaio não aponta para o Dev. Resultados efetivos na [evidência](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
+
+## Modelo vigente D33
+
+ActivityDefinition e ActivityCompletion são os modelos neutros do domínio usados por gate, pontos e relatórios. LegacyFormVersion, LegacyImportedResponse e LegacyResponseRevision preservam os dados anteriores; LegacyAuthorizationAttempt/LegacyIdentityLink/LegacyOwnerAuthorization são apenas mapeamentos de arquivo sem consumidores de autenticação. Os nomes físicos antigos das tabelas e chaves são mantidos explicitamente para não mover/apagar registros nem invalidar FKs. Não existe importador, vault de fornecedor ou serviço externo registrado. Snapshot/migração de metadados conforme verificação EF desta entrega; não aplicar alterações destrutivas.

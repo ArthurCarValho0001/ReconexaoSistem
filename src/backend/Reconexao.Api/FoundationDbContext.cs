@@ -12,7 +12,7 @@ public sealed class FoundationDbContext(DbContextOptions<FoundationDbContext> op
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
-        modelBuilder.ConfigureGoogle();
+        modelBuilder.ConfigureActivities();
         NativeFormsModel.Configure(modelBuilder);
         modelBuilder.ConfigurePoints();
         LearningAccess.Configure(modelBuilder);

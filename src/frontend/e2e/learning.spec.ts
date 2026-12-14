@@ -38,7 +38,7 @@ async function fixture(page: Page, role: 'admin' | 'aluno', fragment = '') {
   await page.route('**/api/auth/session', route => route.fulfill({ json: { id, email: role + '@example.test', role } }));
   await page.route('**/api/auth/csrf', route => route.fulfill({ json: { token: 'FICTICIO_TEST_ONLY' } }));
   await page.route('**/api/admin/relatos*', route => route.fulfill({ json: { items: [], nextCursor: null } }));
-  await page.route('**/api/student/entry', route => route.fulfill({ json: { initialCompleted: true, status: 'completed', initial: null, followUps: [] } }));
+  await page.route('**/api/student/entry', route => route.fulfill({ json: { initialCompleted: true, status: 'completed', nativeInitial: null } }));
   await page.route('**/api/pontos/meus', route => route.fulfill({ json: { balance: 10, target: 200, recent: [] } }));
   await openFixture(page, fragment);
 }
@@ -84,54 +84,52 @@ test('trocar o aluno limpa a confirmação de acesso do aluno anterior', async (
   await expect(page.getByText('Acesso concedido.', { exact: true })).toHaveCount(0);
 });
 
-test('aluno abre exercício no módulo por meio da autorização da API', async ({ page }) => {
-  const formUrl = 'https://docs.google.com/forms/d/e/FICTICIO/viewform';
-  await page.route('**/api/student/catalog', route => route.fulfill({ json: {
-    modules: [{ id, level: 1, title: 'Módulo fictício', description: '', position: 0, published: true }],
-    lessons: [], materials: [], exercises: [{ registrationId: id, activityId: 'Prática', moduleId: id, lessonId: null, completed: false }],
-  } }));
-  await page.route('**/api/student/forms/*/open', route => route.fulfill({ json: { formUrl } }));
-  await page.route(formUrl, route => route.fulfill({ contentType: 'text/html', body: '<p>Fixture</p>' }));
+const nativeForm = (kind = 'common') => ({ id, activityId: 'pratica-1', kind, version: 2, revision: 3, status: 'published', lessonId: null, moduleId: null, attemptRevision: 0, answers: {}, content: { title: 'Exercício nativo fictício', description: '', synthetic: true, dimensions: [], feedbacks: [], questions: [{ id: 'q1', title: 'Questão fictícia', type: 'short', required: true, options: [], weight: 1, reverse: false }] } });
+
+test('aluno abre exercício nativo no módulo por meio da autorização da API', async ({ page }) => {
+  let reads = 0;
+  await page.route('**/api/student/catalog', route => route.fulfill({ json: { modules: [{ id, level: 1, title: 'Módulo fictício', description: '', position: 0, published: true }], lessons: [], materials: [], nativeExercises: [{ id, activityId: 'Prática', moduleId: id, lessonId: null, completed: false }] } }));
+  await page.route('**/api/student/native-forms/' + id, route => { reads++; return route.fulfill({ json: nativeForm() }); });
   await fixture(page, 'aluno');
   await page.getByRole('button', { name: 'Conteúdos', exact: true }).click();
-  await page.getByRole('button', { name: 'Abrir exercício' }).click();
-  await expect(page).toHaveURL(formUrl);
+  await page.getByRole('button', { name: 'Responder exercício no Reconexão' }).click();
+  await expect(page.getByRole('heading', { name: 'Exercício nativo fictício' })).toBeVisible();
+  expect(reads).toBe(1); await expect(page.getByRole('textbox')).toHaveCount(1);
 });
 
-test('admin cadastra as cinco perguntas do Day para a data de Brasília', async ({ page }) => {
-  await page.route('**/api/admin/google/forms/status', route => route.fulfill({ json: { status: 'authorized' } }));
-  let payload: unknown;
-  await page.route('**/api/admin/google/forms/catalog', route => {
-    if (route.request().method() === 'POST') payload = route.request().postDataJSON();
-    return route.fulfill({ json: { items: [] } });
+test('admin cadastra as cinco perguntas nativas do Day para a data de Brasília', async ({ page }) => {
+  let payload: { kind?: string; dayDate?: string; content?: { questions: unknown[] } } | undefined;
+  await page.route('**/api/admin/catalog', route => route.fulfill({ json: { modules: [], lessons: [] } }));
+  await page.route('**/api/admin/native-forms', route => {
+    if (route.request().method() !== 'POST') return route.fulfill({ json: { items: [] } });
+    payload = route.request().postDataJSON();
+    return route.fulfill({ status: 201, json: { ...nativeForm('day'), ...payload, status: 'draft', revision: 1 } });
   });
-  await fixture(page, 'admin');
-  await page.getByRole('button', { name: 'Google Forms', exact: true }).click();
-  await page.getByLabel('Tipo de questionário').selectOption('day');
+  await fixture(page, 'admin'); await page.getByRole('button', { name: 'Formulários', exact: true }).click();
+  await page.getByRole('button', { name: 'Criar formulário' }).click();
+  await page.getByRole('combobox', { name: 'Categoria', exact: true }).selectOption('day');
   await page.getByLabel('Data do Day em Brasília').fill('2026-12-10');
-  await page.getByLabel('ID do formulário na URL de edição').fill('ficticio-day');
-  await page.getByLabel('Identificação da atividade', { exact: true }).fill('day-dezembro');
-  await page.getByLabel(/Conferi as perguntas obrigatórias/).check();
-  await page.getByRole('button', { name: 'Cadastrar questionário' }).click();
-  await expect.poll(() => payload).toMatchObject({ kind: 'day', dayDate: '2026-12-10', operatorConfirmed: true });
+  await page.getByLabel('Identificador da atividade', { exact: true }).fill('day-dezembro');
+  await page.getByLabel('Título', { exact: true }).fill('Day fictício');
+  for(let i=0;i<5;i++){await page.getByRole('button', { name: 'Adicionar pergunta', exact: true }).click();await page.getByRole('textbox', { name: 'Enunciado', exact: true }).nth(i).fill('Pergunta fictícia '+(i+1));}
+  await page.getByRole('button', { name: 'Salvar rascunho', exact: true }).click();
+  await expect(page.getByText('Rascunho salvo.', { exact: true })).toBeVisible();
+  expect(payload).toMatchObject({ kind: 'day', dayDate: '2026-12-10' });expect(payload!.content!.questions).toHaveLength(5);
 });
 
-test('admin prepara nova versão de exercício mantendo a aula e a atividade lógica', async ({ page }) => {
+test('admin prepara nova versão nativa mantendo a aula e a atividade lógica', async ({ page }) => {
   const lessonId = '22222222-2222-4222-8222-222222222222';
-  await page.route('**/api/admin/google/forms/status', route => route.fulfill({ json: { status: 'authorized' } }));
-  await page.route('**/api/admin/google/forms/catalog', route => route.fulfill({ json: { items: [{
-    id, formId: 'FICTICIO', activityId: 'pratica-1', version: 2, kind: 'common', status: 'active', lessonId,
-  }] } }));
-  await page.route('**/api/admin/catalog', route => route.fulfill({ json: {
-    modules: [{ id, title: 'Curso', level: 1 }], lessons: [{ id: lessonId, moduleId: id, title: 'Aula A', archived: false }],
-  } }));
-  await fixture(page, 'admin');
-  await page.getByRole('button', { name: 'Google Forms' }).click();
-  await page.getByRole('button', { name: 'Preparar nova versão do exercício' }).click();
-  await expect(page.getByLabel('Identificação da atividade', { exact: true })).toHaveValue('pratica-1');
-  await expect(page.getByLabel('Versão do formulário')).toHaveValue('3');
-  await expect(page.getByLabel('Local do exercício')).toHaveValue('lesson:' + lessonId);
-  await expect(page.getByLabel('ID do formulário na URL de edição')).toHaveValue('');
+  const form = { ...nativeForm(), lessonId };
+  await page.route('**/api/admin/native-forms', route => route.fulfill({ json: { items: [form] } }));
+  await page.route('**/api/admin/native-forms/' + id, route => route.fulfill({ json: form }));
+  await page.route('**/api/admin/native-forms/' + id + '/new-version', route => {expect(route.request().postDataJSON()).toEqual({ revision: 3 });return route.fulfill({ json: { ...form, status: 'draft', revision: 1, version: 3 } });});
+  await page.route('**/api/admin/catalog', route => route.fulfill({ json: { modules: [{ id, title: 'Curso', level: 1 }], lessons: [{ id: lessonId, moduleId: id, title: 'Aula A', archived: false }] } }));
+  await fixture(page, 'admin'); await page.getByRole('button', { name: 'Formulários', exact: true }).click();
+  await page.getByRole('button', { name: 'Gerenciar formulário' }).click();
+  await page.getByRole('button', { name: 'Criar nova versão' }).click();
+  await expect(page.getByLabel('Identificador da atividade', { exact: true })).toHaveValue('pratica-1');
+  await expect(page.getByText(/Versão 3 · Rascunho/)).toBeVisible();
+  await expect(page.getByLabel('Aula do exercício (opcional)')).toHaveValue(lessonId);
 });
 
 test('admin envia PDF em rascunho antes da publicação', async ({ page }) => {

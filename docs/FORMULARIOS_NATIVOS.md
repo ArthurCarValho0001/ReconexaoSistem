@@ -2,9 +2,9 @@
 
 Autoridade: missão expressa de Arthur em 13/12/2026. Base auditada: `origin/main` em `1fb907f76425b36870aa7d611eff5275e8d86aed`. Branch `feat/native-forms-platform`, worktree isolado. Este documento especifica o escopo; a evidência registra o que foi efetivamente implementado e validado. Não representa aceite.
 
-## Mudança autorizada e coexistência
+## Operação exclusivamente nativa — D33
 
-A decisão D32 substitui D08 e D14 somente quanto à obrigatoriedade operacional do Google Forms para novos instrumentos. Inicial, acompanhamento, Day, 3FM e exercícios passam a ter editor e preenchimento nativos. A integração Google e todas as suas respostas, revisões, IDs, conclusões, autorizações e evidências permanecem preservadas. Vínculo Google continua necessário para autoria Google; a sessão local autenticada comprova autoria nativa. Não há conciliação retroativa nem fabricação de dados legados.
+Por ordem expressa de Arthur, foram retirados a integração Google Forms, OAuth/vínculo dedicado, importação/sincronização, worker, rotas, menus e comandos locais. A sessão autenticada identifica respostas. Não há dependência de serviço externo para criar, responder ou calcular instrumentos. Dados, IDs, conclusões e pontos de origem anterior ficam arquivados; sua preservação não implica integração ativa. Migrações e evidências históricas não são instruções para reativar serviços.
 
 As categorias são fixas: `initial`, `followup`, `day`, `threefm`, `common`. O administrador controla conteúdo e disponibilidade, sem alterar pontos, fórmula, gate, categorias ou identidade do aluno. Sem imagens, lógica condicional, expressões livres ou temas individuais. Conteúdo existente e identidade visual são preservados.
 
@@ -20,7 +20,7 @@ Respostas definitivas não são editáveis. Aluno consulta apenas o próprio res
 
 - Inicial: obrigatório; único instrumento lógico; permite acesso pré-gate apenas à própria categoria. Conclusão válida libera o gate imediatamente.
 - Acompanhamento: reusa `EntryPolicy.FollowUpAvailableAt`: 30 dias locais em America/Sao_Paulo desde envio inicial, preservando horário. Sem recorrência automática/bloqueio por atraso.
-- Day: cinco perguntas obrigatórias; servidor confere a data Brasília em cada leitura/gravação/envio. Uma pontuação por aluno/data entre todas as versões e origens. Ausência não bloqueia outras áreas.
+- Day: cinco perguntas obrigatórias; servidor confere a data Brasília em cada leitura/gravação/envio. Uma pontuação por aluno/data entre todas as versões, respeitando créditos históricos. Ausência não bloqueia outras áreas.
 - Exercícios: direito vigente e publicação/nível do módulo ou aula associados. Mesma atividade não pontua por nova versão.
 - 3FM: 40 questões obrigatórias de escolha única, cinco dimensões nomeadas pelo administrador e quatro pilares fixos Fé/Forma/Força/Mudança. Todos os vínculos, valores, pesos positivos e inversões são explícitos. Validação completa antes da publicação e do cálculo. Nenhuma pergunta oficial é inventada.
 
@@ -32,21 +32,21 @@ A missão acrescenta resultado geral. A aplicação da normalização aos itens 
 
 ## Integridade, segurança e operação
 
-Conclusão compartilhada na estrutura existente, com exatamente uma origem Google ou nativa. Mesma unicidade aluno/atividade e mesmo `PointAwards`; Day usa chave data. Transação abrange resposta final, resultado, conclusão e pontos. Locks, restrições únicas e tokens de revisão protegem concorrência, replay e versão. Nenhum backfill ou recálculo de pontos históricos.
+Conclusão compartilhada na estrutura existente, com exatamente uma origem legada ou nativa. Mesma unicidade aluno/atividade e mesmo `PointAwards`; Day usa chave data. Transação abrange resposta final, resultado, conclusão e pontos. Locks, restrições únicas e tokens de revisão protegem concorrência, replay e versão. Nenhum backfill ou recálculo de pontos históricos.
 
 Backend autentica sessão/perfil/titularidade; escritas exigem CSRF. Limitar JSON, textos, opções e perguntas; recusar configurações e respostas desconhecidas. Renderizar texto literalmente, não HTML. Exportação administrativa CSV auditada, com escaping de aspas e neutralização de células de fórmula. Logs não contêm respostas, dados pessoais ou segredos. Rascunhos/respostas sensíveis são protegidos em repouso com chaves persistentes existentes. Retenção/exclusão definitiva de dados pessoais continua pendente; sem purge automático.
 
-Transição reversível por configuração: novos instrumentos independem de `Google:Enabled`; desativar o módulo nativo não apaga dados. Desativação operacional definitiva do Forms Google somente após homologação e conferência histórica, sem revogar consentimento nem excluir Forms/tabelas.
+Não há adaptador ou flag que reative a integração retirada. Desabilitar o módulo nativo não apaga dados. Tabelas antigas continuam apenas para integridade referencial e preservação histórica; nenhuma autorização externa é revogada automaticamente.
 
 ## Critérios de aceite técnico
 
 1. Administrador cria, edita, ordena, duplica, simula, publica, versiona, arquiva e consulta/exporta, com revisão concorrente e histórico protegido.
 2. Aluno sem Google responde inicial nativo; gate muda apenas após envio válido. Demais categorias validam acesso/janelas no servidor.
-3. Rascunhos retomam sem pontos; envio final imutável/atômico e replay não duplica fatos ou ledger, inclusive Google/nativo.
+3. Rascunhos retomam sem pontos; envio final imutável/atômico e replay não duplica fatos ou ledger, inclusive legado/nativo.
 4. 3FM calcula valores determinísticos, inversão/pesos/fronteiras/empates e mantém resultado histórico, com radar e alternativa textual.
 5. Migrations aditivas passam em PostgreSQL Test vazio e anterior representativo; Dev preservado com backup antes de atualização.
 6. Builds, regressão backend/Playwright, segurança e auditorias registram resultados reais. Lacunas são explícitas; aceite pertence a Arthur.
 
 ## Trabalho concorrente
 
-O PR #12 (`feature/t10-3fm`, SHA inspecionado `9946c89`) contém implementação Google do 3FM ainda fora da main. Esta entrega reaproveita seu arquivo de cálculo para reduzir divergência, sem merge automático nem alteração do workspace Claude. A integração das duas branches exigirá revisão de migrations, checks de categoria, rotas e snapshot EF antes do merge. Não integrar o PR #12 por simples sobreposição de arquivos.
+O PR#12 contém uma integração externa que foi explicitamente retirada por D33. Não integrar seu importador, telas ou serviços. O motor aritmético reaproveitado permanece independente e nativo. Qualquer integração de branches deve preservar esta retirada e as migrações/históricos.

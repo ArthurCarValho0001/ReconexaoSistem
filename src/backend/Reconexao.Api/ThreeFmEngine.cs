@@ -55,40 +55,6 @@ public static partial class ThreeFmEngine
     [GeneratedRegex("^[a-z0-9][a-z0-9_-]{0,39}$")]
     private static partial Regex KeyPattern();
 
-    public static ThreeFmInstrument ReadInstrument(string snapshot)
-    {
-        try
-        {
-            using var document = JsonDocument.Parse(snapshot);
-            var root = document.RootElement;
-            var title = root.TryGetProperty("info", out var info) && info.ValueKind == JsonValueKind.Object ? GoogleTransport.String(info, "title") : "";
-            if (!root.TryGetProperty("items", out var items) || items.ValueKind != JsonValueKind.Array) return new(title, [], false);
-            var questions = new List<ThreeFmFormQuestion>();
-            foreach (var item in items.EnumerateArray())
-            {
-                if (item.ValueKind != JsonValueKind.Object || !item.TryGetProperty("questionItem", out var qi) || qi.ValueKind != JsonValueKind.Object ||
-                    !qi.TryGetProperty("question", out var q) || q.ValueKind != JsonValueKind.Object) return new(title, [], false);
-                var id = GoogleTransport.String(q, "questionId");
-                var required = q.TryGetProperty("required", out var r) && r.ValueKind == JsonValueKind.True;
-                string? type = null; var options = new List<string>(); var other = false;
-                if (q.TryGetProperty("choiceQuestion", out var choice) && choice.ValueKind == JsonValueKind.Object)
-                {
-                    type = GoogleTransport.String(choice, "type");
-                    if (choice.TryGetProperty("options", out var list) && list.ValueKind == JsonValueKind.Array)
-                        foreach (var option in list.EnumerateArray())
-                        {
-                            if (option.ValueKind != JsonValueKind.Object) return new(title, [], false);
-                            if (option.TryGetProperty("isOther", out var isOther) && isOther.ValueKind == JsonValueKind.True) { other = true; continue; }
-                            options.Add(GoogleTransport.String(option, "value"));
-                        }
-                }
-                questions.Add(new(id, GoogleTransport.String(item, "title"), required, type, options, other));
-            }
-            return new(title, questions, true);
-        }
-        catch (JsonException) { return new("", [], false); }
-    }
-
     // Formato aceito no cadastro: somente perguntas obrigatórias de escolha única, sem "Outro".
     public static bool InstrumentSupported(ThreeFmInstrument instrument) =>
         instrument.Valid && instrument.Questions.Count > 0 && instrument.Questions.All(q =>
@@ -193,23 +159,6 @@ public static partial class ThreeFmEngine
         catch (JsonException) { return null; }
     }
 
-    // Lê a resposta do Google Forms: uma única alternativa textual por pergunta.
-    public static IReadOnlyDictionary<string, string> ExtractAnswers(JsonElement response)
-    {
-        if (!response.TryGetProperty("answers", out var answers) || answers.ValueKind != JsonValueKind.Object) throw new ThreeFmAnswerException("answers_missing");
-        var result = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (var property in answers.EnumerateObject())
-        {
-            var answer = property.Value;
-            if (answer.ValueKind != JsonValueKind.Object || !answer.TryGetProperty("textAnswers", out var text) || text.ValueKind != JsonValueKind.Object ||
-                !text.TryGetProperty("answers", out var values) || values.ValueKind != JsonValueKind.Array || values.GetArrayLength() != 1 ||
-                values[0].ValueKind != JsonValueKind.Object || !values[0].TryGetProperty("value", out var value) || value.ValueKind != JsonValueKind.String)
-                throw new ThreeFmAnswerException("answer_format_invalid", property.Name);
-            result[property.Name] = value.GetString()!;
-        }
-        return result;
-    }
-
     public static ThreeFmCalculation Calculate(ThreeFmDefinition definition, IReadOnlyDictionary<string, string> answers)
     {
         var scored = new List<(ThreeFmQuestion Question, int Score)>();
@@ -269,7 +218,7 @@ public static partial class ThreeFmEngine
 
     public static int Compare(ThreeFmScore a, ThreeFmScore b) => (a.Numerator * b.Denominator).CompareTo(b.Numerator * a.Denominator);
 
-    public static string Hash(string value) => GoogleIntegration.Hash(value);
+    public static string Hash(string value) => ActivityData.Hash(value);
 
     public static string Describe(IEnumerable<ThreeFmIssue> issues)
     {

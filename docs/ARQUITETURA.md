@@ -1,5 +1,7 @@
 # Arquitetura técnica aprovada na T00
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção em implementação; testes anteriores não comprovam esta alteração.
+
 ## T04 — D27–D30 (05/11)
 
 Gate de entrada no servidor após autenticação/autorização, com permissões explícitas
@@ -148,3 +150,7 @@ de conteúdo. Contratos, contagem Unicode e resultados em CONTRATOS_API/evidênc
 ## D32 — motor nativo de formulários
 
 A [especificação consolidada](FORMULARIOS_NATIVOS.md) substitui a operação exclusiva Google por editor e preenchimento no monólito existente, sem novo fornecedor ou stack. Snapshot imutável por versão, rascunho por aluno/versão e resultado final preservado. A conclusão existente recebe fonte alternativa nativa em relação exclusiva com a fonte Google; ledger continua único. Autoria nativa vem da sessão, sem Google OAuth. Coexistência não remove importador, vault, vínculos ou registros legados. Reutilizar cálculo D31 do trabalho concorrente PR #12 sem integrar sua branch automaticamente. Aplicação de migrations e habilitação operacional definitiva dependem das provas registradas na evidência.
+
+## Arquitetura vigente D33
+
+Monólito ASP.NET Core/.NET10, EF Core/PostgreSQL e React/TypeScript/Vite permanecem. Program registra somente autenticação local e notificações, sem cliente HTTP/OAuth/worker de formulários. NativeForms atende todas as categorias; EntryPolicy lê conclusão compartilhada, e LearningCatalog só anuncia NativeFormVersion. ActivityData fornece hash/auditoria locais. ActivityModels mantém integridade com dados arquivados; não é adaptador de integração. Provas externas de formulário deixam de ser dependência de aceite do motor nativo. Links de reuniões Meet/Zoom continuam independentes.

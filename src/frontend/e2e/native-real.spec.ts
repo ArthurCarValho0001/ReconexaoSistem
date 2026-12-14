@@ -38,7 +38,7 @@ test.beforeAll(async ({ browser }) => {
   await context.close();
 });
 
-test('Home conclui inicial nativo sem Google e libera o gate no servidor', async ({ page }, info) => {
+test('Home conclui inicial nativo e libera o gate no servidor', async ({ page }, info) => {
   await login(page, 'aluno.b@example.test');
   const entry = await (await page.request.get('/api/student/entry')).json();
   if (!entry.initialCompleted) {

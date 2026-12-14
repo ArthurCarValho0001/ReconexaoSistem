@@ -30,7 +30,7 @@ const sql = input => run(docker, ['exec', '-i', container, 'psql', '-XqAt', '-v'
 const data = path.join(root, 'local-data/native-e2e'); mkdirSync(data, { recursive: true });
 const apiUrl = 'https://localhost:5011';
 const env = { ...process.env, ASPNETCORE_ENVIRONMENT: 'Test', ConnectionStrings__Database: config.connection.replace('Database=reconexao_test;', `Database=${database};`),
-  Auth__KeysPath: path.join(data, database), Auth__EmailAdapter: 'Local', Auth__LocalEmailPath: path.join(data, 'email'), Google__Enabled: 'false', NativeForms__AllowSyntheticPublication: 'true',
+  Auth__KeysPath: path.join(data, database), Auth__EmailAdapter: 'Local', Auth__LocalEmailPath: path.join(data, 'email'), NativeForms__AllowSyntheticPublication: 'true',
   ASPNETCORE_URLS: apiUrl, ASPNETCORE_Kestrel__Certificates__Default__Path: path.join(root, 'local-data/https.pem'), ASPNETCORE_Kestrel__Certificates__Default__KeyPath: path.join(root, 'local-data/https.key') };
 const ca = readFileSync(env.ASPNETCORE_Kestrel__Certificates__Default__Path);
 function ready() { return new Promise(resolve => { const req = https.get(apiUrl + '/health/ready', { ca, timeout: 1000 }, response => { response.resume(); resolve(response.statusCode === 200); }); req.on('error', () => resolve(false)); req.on('timeout', () => req.destroy()); }); }

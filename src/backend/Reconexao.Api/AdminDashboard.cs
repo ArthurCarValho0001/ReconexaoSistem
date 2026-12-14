@@ -13,7 +13,7 @@ public static class AdminDashboard
     {
         var now = clock.GetUtcNow();
         await using var transaction = await db.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, cancellation);
-        var initialCompletions = db.Set<GoogleActivityCompletion>().Where(completion => completion.Kind == "initial");
+        var initialCompletions = db.Set<ActivityCompletion>().Where(completion => completion.Kind == "initial");
         var studentsAtTarget = db.Set<PointAward>().GroupBy(award => award.UserId)
             .Where(group => group.Sum(award => (long)award.Points) >= Points.ProgressionTarget)
             .Select(group => group.Key);

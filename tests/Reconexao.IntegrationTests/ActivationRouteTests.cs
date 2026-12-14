@@ -62,6 +62,7 @@ public sealed class ActivationRouteTests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseEnvironment(environment);
+            builder.UseSetting("Google:Enabled", "true"); builder.UseSetting("Google:FormsEnabled", "true");
             builder.UseSetting("Auth:KeysPath", Path.GetTempPath());
             builder.ConfigureServices(services => services.AddSingleton<IDataProtectionProvider>(new EphemeralDataProtectionProvider()));
             builder.UseSetting("ConnectionStrings:Database", "Host=127.0.0.1;Port=55433;Database=reconexao_test;Username=reconexao_test_app");
@@ -83,7 +84,7 @@ public sealed class ActivationRouteTests
         var dev = await Registered("Development");
         var test = await Registered("Test");
         var prod = await Registered("Production");
-        Assert.Equal(72 + NativeRoutes.Count, dev.Count);
+        Assert.Equal(58 + NativeRoutes.Count, dev.Count);
         Assert.Equal(NativeRoutes.Order(), dev.Where(route => route.Contains("/native-forms")).Order());
         Assert.True(prod.IsSubsetOf(test) && test.IsSubsetOf(dev));
         Assert.Equal(["POST /api/admin/videos/{id:guid}/availability", "POST /api/admin/videos/{id:guid}/file"], dev.Except(test).Order());
@@ -91,16 +92,19 @@ public sealed class ActivationRouteTests
     }
 
     [Fact]
-    public async Task LiveAndUnconfiguredOAuthCallbacksExposeTheirPublicContracts()
+    public async Task RemovedExternalFormsEndpointsAreNotRegisteredInAnyEnvironment()
     {
-        await using var factory = new Factory();
-        using var client = factory.CreateClient(new WebApplicationFactoryClientOptions { BaseAddress = new Uri("https://localhost") });
-        Assert.Equal("alive", (await client.GetFromJsonAsync<JsonElement>("/health/live")).GetProperty("status").GetString());
-        foreach (var route in new[] { "/api/google/link/callback", "/api/admin/google/forms/callback" })
+        foreach (var environment in new[] { "Test", "Development", "Production" })
         {
-            using var response = await client.GetAsync(route);
-            Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-            Assert.Equal("Integração Google não configurada.", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("title").GetString());
+            await using var factory = new Factory(environment); using var client = factory.CreateClient(new() { BaseAddress = new Uri("https://localhost") });
+            Assert.Equal("alive", (await client.GetFromJsonAsync<JsonElement>("/health/live")).GetProperty("status").GetString());
+            foreach (var route in new[] { "/api/google/link", "/api/google/link/start", "/api/google/link/callback", "/api/google/attempts/" + Guid.NewGuid(), "/api/admin/google/forms/start", "/api/admin/google/forms/callback", "/api/admin/google/forms/catalog", "/api/admin/google/forms/revoke", "/api/student/forms/" + Guid.NewGuid() + "/open" })
+            {
+                Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync(route)).StatusCode);
+                Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync(route, new { })).StatusCode);
+            }
+            Assert.DoesNotContain(typeof(Program).Assembly.GetTypes(), x => x.Name is "GoogleTransport" or "GoogleFormsWorker" or "GoogleFormsImporter" or "GoogleVault");
+            Assert.DoesNotContain(factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(), x => x.RoutePattern.RawText!.Contains("/google/"));
         }
     }
 
@@ -120,7 +124,7 @@ public sealed class ActivationRouteTests
                 endpoint.Metadata.GetOrderedMetadata<AuthorizationPolicy>());
             if (policy is null) continue;
             var path = endpoint.RoutePattern.RawText!;
-            var both = path.StartsWith("/api/auth/") || path.StartsWith("/api/google/attempts/");
+            var both = path.StartsWith("/api/auth/");
             foreach (var role in new[] { "admin", "aluno" })
             {
                 var identity = new ClaimsIdentity([new Claim(ClaimTypes.Role, role)], "unit-test");
@@ -130,7 +134,7 @@ public sealed class ActivationRouteTests
             }
             checks++;
         }
-        Assert.Equal(62 + NativeRoutes.Count, checks);
+        Assert.Equal(50 + NativeRoutes.Count, checks);
     }
 
     [Fact]
@@ -141,8 +145,7 @@ public sealed class ActivationRouteTests
         var publicRoutes = new HashSet<string>(StringComparer.Ordinal)
         {
             "GET /health/live", "GET /health/ready", "GET /api/foundation", "GET /api/auth/csrf", "POST /api/auth/login",
-            "POST /api/auth/forgot-password", "POST /api/auth/reset-password", "POST /api/auth/activate",
-            "GET /api/google/link/callback", "GET /api/admin/google/forms/callback"
+            "POST /api/auth/forgot-password", "POST /api/auth/reset-password", "POST /api/auth/activate"
         };
         var endpoints = factory.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>();
         var actualPublic = endpoints.Where(endpoint => endpoint.Metadata.GetMetadata<IAuthorizeData>() is null ||

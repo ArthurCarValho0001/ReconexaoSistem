@@ -73,9 +73,9 @@ public static class NativeForms
         var ct = c.RequestAborted;
         if (!await PlacementValid(db, input, ct)) return Results.BadRequest(new { errors = new[] { "placement_invalid" } });
         await using var transaction = await db.Database.BeginTransactionAsync(ct); await Lock(db, ct);
-        var definition = await db.Set<GoogleActivityDefinition>().SingleOrDefaultAsync(x => x.ActivityId == input.ActivityId, ct);
-        if (definition is not null && definition.Kind != input.Kind || input.Kind == "initial" && await db.Set<GoogleActivityDefinition>().AnyAsync(x => x.Kind == "initial" && x.ActivityId != input.ActivityId, ct)) return Results.Conflict(new { status = "activity_kind_conflict" });
-        if (definition is null) db.Add(new GoogleActivityDefinition { ActivityId = input.ActivityId, Kind = input.Kind });
+        var definition = await db.Set<ActivityDefinition>().SingleOrDefaultAsync(x => x.ActivityId == input.ActivityId, ct);
+        if (definition is not null && definition.Kind != input.Kind || input.Kind == "initial" && await db.Set<ActivityDefinition>().AnyAsync(x => x.Kind == "initial" && x.ActivityId != input.ActivityId, ct)) return Results.Conflict(new { status = "activity_kind_conflict" });
+        if (definition is null) db.Add(new ActivityDefinition { ActivityId = input.ActivityId, Kind = input.Kind });
         if (await db.Set<NativeFormVersion>().AnyAsync(x => x.ActivityId == input.ActivityId && x.Status == "draft", ct)) return Results.Conflict(new { status = "draft_exists" });
         var version = (await db.Set<NativeFormVersion>().Where(x => x.ActivityId == input.ActivityId).MaxAsync(x => (int?)x.Version, ct) ?? 0) + 1;
         var form = new NativeFormVersion { Id = Guid.NewGuid(), ActivityId = input.ActivityId, Kind = input.Kind, Version = version, Revision = 1, Status = "draft", Content = JsonSerializer.Serialize(input.Content, NativeFormsModel.Json), DayDate = input.DayDate, ModuleId = input.ModuleId, LessonId = input.LessonId, OpensAt = input.OpensAt, ClosesAt = input.ClosesAt, CreatedBy = User(c), CreatedAt = clock.GetUtcNow() };
@@ -118,12 +118,12 @@ public static class NativeForms
         {
             if (form.Status != "draft" || await db.Set<NativeSubmission>().AnyAsync(x => x.FormVersionId == id, ct)) return Results.Conflict(new { status = "history_protected" });
             await db.Set<NativeFormAudit>().Where(x => x.FormVersionId == id).ExecuteDeleteAsync(ct);
-            GoogleIntegration.Audit(db, "native_draft_deleted", User(c));
+            ActivityData.Audit(db, "native_draft_deleted", User(c));
             db.Remove(form); await db.SaveChangesAsync(ct);
             if (!await db.Set<NativeFormVersion>().AnyAsync(x => x.ActivityId == form.ActivityId, ct) &&
-                !await db.Set<GoogleFormRegistration>().AnyAsync(x => x.ActivityId == form.ActivityId, ct) &&
-                !await db.Set<GoogleActivityCompletion>().AnyAsync(x => x.ActivityId == form.ActivityId, ct))
-                await db.Set<GoogleActivityDefinition>().Where(x => x.ActivityId == form.ActivityId).ExecuteDeleteAsync(ct);
+                !await db.Set<LegacyFormVersion>().AnyAsync(x => x.ActivityId == form.ActivityId, ct) &&
+                !await db.Set<ActivityCompletion>().AnyAsync(x => x.ActivityId == form.ActivityId, ct))
+                await db.Set<ActivityDefinition>().Where(x => x.ActivityId == form.ActivityId).ExecuteDeleteAsync(ct);
             await transaction.CommitAsync(ct); return Results.NoContent();
         }
         else
@@ -133,7 +133,7 @@ public static class NativeForms
             {
                 if (form.Kind == "initial") return Results.Conflict(new { status = "initial_unique_use_new_version" });
                 activity = form.ActivityId[..Math.Min(form.ActivityId.Length, 60)] + "-copy-" + Guid.NewGuid().ToString("N");
-                db.Add(new GoogleActivityDefinition { ActivityId = activity, Kind = form.Kind });
+                db.Add(new ActivityDefinition { ActivityId = activity, Kind = form.Kind });
             }
             else if (form.Status == "draft") return Results.Conflict(new { status = "published_required" });
             if (await db.Set<NativeFormVersion>().AnyAsync(x => x.ActivityId == activity && x.Status == "draft", ct)) return Results.Conflict(new { status = "draft_exists" });
@@ -152,7 +152,7 @@ public static class NativeForms
         if (form.Kind == "day" && form.DayDate != DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, Brasilia).DateTime)) return "outside_day";
         if (form.Kind == "followup")
         {
-            var initial = await db.Set<GoogleActivityCompletion>().AsNoTracking().SingleAsync(x => x.UserId == user && x.Kind == "initial", ct);
+            var initial = await db.Set<ActivityCompletion>().AsNoTracking().SingleAsync(x => x.UserId == user && x.Kind == "initial", ct);
             var due = EntryPolicy.FollowUpAvailableAt(initial.SubmittedAt);
             if (due is null || now < due) return "followup_not_available";
         }
@@ -163,7 +163,7 @@ public static class NativeForms
             if (form.ModuleId.HasValue && !await db.Set<CourseModule>().AnyAsync(x => x.Id == form.ModuleId && x.Published && x.Level <= level, ct)) return "catalog_unavailable";
             if (form.LessonId.HasValue && !await db.Set<CourseLesson>().AnyAsync(x => x.Id == form.LessonId && x.Published && !x.Archived && x.Module.Published && x.Module.Level <= level, ct)) return "catalog_unavailable";
         }
-        if (await db.Set<GoogleActivityCompletion>().AnyAsync(x => x.UserId == user && x.ActivityId == form.ActivityId, ct)) return "activity_completed";
+        if (await db.Set<ActivityCompletion>().AnyAsync(x => x.UserId == user && x.ActivityId == form.ActivityId, ct)) return "activity_completed";
         if (form.Kind == "day")
         {
             var key = form.DayDate!.Value.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -195,7 +195,7 @@ public static class NativeForms
         if (form is null) return Results.NotFound();
         var submission = await db.Set<NativeSubmission>().AsNoTracking().SingleOrDefaultAsync(x => x.UserId == user && x.FormVersionId == id, ct);
         if (form.Kind != "initial" && !await EntryPolicy.HasInitial(db, user, ct)) return Results.Json(new { status = "initial_required" }, statusCode: 403);
-        var completed = await db.Set<GoogleActivityCompletion>().AnyAsync(x => x.UserId == user && x.ActivityId == form.ActivityId, ct);
+        var completed = await db.Set<ActivityCompletion>().AnyAsync(x => x.UserId == user && x.ActivityId == form.ActivityId, ct);
         if (completed && form.Status == "draft") return Results.NotFound();
         if (completed) return Results.Ok(new { form.Id, form.ActivityId, form.Kind, form.Version, form.Status, form.Revision, form.DayDate, title = NativeFormsModel.Content(form).Title, completed = true, answers = new Dictionary<string, string[]>(), attemptRevision = submission?.Revision ?? 0, result = submission?.ProtectedResult is null ? (JsonElement?)null : JsonSerializer.Deserialize<JsonElement>(Protector(protection).Unprotect(submission.ProtectedResult)) });
         var reason = await Eligibility(db, form, user, clock.GetUtcNow(), submission is not null, ct);
@@ -231,7 +231,7 @@ public static class NativeForms
         await db.SaveChangesAsync(ct);
         if (final)
         {
-            var completion = new GoogleActivityCompletion { UserId = user, ActivityId = form.ActivityId, Kind = form.Kind, NativeSubmissionId = submission.Id, SubmittedAt = now, AcceptedAt = now };
+            var completion = new ActivityCompletion { UserId = user, ActivityId = form.ActivityId, Kind = form.Kind, NativeSubmissionId = submission.Id, SubmittedAt = now, AcceptedAt = now };
             db.Add(completion); await db.SaveChangesAsync(ct);
             await Points.AwardNativeFormCompletion(db, completion, form.DayDate, ct);
         }

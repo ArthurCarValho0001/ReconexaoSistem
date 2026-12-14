@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { NativeFormsPanel } from './NativeFormsPanel';
 import logo from './assets/reconexao-symbol.svg';
 import { Icon, type IconName } from './Icon';
-import { GooglePanel } from './GooglePanel';
 import { ReportsPanel } from './ReportsPanel';
 import { StudentEntryPanel } from './StudentEntryPanel';
 import { AdminDashboard } from './AdminDashboard';
@@ -13,18 +12,17 @@ import { LearningEventsPanel } from './LearningEventsPanel';
 import { AccessPanel, ClassesPanel, HomeAccessWarning, RankingPanel } from './OperationsPanels';
 
 export type Session = { id: string; email: string; role: 'aluno' | 'admin' };
-type Page = 'home' | 'dashboard' | 'reports' | 'google' | 'catalog' | 'events' | 'classes' | 'access' | 'ranking' | 'community' | 'students' | 'nativeForms';
+type Page = 'home' | 'dashboard' | 'reports' | 'catalog' | 'events' | 'classes' | 'access' | 'ranking' | 'community' | 'students' | 'nativeForms';
 type MenuItem = [Page, string, IconName];
 
 // Somente páginas já implementadas entram no menu; as demais seções do protótipo chegam com suas entregas.
 const nativePage: MenuItem = ['nativeForms', 'Formulários', 'file'];
-const googlePage: MenuItem = ['google', 'Vínculo Google', 'grid'];
 const catalogPage: MenuItem = ['catalog', 'Conteúdos', 'file'];
 const eventsPage: MenuItem = ['events', 'Reuniões e avisos', 'grid'];
 const classesPage: MenuItem = ['classes', 'Turmas', 'grid'];
 const accessPage: MenuItem = ['access', 'Acesso', 'file'];
 const communityPage: MenuItem = ['community', 'Comunidade', 'grid'];
-const studentMenu: MenuItem[] = [['home', 'Visão geral', 'home'], nativePage, catalogPage, eventsPage, classesPage, communityPage, accessPage, googlePage];
+const studentMenu: MenuItem[] = [['home', 'Visão geral', 'home'], nativePage, catalogPage, eventsPage, classesPage, communityPage, accessPage];
 const adminMenu: MenuItem[] = [
   ['reports', 'Relatos dos alunos', 'file'],
   nativePage,
@@ -36,7 +34,6 @@ const adminMenu: MenuItem[] = [
   communityPage,
   accessPage,
   ['ranking', 'Ranking', 'grid'],
-  ['google', 'Google Forms', 'grid'],
 ];
 
 export function Brand({ light = false }: { light?: boolean }) {
@@ -63,17 +60,12 @@ export function AppShell({ session, busy, message, error, onLogout, onSessionExp
   const admin = session.role === 'admin';
   const [studentEmail, setStudentEmail] = useState('');
   const menu = admin ? adminMenu : studentMenu;
-  const [page, setPage] = useState<Page>(() =>
-    new URLSearchParams(window.location.search).has('googleAttempt') ? 'google' : menu[0][0]);
+  const [page, setPage] = useState<Page>(menu[0][0]);
   const current = menu.find(item => item[0] === page) ?? menu[0];
   const initials = session.email.slice(0, 2).toUpperCase();
 
   let content: ReactNode;
   if (current[0] === 'nativeForms') content = <><PageHead admin={admin} title="Formulários" /><NativeFormsPanel admin={admin} onSessionExpired={onSessionExpired} /></>;
-  else if (current[0] === 'google') content = <>
-    <PageHead admin={admin} title={current[1]} />
-    <GooglePanel session={session} onSessionExpired={onSessionExpired} />
-  </>;
   else if (current[0] === 'students' && admin) content = <>
     <PageHead admin title="Alunos" />
     <AdminStudents onSessionExpired={onSessionExpired} onAccess={email => { setStudentEmail(email); setPage('access'); }} />

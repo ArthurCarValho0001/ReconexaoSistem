@@ -1,5 +1,7 @@
 # Estado do projeto para retomada
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção em implementação; testes anteriores não comprovam esta alteração.
+
 13/12/2026 — D32 IMPLEMENTADO / VALIDADO_LOCAL: gerenciador nativo, editor, preenchimento, categorias,3FM e coexistência Google. Build limpo;277/277 .NET,47/47 regressão Playwright anterior,54/54 catálogo controlado,30/30 nativos controlados e6/6 nativos reais. Migrations limpa/upgrade18 e Dev persistente preservado com backup. Publicado no [PR#13](https://github.com/ArthurCarValho0001/ReconexaoSistem/pull/13), draft para revisão. Sem aceite ou produção; instrumento/matriz/vetores oficiais e integração PR#12 pendentes. [Evidência final](evidencias/FORMULARIOS_NATIVOS_2026_12_13.md).
 
 Em 13/12 o .NET local foi atualizado para o SDK 10.0.405 com runtimes 10.0.16, que corrigem o CVE-2026-136581 da homologação. O `global.json` agora exige o SDK 10.0.405. [Evidência da atualização](evidencias/ATUALIZACAO_DOTNET_2026_12_13.md)

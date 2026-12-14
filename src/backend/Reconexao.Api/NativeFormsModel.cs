@@ -61,7 +61,7 @@ public static class NativeFormsModel
             e.Property(x => x.Status).HasMaxLength(16);
             e.Property(x => x.Revision).IsConcurrencyToken();
             e.HasIndex(x => new { x.ActivityId, x.Version }).IsUnique();
-            e.HasOne<GoogleActivityDefinition>().WithMany().HasForeignKey(x => new { x.ActivityId, x.Kind }).HasPrincipalKey(x => new { x.ActivityId, x.Kind }).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ActivityDefinition>().WithMany().HasForeignKey(x => new { x.ActivityId, x.Kind }).HasPrincipalKey(x => new { x.ActivityId, x.Kind }).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.CreatedBy).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<CourseModule>().WithMany().HasForeignKey(x => x.ModuleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<CourseLesson>().WithMany().HasForeignKey(x => x.LessonId).OnDelete(DeleteBehavior.Restrict);

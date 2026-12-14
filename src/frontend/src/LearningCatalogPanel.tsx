@@ -1,16 +1,14 @@
 import { useState, type FormEvent } from 'react';
 import { NativeStudentInstrument } from './NativeFormsPanel';
-import { learningError, LoadMessage, mutateLearning, readLearning, useLearning } from './learningApi';
+import { learningError, LoadMessage, mutateLearning, useLearning } from './learningApi';
 import { PrivateFileUpload } from './PrivateFileUpload';
-import { withTimeout } from './api';
 import { LearningVideoDisclosure, LocalVideoRegistration } from './LearningVideoPanel';
 
 type Module = { id: string; level: number; title: string; description: string; position: number; published: boolean };
 type Lesson = { id: string; moduleId: string; title: string; description: string; position: number; published: boolean; archived: boolean; videoId: string | null };
 type Material = { id: string; moduleId: string; title: string; ebook: boolean; published: boolean };
-type Exercise = { registrationId: string; activityId: string; moduleId: string | null; lessonId: string | null; completed: boolean };
 type NativeExercise = { id: string; activityId: string; moduleId: string | null; lessonId: string | null; completed: boolean };
-type Catalog = { nativeExercises?: NativeExercise[]; modules: Module[]; lessons: Lesson[]; materials: Material[]; exercises?: Exercise[]; localVideoEnabled?: boolean; materialUploadEnabled?: boolean };
+type Catalog = { nativeExercises?: NativeExercise[]; modules: Module[]; lessons: Lesson[]; materials: Material[]; localVideoEnabled?: boolean; materialUploadEnabled?: boolean };
 type Mode = 'modules' | 'lessons' | 'materials';
 type Editor = { mode: Mode; id?: string };
 type Props = { admin: boolean; onSessionExpired: () => void };
@@ -37,16 +35,12 @@ export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
       <p className="eyebrow">Reconexão {module.level === 1 ? 'I' : 'II'}{admin && (module.published ? ' · Publicado' : ' · Rascunho')}</p>
       <h2>{module.title}</h2>
       <p className="learning-text">{module.description}</p>
-      {(data.exercises ?? []).filter(item => item.moduleId === module.id).map(item =>
-        <CatalogExercise key={item.registrationId} item={item} admin={admin} onSessionExpired={onSessionExpired} />)}
       {(data.nativeExercises ?? []).filter(item => item.moduleId === module.id).map(item => <NativeCatalogExercise key={item.id} item={item} admin={admin} onOpen={setOpenNative} />)}
       {admin && <button type="button" onClick={() => edit({ mode: 'modules', id: module.id })}>Editar módulo</button>}
       <ul className="learning-list">
         {data.lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => <li key={lesson.id}>
           <h3>{lesson.title}</h3>
           <p className="learning-text">{lesson.description}</p>
-          {(data.exercises ?? []).filter(item => item.lessonId === lesson.id).map(item =>
-            <CatalogExercise key={item.registrationId} item={item} admin={admin} onSessionExpired={onSessionExpired} />)}
           {(data.nativeExercises ?? []).filter(item => item.lessonId === lesson.id).map(item => <NativeCatalogExercise key={item.id} item={item} admin={admin} onOpen={setOpenNative} />)}
           {admin && <><p>{lesson.archived ? 'Arquivada' : lesson.published ? 'Publicada' : 'Rascunho'}</p>
             <div className="learning-actions">
@@ -67,27 +61,6 @@ export function LearningCatalogPanel({ admin, onSessionExpired }: Props) {
       </ul>
     </article>)}
   </>;
-}
-
-function CatalogExercise({ item, admin, onSessionExpired }: Props & { item: Exercise }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  async function open() {
-    if (busy) return;
-    const request = withTimeout();
-    setBusy(true); setError('');
-    try {
-      const { formUrl } = await readLearning<{ formUrl: string }>(`/api/student/forms/${encodeURIComponent(item.registrationId)}/open`, request.signal);
-      const url = new URL(formUrl);
-      if (url.origin !== 'https://docs.google.com' || !url.pathname.startsWith('/forms/')) throw new Error();
-      window.location.assign(url.href);
-    } catch (reason) { setError(learningError(reason, onSessionExpired)); }
-    finally { request.done(); setBusy(false); }
-  }
-  return <div><p>Exercício · {item.activityId}{item.completed && ' · Concluído'}</p>
-    {!admin && !item.completed && <button type="button" disabled={busy} onClick={open}>Abrir exercício</button>}
-    {error && <p role="alert">{error}</p>}
-  </div>;
 }
 
 function CatalogEditor({ catalog, editor, onCancel, onSave, onSessionExpired }: {

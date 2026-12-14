@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Reconexao.Api;
 
-public sealed class GoogleAttempt
+public sealed class LegacyAuthorizationAttempt
 {
     public Guid Id { get; set; }
     public required string StateHash { get; set; }
@@ -15,7 +15,7 @@ public sealed class GoogleAttempt
     public DateTimeOffset ExpiresAt { get; set; }
 }
 
-public sealed class GoogleIdentityLink
+public sealed class LegacyIdentityLink
 {
     public required string UserId { get; set; }
     public required string Issuer { get; set; }
@@ -24,7 +24,7 @@ public sealed class GoogleIdentityLink
     public DateTimeOffset LinkedAt { get; set; }
 }
 
-public sealed class GoogleOwnerAuthorization
+public sealed class LegacyOwnerAuthorization
 {
     public int Id { get; set; }
     public required string Subject { get; set; }
@@ -34,7 +34,7 @@ public sealed class GoogleOwnerAuthorization
     public DateTimeOffset AuthorizedAt { get; set; }
 }
 
-public sealed class GoogleFormRegistration
+public sealed class LegacyFormVersion
 {
     public Guid? ModuleId { get; set; }
     public Guid? LessonId { get; set; }
@@ -56,11 +56,11 @@ public sealed class GoogleFormRegistration
     public string? LastError { get; set; }
 }
 
-public sealed class GoogleImportedResponse
+public sealed class LegacyImportedResponse
 {
     public long Id { get; set; }
     public Guid RegistrationId { get; set; }
-    public GoogleFormRegistration Registration { get; set; } = null!;
+    public LegacyFormVersion Registration { get; set; } = null!;
     public required string ResponseId { get; set; }
     public required string ContentHash { get; set; }
     public required string ProtectedResponse { get; set; }
@@ -72,18 +72,18 @@ public sealed class GoogleImportedResponse
     public DateTimeOffset ProcessedAt { get; set; }
 }
 
-public sealed class GoogleResponseRevision
+public sealed class LegacyResponseRevision
 {
     public long Id { get; set; }
     public long ResponseId { get; set; }
-    public GoogleImportedResponse Response { get; set; } = null!;
+    public LegacyImportedResponse Response { get; set; } = null!;
     public required string ContentHash { get; set; }
     public required string ProtectedResponse { get; set; }
     public DateTimeOffset SubmittedAt { get; set; }
     public DateTimeOffset ObservedAt { get; set; }
 }
 
-public sealed class GoogleAuditEvent
+public sealed class LegacyActivityAudit
 {
     public long Id { get; set; }
     public required string Event { get; set; }
@@ -91,13 +91,13 @@ public sealed class GoogleAuditEvent
     public DateTimeOffset CreatedAt { get; set; }
 }
 
-public sealed class GoogleActivityDefinition
+public sealed class ActivityDefinition
 {
     public required string ActivityId { get; set; }
     public required string Kind { get; set; }
 }
 
-public sealed class GoogleActivityCompletion
+public sealed class ActivityCompletion
 {
     public long Id { get; set; }
     public required string UserId { get; set; }
@@ -110,32 +110,36 @@ public sealed class GoogleActivityCompletion
     public DateTimeOffset AcceptedAt { get; set; }
 }
 
-public static class GoogleModelConfiguration
+public static class ActivityModelConfiguration
 {
-    public static void ConfigureGoogle(this ModelBuilder model)
+    public static void ConfigureActivities(this ModelBuilder model)
     {
-        model.Entity<GoogleAttempt>(e =>
+        model.Entity<LegacyAuthorizationAttempt>(e =>
         {
+            e.ToTable("GoogleAttempt");
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.StateHash).IsUnique();
             e.HasIndex(x => x.ExpiresAt);
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleIdentityLink>(e =>
+        model.Entity<LegacyIdentityLink>(e =>
         {
+            e.ToTable("GoogleIdentityLink");
             e.HasKey(x => x.UserId);
             e.HasIndex(x => new { x.Issuer, x.Subject }).IsUnique();
             e.HasIndex(x => x.Email).IsUnique();
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleOwnerAuthorization>(e =>
+        model.Entity<LegacyOwnerAuthorization>(e =>
         {
+            e.ToTable("GoogleOwnerAuthorization");
             e.HasKey(x => x.Id);
             e.ToTable(t => t.HasCheckConstraint("CK_GoogleOwner_Single", "\"Id\" = 1"));
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.AuthorizedBy).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleFormRegistration>(e =>
+        model.Entity<LegacyFormVersion>(e =>
         {
+            e.ToTable("GoogleFormRegistration");
             e.HasOne<CourseModule>().WithMany().HasForeignKey(x => x.ModuleId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<CourseLesson>().WithMany().HasForeignKey(x => x.LessonId).OnDelete(DeleteBehavior.Restrict);
             e.ToTable(t => t.HasCheckConstraint("CK_Form_CatalogPlacement",
@@ -147,44 +151,49 @@ public static class GoogleModelConfiguration
             e.ToTable(t => t.HasCheckConstraint("CK_GoogleForm_Version", "\"Version\" > 0"));
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.RegisteredBy).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleImportedResponse>(e =>
+        model.Entity<LegacyImportedResponse>(e =>
         {
+            e.ToTable("GoogleImportedResponse");
             e.HasKey(x => x.Id);
             e.HasIndex(x => new { x.RegistrationId, x.ResponseId }).IsUnique();
             e.HasOne(x => x.Registration).WithMany().HasForeignKey(x => x.RegistrationId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.AssociatedUserId).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleResponseRevision>(e =>
+        model.Entity<LegacyResponseRevision>(e =>
         {
+            e.ToTable("GoogleResponseRevision");
             e.HasKey(x => x.Id);
             e.HasIndex(x => new { x.ResponseId, x.SubmittedAt, x.ContentHash }).IsUnique();
             e.HasOne(x => x.Response).WithMany().HasForeignKey(x => x.ResponseId).OnDelete(DeleteBehavior.Restrict);
         });
-        model.Entity<GoogleAuditEvent>(e =>
+        model.Entity<LegacyActivityAudit>(e =>
         {
+            e.ToTable("GoogleAuditEvent");
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.CreatedAt);
         });
-        model.Entity<GoogleActivityDefinition>(e =>
+        model.Entity<ActivityDefinition>(e =>
         {
+            e.ToTable("GoogleActivityDefinition");
             e.HasKey(x => x.ActivityId);
             e.HasAlternateKey(x => new { x.ActivityId, x.Kind });
             e.HasIndex(x => x.Kind).IsUnique().HasFilter("\"Kind\" = 'initial'");
             e.ToTable(t => t.HasCheckConstraint("CK_GoogleActivity_Kind", "\"Kind\" IN ('proof', 'common', 'day', 'initial', 'followup', 'threefm')"));
         });
-        model.Entity<GoogleActivityCompletion>(e =>
+        model.Entity<ActivityCompletion>(e =>
         {
+            e.ToTable("GoogleActivityCompletion");
             e.HasKey(x => x.Id);
             e.HasIndex(x => new { x.UserId, x.ActivityId }).IsUnique();
             e.HasIndex(x => x.RevisionId).IsUnique();
             e.HasIndex(x => x.NativeSubmissionId).IsUnique();
-            e.HasOne<NativeSubmission>().WithOne().HasForeignKey<GoogleActivityCompletion>(x => x.NativeSubmissionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<NativeSubmission>().WithOne().HasForeignKey<ActivityCompletion>(x => x.NativeSubmissionId).OnDelete(DeleteBehavior.Restrict);
             e.ToTable(t => t.HasCheckConstraint("CK_Completion_Source", "(\"RegistrationId\" IS NOT NULL AND \"RevisionId\" IS NOT NULL AND \"NativeSubmissionId\" IS NULL) OR (\"RegistrationId\" IS NULL AND \"RevisionId\" IS NULL AND \"NativeSubmissionId\" IS NOT NULL)"));
             e.HasIndex(x => new { x.UserId, x.Kind });
             e.HasOne<AppUser>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<GoogleActivityDefinition>().WithMany().HasForeignKey(x => new { x.ActivityId, x.Kind }).HasPrincipalKey(x => new { x.ActivityId, x.Kind }).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<GoogleFormRegistration>().WithMany().HasForeignKey(x => x.RegistrationId).OnDelete(DeleteBehavior.Restrict);
-            e.HasOne<GoogleResponseRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<ActivityDefinition>().WithMany().HasForeignKey(x => new { x.ActivityId, x.Kind }).HasPrincipalKey(x => new { x.ActivityId, x.Kind }).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<LegacyFormVersion>().WithMany().HasForeignKey(x => x.RegistrationId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<LegacyResponseRevision>().WithMany().HasForeignKey(x => x.RevisionId).OnDelete(DeleteBehavior.Restrict);
             e.ToTable(t => t.HasCheckConstraint("CK_GoogleCompletion_Kind", "\"Kind\" IN ('common', 'day', 'initial', 'followup', 'threefm')"));
         });
     }

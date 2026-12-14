@@ -36,7 +36,7 @@ function migrate(database, target) {
   const args = ['ef', 'database', 'update'];
   if (target) args.push(target);
   args.push('--no-build', '--project', 'src/backend/Reconexao.Api');
-  run('dotnet', args, { env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Test', ConnectionStrings__Database: config.connection.replace('Database=reconexao_test;', `Database=${database};`), Auth__KeysPath: path.join(root, 'local-data/keys-migration'), Google__Enabled: 'false' } });
+  run('dotnet', args, { env: { ...process.env, ASPNETCORE_ENVIRONMENT: 'Test', ConnectionStrings__Database: config.connection.replace('Database=reconexao_test;', `Database=${database};`), Auth__KeysPath: path.join(root, 'local-data/keys-migration') } });
 }
 const legacyTables = ['AspNetUsers', 'GoogleActivityDefinition', 'GoogleFormRegistration', 'GoogleImportedResponse', 'GoogleResponseRevision', 'GoogleActivityCompletion', 'PointAwards'];
 const fingerprint = database => legacyTables.map(table => sql(database, `SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY to_jsonb(t)::text),'[]')::text FROM "${table}" t;`));

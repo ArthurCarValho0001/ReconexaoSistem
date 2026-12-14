@@ -1,5 +1,7 @@
 # Pendências por impacto
 
+D33 — ordem posterior de Arthur: retirar integralmente a operação Google Forms e OAuth dedicado. Plataforma exclusivamente nativa; tabelas/migrações/evidências anteriores são arquivo histórico, não integração ativa. Esta decisão substitui orientações de coexistência/pausa/sync abaixo. Remoção em implementação; testes anteriores não comprovam esta alteração.
+
 ## Decisões para homologação e operação
 
 As recomendações abaixo aguardam decisão de Arthur e do cliente. P01 e P03–P06 já têm decisão para o escopo registrado. A coluna de impacto indica onde uma escolha altera o produto.

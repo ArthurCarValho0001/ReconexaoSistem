@@ -13,14 +13,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.AddAuth();
 builder.AddNotifications();
-builder.AddGoogleIntegration();
 
 var app = builder.Build();
-if (args.Contains("--repair-google-proof-link"))
-{
-    Environment.ExitCode = await GoogleDevLinkRepair.Run(app);
-    return;
-}
 if (args.Contains("--bootstrap-admin") || args.Contains("--seed-local-auth") || args.Contains("--seed-local-demo"))
 {
     await Auth.Bootstrap(app, args.Contains("--seed-local-auth") || args.Contains("--seed-local-demo"), args.Contains("--seed-local-demo"));
@@ -59,7 +53,6 @@ app.UseInitialEntryGate();
 app.UseRateLimiter();
 app.MapAuth();
 app.MapReports();
-app.MapGoogleIntegration();
 app.MapStudentEntry();
 app.MapNativeForms();
 app.MapPoints();

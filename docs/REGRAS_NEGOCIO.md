@@ -48,34 +48,15 @@ são P07, sem alegar proteção absoluta contra fraude no navegador.
 
 ## Formulários
 
-Questões administradas no Google. Reconexão registra tipo, data, vínculo, versão e
-respostas importadas. Google verificado precisa estar vinculado com prova de posse.
-Não aceitar texto de e-mail/ID de aluno como autenticação. Voltar à tela não pontua.
-Antes da conclusão válida do inicial, permitir somente conta, vínculo Google,
-questionário inicial, ajuda, logout e regularização de acesso. Bloquear as demais
-funcionalidades do aluno no servidor. Admin mantém suas permissões de perfil.
-Inicial libera acompanhamento após 30 dias de calendário em America/Sao_Paulo,
-desde o envio válido, preservando horário local; não usar 720 horas ou recebimento
-da importação como definição. Nenhum bloqueio por atraso ou recorrência posterior
-foi aprovado. Acompanhamentos explicitamente cadastrados são atividades distintas.
+D33: criação, configuração, publicação, resposta e cálculo são nativos. Identidade exclusivamente da sessão autenticada. Tipo, versão, disponibilidade, elegibilidade e completude são conferidos no servidor. Abrir a tela, simular ou salvar rascunho não gera conclusão/pontos.
 
-Nesta versão não há consulta própria ou edição das respostas pelo aluno. Uma
-conclusão válida por aluno/atividade; respostas adicionais e revisões são preservadas
-sem substituir automaticamente a conclusão válida nem gerar benefício duplicado.
-Resposta anterior ao vínculo permanece pendente/consultável pelo admin: nenhuma
-conciliação retroativa nesta entrega. Novo envio elegível exige vínculo prévio.
-A resposta antiga de B permanece sem associação. Essas regras não implementam T05.
+Antes do inicial, aluno acessa somente conta, inicial, ajuda, logout e regularização. Admin mantém suas permissões. Inicial válido libera acompanhamento após30 dias de calendário em America/Sao_Paulo desde o envio, preservando horário local; não720h. Sem atraso bloqueante ou recorrência não aprovada.
 
-Day aceita apenas a data correspondente em Brasília. Usar instante de envio confiável,
-não instante de processamento da fila: envio às 23h59 processado depois não perde direito.
-Cinco perguntas por dia; não respondido não bloqueia outras atividades. Edição/reenvio
-no Google não gera pontos extras; visibilidade de histórico próprio do Day é P05.
+Resposta definitiva não é editável. Aluno só consulta seu rascunho elegível e resultado próprio3FM; admins consultam respostas/resultados autorizados. Versão publicada imutável; alterações criam novo rascunho. Publicar versão não reabre conclusão. Respostas/conclusões/pontos de origem anterior permanecem históricos e não são recalculados.
 
-3FM segue D31 e [T10_3FM_ESPECIFICACAO](T10_3FM_ESPECIFICACAO.md): 40 perguntas, escala 0–4, cinco dimensões, quatro pilares e cálculo normalizado aprovado por Arthur. Instrumento, matriz e vetores finais pendentes. Editar perguntas exige atualizar vínculos e
-validar nova versão antes de publicar. Não alterar resultado antigo nem avaliar expressões
-arbitrárias. Nova tentativa após conclusão não foi aprovada. Retomada/rascunho depende
-do comportamento real do Google e deve ser testada; não prometer rascunho na API própria
-sem implementação.
+Day exige cinco perguntas e somente a data de Brasília; +10 único por dia. Ausência não bloqueia. Exercícios respeitam publicação do catálogo, vigência e nível.
+
+3FM segue D31:40 questões, valores0–4, pesos positivos, inversão explícita, cinco dimensões/quatro pilares, normalização decimal, faixas fixas e classificação antes do arredondamento. Editor, simulação e preenchimento nativos. Instrumento/matriz/vetores oficiais e homologação seguem pendentes. Sem fórmulas livres, novas tentativas ou conteúdo oficial inventado.
 
 ## Conteúdo e exclusões preservadas
 
@@ -94,7 +75,3 @@ Todos os admins podem consultar relatos/respostas/resultados. Outros alunos não
 Relato não tem consulta do próprio aluno após envio, não tem pontuação nem resposta admin.
 Critério de contagem de 1.000 caracteres (ex.: emojis) deve ser coerente no cliente/servidor
 e documentado como decisão técnica, sem reduzir silenciosamente o limite aprovado.
-
-## Prevalência D32 — formulários nativos (13/12/2026)
-
-A criação/preenchimento exclusivamente Google acima passa a ser histórico nos pontos substituídos por D32. Novos instrumentos admitem origem nativa autenticada sem vínculo Google, com conteúdo administrável e regras protegidas. Uma atividade lógica e um ledger compartilhados impedem duplicação entre origens/versões; nenhum ponto histórico é recalculado. Rascunho não é conclusão, simulação não pontua e resposta final não muda. D29 mantém restrição de leitura bruta final pelo aluno; resultado próprio 3FM é autorizado. Inicial, 30 dias locais do acompanhamento, Day por data e acesso ao conteúdo preservam suas regras. Arquivamento nativo preserva histórico e impede novos envios. A matriz metodológica final, retenção e demais pendências não são resolvidas implicitamente. Ver [especificação](FORMULARIOS_NATIVOS.md).

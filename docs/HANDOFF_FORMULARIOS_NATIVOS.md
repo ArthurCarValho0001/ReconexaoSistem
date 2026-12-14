@@ -1,5 +1,7 @@
 # Transferência técnica — gerenciador nativo de formulários
 
+Atualização D33 (14/12/2026): esta entrega agora é exclusivamente nativa. OAuth, vínculo dedicado, importador, worker, rotas e comandos externos foram retirados. Os parágrafos de coexistência/pausa abaixo descrevem D32 anterior e estão substituídos; veja [retirada D33](evidencias/RETIRADA_FORMS_D33.md). Não integrar novamente o adaptador externo do PR#12. Dados/migrações/evidências históricos permanecem preservados.
+
 Entrega de 13/12/2026 para revisão independente do Claude Code. Estado IMPLEMENTADO / VALIDADO_LOCAL, sem aceite, merge ou produção.
 
 ## Referências Git

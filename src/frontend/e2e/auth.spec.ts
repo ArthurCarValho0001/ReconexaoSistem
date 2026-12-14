@@ -195,12 +195,12 @@ test('admin percorre os painéis com a API real e reencontra o aluno após recar
     ['Conteúdos', '/api/admin/catalog'], ['Reuniões e avisos', '/api/admin/events'],
     ['Turmas', '/api/admin/classes'], ['Comunidade', '/api/admin/community'],
     ['Acesso', '/api/admin/renewal-price'], ['Ranking', '/api/admin/ranking'],
-    ['Google Forms', '/api/admin/google/forms/status'],
+    ['Formulários', '/api/admin/native-forms'],
   ];
   for (const [title, endpoint] of panels) {
     const response = page.waitForResponse(r => new URL(r.url()).pathname === endpoint);
     await page.getByRole('navigation').getByRole('button', { name: title, exact: true }).click();
-    expect((await response).status(), endpoint).toBe(endpoint === '/api/admin/google/forms/status' ? 503 : 200);
+    expect((await response).status(), endpoint).toBe(200);
     await expect(page.getByRole('heading', { level: 1, name: title, exact: true })).toBeVisible();
   }
   await page.reload();
@@ -210,5 +210,8 @@ test('admin percorre os painéis com a API real e reencontra o aluno após recar
   await page.getByRole('button', { name: 'Buscar alunos' }).click();
   expect((await filtered).status()).toBe(200);
   await expect(page.getByRole('heading', { name: 'aluno.a@example.test' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Google Forms', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Vínculo Google', exact: true })).toHaveCount(0);
+  expect((await page.request.get('/api/admin/google/forms/status')).status()).toBe(404);
   expect(errors).toEqual([]);
 });

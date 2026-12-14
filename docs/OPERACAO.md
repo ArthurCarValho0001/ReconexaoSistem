@@ -56,10 +56,7 @@ acesso com os papéis da aplicação e rollback da publicação antes de aceitar
 
 Verificar validade no servidor em todos os acessos protegidos; ao vencer, bloquear conteúdos e manter caminho de renovação. Checkout deve distinguir compra inicial/renovação e validar confirmação idempotente. Agendar avisos persistentes 60 dias antes e no vencimento por e-mail e plataforma, com retry, reconciliação e alertas. Não depender de visita do aluno para enviar. Guardar preço do pedido e períodos anteriores. P19–P22 bloqueiam os comportamentos ainda indefinidos.
 
-## D32 — atualização de operação
 
-Novos instrumentos nativos funcionam sem OAuth Google; manter chaves Auth/Data Protection persistentes para ler os dados protegidos. Não remover vault Google, tokens ou dados legados. Backup do Dev antes de migration; validar primeiro `node scripts/verify-native-migrations.mjs` no cluster Test descartável. Desabilitar módulo nativo deve interromper operação sem apagar histórico. Exportação CSV exige administrador e auditoria, sem conteúdo das respostas nos logs. Retenção e descarte de dados sensíveis aguardam decisão própria.
+## Formulários nativos
 
-### Controle independente do Google Forms
-
-`Google:FormsEnabled` padrão true, subordinado a `Google:Enabled`. False bloqueia novos cadastros/start proprietário/sync e suspende buscas do worker Forms; não revoga tokens, não apaga dados e não desabilita OIDC do aluno ou GETs históricos. Pausa por configuração/reinício; operação em andamento pode terminar. Desativação definitiva somente após homologação. O teste `FormsCanPauseWithoutRevokingGoogleIdentityOrHidingImportedHistory` cobre catálogo/status e OIDC/operações pausadas; respostas históricas preservadas por revisão do código.
+Operação exclusivamente no Reconexão: sem OAuth, autorização de proprietário, sincronização ou credenciais de fornecedor de formulários. Manter as chaves Auth/Data Protection persistentes para respostas nativas e preservar o arquivo de dados anteriores/backsups. Dados legados não são removidos ou reprocessados. Migrações em Test antes de Dev, backup antes de atualizar Dev; nenhum descarte automático de histórico. Links de reuniões Meet/Zoom permanecem independentes.

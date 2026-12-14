@@ -48,18 +48,18 @@ public sealed class NativeFormsTests : IAsyncLifetime
         var forms = db.Set<NativeFormVersion>().Where(f => f.CreatedBy == admin.Id);
         var activities = await forms.Select(f => f.ActivityId).Distinct().ToListAsync();
         await db.Set<PointAward>().Where(x => users.Contains(x.UserId)).ExecuteDeleteAsync();
-        await db.Set<GoogleActivityCompletion>().Where(x => users.Contains(x.UserId)).ExecuteDeleteAsync();
+        await db.Set<ActivityCompletion>().Where(x => users.Contains(x.UserId)).ExecuteDeleteAsync();
         await db.Set<NativeSubmission>().Where(x => users.Contains(x.UserId) || forms.Any(f => f.Id == x.FormVersionId)).ExecuteDeleteAsync();
         await db.Set<NativeFormAudit>().Where(x => x.ActorId == admin.Id).ExecuteDeleteAsync();
         await forms.ExecuteDeleteAsync();
         await db.Set<CourseModule>().Where(x => cleanupModules.Contains(x.Id)).ExecuteDeleteAsync();
-        var googleForms = db.Set<GoogleFormRegistration>().Where(x => x.RegisteredBy == admin.Id);
-        var googleResponses = db.Set<GoogleImportedResponse>().Where(x => googleForms.Any(f => f.Id == x.RegistrationId));
-        await db.Set<GoogleResponseRevision>().Where(x => googleResponses.Any(r => r.Id == x.ResponseId)).ExecuteDeleteAsync();
-        await googleResponses.ExecuteDeleteAsync(); await googleForms.ExecuteDeleteAsync();
-        await db.Set<GoogleActivityDefinition>().Where(x => activities.Contains(x.ActivityId) && !db.Set<GoogleFormRegistration>().Any(f => f.ActivityId == x.ActivityId)).ExecuteDeleteAsync();
+        var archivedForms = db.Set<LegacyFormVersion>().Where(x => x.RegisteredBy == admin.Id);
+        var archivedResponses = db.Set<LegacyImportedResponse>().Where(x => archivedForms.Any(f => f.Id == x.RegistrationId));
+        await db.Set<LegacyResponseRevision>().Where(x => archivedResponses.Any(r => r.Id == x.ResponseId)).ExecuteDeleteAsync();
+        await archivedResponses.ExecuteDeleteAsync(); await archivedForms.ExecuteDeleteAsync();
+        await db.Set<ActivityDefinition>().Where(x => activities.Contains(x.ActivityId) && !db.Set<LegacyFormVersion>().Any(f => f.ActivityId == x.ActivityId)).ExecuteDeleteAsync();
         await db.Set<LearningGrant>().Where(x => users.Contains(x.StudentId)).ExecuteDeleteAsync();
-        await db.Set<GoogleAuditEvent>().Where(x => x.ActorId != null && users.Contains(x.ActorId)).ExecuteDeleteAsync();
+        await db.Set<LegacyActivityAudit>().Where(x => x.ActorId != null && users.Contains(x.ActorId)).ExecuteDeleteAsync();
         await db.Users.Where(x => users.Contains(x.Id)).ExecuteDeleteAsync();
         await factory.DisposeAsync();
         var full = Path.GetFullPath(directory); if (!full.StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Temporário inválido.");
@@ -97,7 +97,7 @@ public sealed class NativeFormsTests : IAsyncLifetime
         db.Add(new LearningGrant { Id = Guid.NewGuid(), StudentId = student.Id, GrantedBy = admin.Id, Reason = "FICTICIO", StartsAt = clock.Now.AddDays(-1), EndsAt = clock.Now.AddYears(2) }); await db.SaveChangesAsync();
     }
     [Fact]
-    public async Task NativeInitialWithoutGooglePreservesGateDraftsIdorAndAtomicLedger()
+    public async Task NativeInitialPreservesGateDraftsIdorAndAtomicLedger()
     {
         Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/pontos/meus")).StatusCode);
         var common = await Action(await Create("common"), "publish");
@@ -117,7 +117,7 @@ public sealed class NativeFormsTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.Forbidden, (await learnerB.GetAsync("/api/pontos/meus")).StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/admin/native-forms/" + f.GetProperty("id").GetGuid() + "/responses")).StatusCode);
         using var scope = factory.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
-        Assert.Single(await db.Set<GoogleActivityCompletion>().Where(x => x.UserId == student.Id).ToListAsync());
+        Assert.Single(await db.Set<ActivityCompletion>().Where(x => x.UserId == student.Id).ToListAsync());
         Assert.Equal(10, await db.Set<PointAward>().Where(x => x.UserId == student.Id).SumAsync(x => x.Points));
         var submission = await db.Set<NativeSubmission>().SingleAsync(x => x.UserId == student.Id); Assert.DoesNotContain("FICTICIO", submission.ProtectedAnswers);
     }
@@ -143,7 +143,7 @@ public sealed class NativeFormsTests : IAsyncLifetime
     {
         await Initial();
         DateTimeOffset due;
-        using (var scope = factory.Services.CreateScope()) due = EntryPolicy.FollowUpAvailableAt((await scope.ServiceProvider.GetRequiredService<FoundationDbContext>().Set<GoogleActivityCompletion>().SingleAsync(x => x.UserId == student.Id && x.Kind == "initial")).SubmittedAt)!.Value;
+        using (var scope = factory.Services.CreateScope()) due = EntryPolicy.FollowUpAvailableAt((await scope.ServiceProvider.GetRequiredService<FoundationDbContext>().Set<ActivityCompletion>().SingleAsync(x => x.UserId == student.Id && x.Kind == "initial")).SubmittedAt)!.Value;
         var followup = await Action(await Create("followup"), "publish");
         clock.Now = due.AddTicks(-1); await Login(learner, student); await Login(owner, admin); Assert.Equal(HttpStatusCode.Forbidden, (await Post(learner, Route(followup) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
         clock.Now = due; Assert.Equal(HttpStatusCode.OK, (await Post(learner, Route(followup) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
@@ -169,28 +169,39 @@ public sealed class NativeFormsTests : IAsyncLifetime
         Assert.Single(await db.Set<NativeFormAudit>().Where(x => x.FormVersionId == id && x.Action == "csv_exported").ToListAsync());
     }
     [Fact]
-    public async Task LegacyAndNativeShareCompletionInBothDirectionsWithoutRetroactivePoints()
+    public async Task ArchivedCompletionStillUnlocksGateAndPreventsNativeDuplicateWithoutBackfill()
     {
-        var f = await Initial();
+        var activity = "native-archive-" + Guid.NewGuid().ToString("N");
         using var scope = factory.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
-        var activity = f.GetProperty("activityId").GetString()!;
-        var registration = new GoogleFormRegistration { Id = Guid.NewGuid(), ActivityId = activity, Kind = "initial", Version = 1, FormId = "FICTICIO_" + Guid.NewGuid().ToString("N"), Snapshot = "{}", SnapshotHash = "FICTICIO", Status = "active", RegisteredBy = admin.Id, RegisteredAt = clock.Now.AddDays(-1), NextSyncAt = clock.Now.AddYears(1) };
-        db.Add(registration); await db.SaveChangesAsync();
-        await Legacy(student); await Legacy(other);
-        Assert.Equal(HttpStatusCode.Forbidden, (await Post(learnerB, Route(f) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
-        Assert.Equal(2, await db.Set<GoogleActivityCompletion>().CountAsync(x => x.ActivityId == activity));
-        Assert.Equal(10, await db.Set<PointAward>().Where(x => x.UserId == student.Id).SumAsync(x => x.Points));
-        Assert.Equal(10, await db.Set<PointAward>().Where(x => x.UserId == other.Id).SumAsync(x => x.Points));
-        async Task Legacy(AppUser user)
-        {
-            await using var tx = await db.Database.BeginTransactionAsync();
-            var response = new GoogleImportedResponse { RegistrationId = registration.Id, ResponseId = Guid.NewGuid().ToString("N"), ContentHash = "FICTICIO", ProtectedResponse = "FICTICIO", AssociatedUserId = user.Id, State = "associated", CreatedAt = clock.Now, SubmittedAt = clock.Now, ReceivedAt = clock.Now, ProcessedAt = clock.Now };
-            db.Add(response); await db.SaveChangesAsync();
-            var revision = new GoogleResponseRevision { ResponseId = response.Id, ContentHash = "FICTICIO", ProtectedResponse = "FICTICIO", SubmittedAt = clock.Now, ObservedAt = clock.Now };
-            db.Add(revision); await db.SaveChangesAsync();
-            await GoogleActivityPolicy.RecordFirstCompletion(db, registration, response, revision, default); await db.SaveChangesAsync(); await tx.CommitAsync();
-        }
+        await EntryTestFixtures.InitialCompletion(db, student.Id, admin.Id, activity, clock.Now.AddDays(-31));
+        var f = await Action(await Create("initial", activity: activity), "publish");
+        Assert.Equal(HttpStatusCode.OK, (await learner.GetAsync("/api/pontos/meus")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Post(learner, Route(f) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
+        Assert.Single(await db.Set<ActivityCompletion>().Where(x => x.UserId == student.Id).ToListAsync());
+        Assert.Empty(await db.Set<PointAward>().Where(x => x.UserId == student.Id).ToListAsync());
+        Assert.Single(await db.Set<LegacyImportedResponse>().Where(x => x.RegistrationId == db.Set<LegacyFormVersion>().Where(v => v.ActivityId == activity).Select(v => v.Id).First()).ToListAsync());
     }
+    [Fact]
+    public async Task ArchivedUnlinkedResponseRemainsPendingWhileNativeInitialConcludes()
+    {
+        var activity = "native-pending-" + Guid.NewGuid().ToString("N");
+        using var scope = factory.Services.CreateScope(); var db = scope.ServiceProvider.GetRequiredService<FoundationDbContext>();
+        db.Add(new ActivityDefinition { ActivityId = activity, Kind = "initial" });
+        var archived = new LegacyFormVersion { Id = Guid.NewGuid(), ActivityId = activity, Kind = "initial", Version = 1, FormId = "FICTICIO_" + Guid.NewGuid().ToString("N"), Snapshot = "FICTICIO_SNAPSHOT", SnapshotHash = "FICTICIO_HASH", Status = "active", RegisteredBy = admin.Id, RegisteredAt = clock.Now.AddYears(-1), NextSyncAt = clock.Now };
+        db.Add(archived); await db.SaveChangesAsync();
+        var response = new LegacyImportedResponse { RegistrationId = archived.Id, ResponseId = "FICTICIO_PENDING", ContentHash = "FICTICIO_HASH", ProtectedResponse = "FICTICIO_ARCHIVED_CIPHERTEXT", State = "unlinked", CreatedAt = clock.Now.AddMonths(-1), SubmittedAt = clock.Now.AddMonths(-1), ReceivedAt = clock.Now.AddMonths(-1), ProcessedAt = clock.Now.AddMonths(-1) };
+        db.Add(response); await db.SaveChangesAsync();
+        await db.Entry(response).ReloadAsync(); var before = JsonSerializer.Serialize(response);
+        Assert.Equal(HttpStatusCode.Forbidden, (await learner.GetAsync("/api/pontos/meus")).StatusCode);
+        var f = await Action(await Create("initial", activity: activity), "publish");
+        Assert.Equal(HttpStatusCode.OK, (await Post(learner, Route(f) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
+        await db.Entry(response).ReloadAsync(); Assert.Equal(before, JsonSerializer.Serialize(response));
+        Assert.Equal(10, await db.Set<PointAward>().Where(x => x.UserId == student.Id).SumAsync(x => x.Points));
+        var next = await Action(f, "new-version"); next = await Action(next, "publish");
+        Assert.Equal(HttpStatusCode.Forbidden, (await Post(learner, Route(next) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
+        Assert.Single(await db.Set<ActivityCompletion>().Where(x => x.UserId == student.Id).ToListAsync());
+    }
+
     [Fact]
     public async Task LedgerFailureRollsBackAnswerCompletionAndPointsThenRetrySucceeds()
     {
@@ -200,7 +211,7 @@ public sealed class NativeFormsTests : IAsyncLifetime
         try { Assert.Equal(HttpStatusCode.InternalServerError, (await Post(learner, Route(f) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode); }
         finally { await db.Database.ExecuteSqlRawAsync("ALTER TABLE \"PointAwards\" DROP CONSTRAINT \"CK_FICTICIO_NATIVE_ROLLBACK\""); }
         Assert.False(await db.Set<NativeSubmission>().AnyAsync(x => x.FormVersionId == id));
-        Assert.False(await db.Set<GoogleActivityCompletion>().AnyAsync(x => x.ActivityId == f.GetProperty("activityId").GetString()));
+        Assert.False(await db.Set<ActivityCompletion>().AnyAsync(x => x.ActivityId == f.GetProperty("activityId").GetString()));
         Assert.Equal(HttpStatusCode.OK, (await Post(learner, Route(f) + "/submit", new NativeAnswerInput(0, Answers()))).StatusCode);
     }
     [Fact]
@@ -268,7 +279,7 @@ public sealed class NativeFormsTests : IAsyncLifetime
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            builder.UseEnvironment("Test"); builder.UseSetting("ConnectionStrings:Database", connection); builder.UseSetting("Auth:KeysPath", Path.Combine(directory, "keys")); builder.UseSetting("Google:Enabled", "false"); builder.UseSetting("NativeForms:AllowSyntheticPublication", "true");
+            builder.UseEnvironment("Test"); builder.UseSetting("ConnectionStrings:Database", connection); builder.UseSetting("Auth:KeysPath", Path.Combine(directory, "keys")); builder.UseSetting("NativeForms:AllowSyntheticPublication", "true");
             builder.ConfigureLogging(x => x.ClearProviders()); builder.ConfigureServices(s => { s.RemoveAll<TimeProvider>(); s.AddSingleton<TimeProvider>(clock); });
         }
     }

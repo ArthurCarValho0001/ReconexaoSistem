@@ -78,11 +78,8 @@ form button { justify-self: start; }
 .page-head { margin-bottom: 25px; }
 .page-head h1 { margin: 5px 0 0; }
 .page-head .eyebrow { color: var(--teal); }
-.panel, .google-panel, .reports-panel { margin-bottom: 18px; padding: clamp(15px, 3vw, 24px); border: 1px solid var(--border); border-radius: 16px; background: white; box-shadow: 0 12px 42px #15233e0d; overflow-wrap: anywhere; }
-.google-panel button { margin: 5px 8px 5px 0; }
-.google-panel form, .google-revoke, .google-candidate { margin-top: 18px; }
-.google-check { display: flex; gap: 10px; align-items: flex-start; }
-.google-check input { margin-top: 5px; }
+.panel, .entry-panel, .reports-panel { margin-bottom: 18px; padding: clamp(15px, 3vw, 24px); border: 1px solid var(--border); border-radius: 16px; background: white; box-shadow: 0 12px 42px #15233e0d; overflow-wrap: anywhere; }
+.entry-panel button { margin: 5px 8px 5px 0; }
 .auth-error, .alert-error { color: #9c2537; }
 .alert { padding: 12px; border-radius: 10px; background: #e8f3ec; }
 .report-hint, .report-entry time, .small { color: var(--slate); font-size: 13px; }

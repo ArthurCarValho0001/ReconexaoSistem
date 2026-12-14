@@ -149,8 +149,6 @@ public sealed class NativeFormsThreeFmEngineTests
         Assert.Equal("answer_unknown_option", Assert.Throws<ThreeFmAnswerException>(() => ThreeFmEngine.Calculate(definition, unknown)).Code);
         var extra = F.Answers(_ => 2); extra["q99"] = "Sempre";
         Assert.Equal("answer_unexpected", Assert.Throws<ThreeFmAnswerException>(() => ThreeFmEngine.Calculate(definition, extra)).Code);
-        var multiple = JsonSerializer.SerializeToElement(new { answers = new Dictionary<string, object> { [F.Q(1)] = new { textAnswers = new { answers = new[] { new { value = "Nunca" }, new { value = "Sempre" } } } } } });
-        Assert.Equal("answer_format_invalid", Assert.Throws<ThreeFmAnswerException>(() => ThreeFmEngine.ExtractAnswers(multiple)).Code);
     }
 
     [Fact]
@@ -219,8 +217,8 @@ public sealed class NativeFormsThreeFmEngineTests
     public void InstrumentMustHaveFortyRequiredSingleChoiceQuestionsWithoutOther()
     {
         Assert.Contains(ThreeFmEngine.Validate(F.Definition(), F.Instrument(39)), x => x.Code == "form_question_count");
-        Assert.False(ThreeFmEngine.InstrumentSupported(ThreeFmEngine.ReadInstrument(JsonSerializer.Serialize(F.Snapshot("X", other: true)))));
-        Assert.False(ThreeFmEngine.InstrumentSupported(ThreeFmEngine.ReadInstrument(JsonSerializer.Serialize(F.Snapshot("X", type: "CHECKBOX")))));
+        Assert.False(ThreeFmEngine.InstrumentSupported(F.Instrument() with { Questions = F.Instrument().Questions.Select(q => q with { HasOther = true }).ToArray() }));
+        Assert.False(ThreeFmEngine.InstrumentSupported(F.Instrument() with { Questions = F.Instrument().Questions.Select(q => q with { ChoiceType = "CHECKBOX" }).ToArray() }));
         Assert.Contains(ThreeFmEngine.Validate(null, F.Instrument()), x => x.Code == "definition_missing");
     }
 
