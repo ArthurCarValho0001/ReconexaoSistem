@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace Reconexao.Api;
 
-// Motor do 3FM com Propósito (D31, docs/T10_3FM_ESPECIFICACAO.md).
+// Motor do 3FM com Propósito (D31).
 // Sem expressões livres: somente a média ponderada normalizada aprovada,
 // R = 100 × Σ(resposta × peso) / (4 × Σ pesos), por dimensão e por pilar.
 public sealed record ThreeFmDimension(string Key, string Name);

@@ -171,7 +171,7 @@ try {
     case 'test-entry-prepare': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'prepare'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;
     case 'test-entry-cleanup': run('dotnet', ['run', '--project', 'tests/Reconexao.E2EFixtures', '--', 'cleanup'], { ASPNETCORE_ENVIRONMENT: 'Test' }); break;
     case 'test': run('dotnet', ['test', '--no-build', ...process.argv.slice(3)], { RECONEXAO_TEST_CONNECTION: databaseConnection('test') }); break;
-    default: throw new Error('Comando inválido. Consulte docs/EXECUCAO_LOCAL.md.');
+    default: throw new Error('Comando inválido. Consulte a seção Comandos do README.md.');
   }
 } catch {
   console.error('Falha na operação local. Confira comando, arquivos locais e Docker; nenhum segredo foi exibido.');
